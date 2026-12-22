@@ -1,4 +1,4 @@
-"""Deliveries, clashes, wars between players and nuclear attacks. RULESET.md part 7.
+"""Deliveries, clashes, wars between players and nuclear attacks. RULES.md, Rule 6.
 
 Only orders start a clash or a war. Words, refusals and broken promises stay in the record.
 """
@@ -58,7 +58,7 @@ def _events(world: World, turn: Turn, ruling) -> list:
 
 
 def resolve(world: World, turn: Turn):
-    """Which orders meet, and what follows from the table in RULESET.md part 7."""
+    """Which orders meet, and what follows from the table in RULES.md, Rule 6."""
     force = {}  # label: pair and dispute, for each order of medium, large or nuclear force that takes place
     for label, (ruling, _) in turn.rulings.items():
         order = turn.orders[label]

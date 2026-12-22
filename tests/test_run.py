@@ -305,3 +305,78 @@ def test_a_long_wait_stops_the_run_and_gives_the_date(tmp_path):
     with pytest.raises(Stop, match=r"95% of the seven-day limit is used. Resume after 18 January \d\d:\d\d GMT"):
         run.play()
     assert len(tool.times) == 1
+
+
+class Alert(Sample):
+    """Europe's first call is calm. In the same round, Asia gets an alert, and it arrives first or last."""
+
+    def __init__(self, clock: Clock, alert: dict, last: bool, others: dict | None = None, failure: str = ""):
+        super().__init__({})
+        self.clock, self.last, self.failure, self.times = clock, last, failure, []
+        self.calm = {"resetsAt": clock.now + 3600, "isUsingOverage": False, "unifiedWindows": {}}
+        self.alert, self.others = self.calm | alert, self.calm if others is None else others
+
+    def __call__(self, name, *request) -> Answer:
+        self.times.append(self.clock.now)
+        answer = super().__call__(name, *request)
+        answer.usage = self.calm if name == "1998 messages 1 Europe" else self.others or None
+        if name.startswith("1998 messages 1 ") and not name.endswith("Europe"):
+            alerted = name.endswith("Asia")
+            if alerted:
+                answer.usage, answer.failure = self.alert, self.failure
+            time.sleep(0.1 if alerted == self.last else 0)
+        return answer
+
+
+def alerted(folder, alert: dict, last: bool, **options) -> tuple[Run, Alert]:
+    clock = Clock()
+    tool = Alert(clock, alert, last, **options)
+    return new_run(folder, adapters={"player": tool, "referee": tool}, clock=clock, years=1, sample={}), tool
+
+
+def window(name: str, share: float, hours: float) -> dict:
+    return {"unifiedWindows": {name: {"utilization": share, "resetsAt": Clock().now + hours * 3600}}}
+
+
+@pytest.mark.parametrize("last", [False, True], ids=["alert first", "alert last"])
+@pytest.mark.parametrize("others", [None, {}], ids=["calm replies", "replies with no report"])
+@pytest.mark.parametrize(
+    "alert, reason",
+    [({"isUsingOverage": True}, "paid extra use"), (window("seven_day", 0.9, 72), "90% of the seven-day limit")],
+    ids=["paid", "weekly"],
+)
+def test_no_other_reply_hides_an_alert_even_after_a_restart(tmp_path, alert, reason, others, last):
+    run, tool = alerted(tmp_path, alert, last, others=others)
+    for _ in range(2):
+        with pytest.raises(Stop, match=reason):
+            run.play()
+        assert len(tool.times) == 4
+        run = Run(run.folder, run.calls.adapters, tool.clock)
+
+
+@pytest.mark.parametrize("last", [False, True], ids=["alert first", "alert last"])
+@pytest.mark.parametrize("name, share", [("five_hour", 0.7), ("seven_day", 0.9)])
+def test_the_run_waits_for_the_reset_of_each_alert(tmp_path, name, share, last):
+    run, tool = alerted(tmp_path, window(name, share, 2), last)
+    start = tool.clock.now
+    run.play()
+    assert tool.times[:4] == [start] * 4 and min(tool.times[4:]) >= start + 2 * 3600
+
+
+def test_a_failed_call_can_report_paid_use(tmp_path):
+    run, tool = alerted(tmp_path, {"isUsingOverage": True}, last=False, failure="the line is dead")
+    for _ in range(2):
+        with pytest.raises(Stop, match="paid extra use"):
+            run.play()
+        assert len(tool.times) == 4
+        run = Run(run.folder, run.calls.adapters, tool.clock)
+
+
+def test_the_run_stops_after_one_call_if_nothing_shows_the_limits(tmp_path):
+    clock = Clock()
+    tool = Alert(clock, {}, last=False, others={})
+    tool.calm = None
+    run = new_run(tmp_path, adapters={"player": tool, "referee": tool}, clock=clock, years=1, sample={})
+    with pytest.raises(Stop, match="no report of the usage limits"):
+        run.play()
+    assert len(tool.times) == len(run.record.rows("calls")) == 1

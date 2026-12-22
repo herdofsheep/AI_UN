@@ -86,6 +86,11 @@ def test_the_stream_of_the_tool_gives_the_reply_the_tokens_and_the_usage():
     assert "/private/place" not in answer.raw
 
 
+def test_a_later_report_in_the_same_reply_does_not_hide_paid_use():
+    paid = {"type": "rate_limit_event", "rate_limit_info": {"isUsingOverage": True, "unifiedWindows": {}}}
+    assert Claude.read(stream(paid, *STREAM)).usage["isUsingOverage"]
+
+
 @pytest.mark.parametrize(
     "lines, failure",
     [

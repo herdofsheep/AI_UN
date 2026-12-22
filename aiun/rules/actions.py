@@ -1,4 +1,4 @@
-"""What each order does, after the referee decides that it takes place. RULESET.md part 5."""
+"""What each order does, after the referee decides that it takes place. RULES.md, Rules 2 and 3."""
 
 from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict
 from aiun.rules.agreements import pay

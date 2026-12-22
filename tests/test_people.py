@@ -1,4 +1,4 @@
-"""Displaced people, asylum, return and nuclear losses: RULESET.md parts 7 and 8."""
+"""Displaced people, asylum, return and nuclear losses: RULES.md, Rules 6 and 8."""
 
 import pytest
 from helpers import PLAYERS, new_world, play_year, public

@@ -7,12 +7,11 @@ Four AI players act as Europe, Asia, Africa and America from 1997. An AI referee
 The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://rebeccaaston.com/) decided what these files say.
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
-2. [The design](docs/DESIGN.md) gives the purpose, the players, one year, the verbs and the rules.
-3. [The ruleset](docs/RULESET.md) gives each number, the order of events in a year and the proposals for review.
-4. [The context](docs/CONTEXT.md) shows which decisions are fixed, which choices are free and what the tools can do.
-5. [The implementation plan](docs/IMPLEMENTATION_PLAN.md) gives the first version and its checks.
+2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
+3. [The rules](docs/MVP/RULES.md) give each rule of the first version with its numbers, its reasons and our decisions.
+4. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments.
 
-The program does not read these files. If you change a number in the ruleset, change it in `experiments/first.toml` too.
+The program does not read these files. If you change a number in the rules, change it in `experiments/first.toml` too.
 
 ## Before you start
 
@@ -45,19 +44,22 @@ To choose a light or a dark page, open the menu ⋮ at the top right. "System" f
 
 ## Runs with models
 
-Warning: a run with models uses the limits of your Claude subscription. The first run makes 55 calls in 3 years. A run of 30 years makes about 550. Each correction adds a call.
+**Warning.** Calls that are already in progress can still cost money after a report of paid use. Read [the checks before the first call](docs/IMPLEMENTATION_PLAN/README.md#before-the-first-call) first.
+
+A run with models uses the limits of your Claude subscription. The first run makes 55 calls in 3 years. A run of 30 years makes about 550. Each correction adds a call.
 
 ```bash
 uv run aiun run experiments/first.toml
 ```
 
-The command shows the folder of the run. Five things can pause or stop a run:
+The command shows the folder of the run. Six things can pause or stop a run:
 
-1. **A usage limit.** The run waits at 70% of the five-hour limit and at 90% of the weekly limit. It continues after the reset. It stops if the reset is more than 6 hours away.
-2. **Paid extra use.** The run stops after the first call that reports it.
+1. **A usage limit.** The program checks every report against 70% of the five-hour limit and 90% of the weekly limit. If it reaches either limit, it waits for the reset. It stops if the reset is more than 6 hours away.
+2. **Paid extra use.** After any report of paid use, the program makes no more calls until the reset. A restart does not change this.
 3. **A failed call.** The run tries again after 1 minute and after 10 minutes. Then it stops.
 4. **Two bad replies of the referee.** The run stops. After two bad replies of a player, the run continues, and that player does nothing in that step.
-5. **Your own stop.** Press Ctrl-C.
+5. **No usage report.** The run stops if the first reply does not show the limits. Check your usage by hand, then resume.
+6. **Your own stop.** Press Ctrl-C.
 
 To continue after a stop, use the folder of the run. The run uses the saved replies again and asks only for the missing ones.
 
@@ -97,12 +99,13 @@ Each run keeps a copy of its settings, prompts and history. A later change of a 
 | Place | What it has |
 | --- | --- |
 | `aiun/` | One run from the first year to the last. Start with `run.py` |
-| `aiun/rules/` | The rules of the world. The first line of a file names its part of the ruleset |
+| `aiun/rules/` | The rules of the world. The first line of a file names its rules in `RULES.md` |
 | `prompts/` | Every fixed text that a player or the referee reads |
 | `experiments/` | The run files |
 | `dashboard/` | `app.py` shows the page. `queries.py` asks the record, and it does not use Streamlit |
 | `tests/` | The tests |
-| `docs/` | The documents of the artists. See [Read these files first](#read-these-files-first) |
+| `AGENTS.md` | Technical instructions for an agent that runs the models or changes the code that calls them |
+| `docs/` | The documents of the artists. `docs/MVP/` has the rules of the first version. See [Read these files first](#read-these-files-first) |
 | `runs/` | One folder for each run |
 
 The file `record.db` in a run folder is the full record in SQLite: each prompt, reply, event, change of a number and draw of chance.

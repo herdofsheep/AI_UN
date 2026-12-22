@@ -4,7 +4,7 @@ import json
 import random
 import re
 
-from aiun.models import Answer
+from aiun.models import Answer, Sample
 from aiun.run import Run
 
 SIZES, GOALS = ("small", "medium", "large"), ("growth", "efficiency", "clean energy")
@@ -23,9 +23,10 @@ class Anybody:
         self.year, step, *_ = name.split()
         actor = name.removesuffix(" again").split()[-1]
         if rng.random() < 0.1 and not (actor == "referee" and name.endswith("again")):
-            return Answer(reply="I need more time.", model=model)
+            return Answer(reply="I need more time.", model=model, usage=Sample.USAGE)
         reply = getattr(self, f"_{step}")(actor, rng, prompt)
-        return Answer(reply=json.dumps(reply, ensure_ascii=False), model=model, tokens_in=len(prompt), tokens_out=9)
+        reply = json.dumps(reply, ensure_ascii=False)
+        return Answer(reply=reply, model=model, tokens_in=len(prompt), tokens_out=9, usage=Sample.USAGE)
 
     @staticmethod
     def words(rng) -> str:

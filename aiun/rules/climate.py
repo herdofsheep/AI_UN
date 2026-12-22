@@ -1,4 +1,4 @@
-"""Climate events and tipping points. RULESET.md part 6.
+"""Climate events and tipping points. RULES.md, Rule 5.
 
 Code draws the events before the referee's call, from the temperature of last year. The
 referee says what each event is and cannot change its size.

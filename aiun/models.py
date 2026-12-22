@@ -76,8 +76,8 @@ class Claude:
                     answer.failure = f"a hook adds text to the prompt: {line['hook_name']}"
                 case "assistant":
                     answer.model = line["message"]["model"]
-                case "rate_limit_event":
-                    answer.usage = line["rate_limit_info"]
+                case "rate_limit_event" if not (answer.usage and answer.usage.get("isUsingOverage")):
+                    answer.usage = line["rate_limit_info"]  # a later report cannot hide paid use
                 case "result":
                     finished, usage = True, line["usage"]
                     answer.reply = line.get("result") or ""

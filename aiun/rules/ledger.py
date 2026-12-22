@@ -1,4 +1,4 @@
-"""Population, land, food, GDP, energy and CO2. RULESET.md parts 4 and 8."""
+"""Population, land, food, GDP, energy and CO2. RULES.md, Rules 1 and 8."""
 
 from aiun.rules.turn import Turn
 from aiun.world import World

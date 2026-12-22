@@ -1,4 +1,4 @@
-"""Part 4 of the ruleset: with no action and no shock, 2027 gives these values."""
+"""RULES.md, Rule 1: with no action and no shock, 2027 gives these values."""
 
 import pytest
 from helpers import new_world, play_year

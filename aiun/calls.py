@@ -6,6 +6,7 @@ what is missing, and a replay asks for nothing.
 
 import json
 import logging
+import math
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -43,7 +44,7 @@ class Calls:
         """`adapters` holds one model tool for "player" and one for "referee". It is empty for a replay."""
         self.setup, self.record, self.prompts, self.adapters, self.clock = setup, record, prompts, adapters, clock
         self.context = {"words": setup["words"], "turn": setup["turn"], "players": list(setup["players"])}
-        self.usage = record.last_usage()
+        self.usage = record.usage_reports()  # all of them, because a later report must not hide an alert
 
     def ask(self, year: int, requests: list[Request]) -> list[replies.Form | None]:
         """One valid reply for each request, in the same order. A player with two bad replies gives None."""
@@ -90,25 +91,29 @@ class Calls:
                 raise Stop(f"the record has no reply of {missing[0].actor} for {year}, {missing[0].step}")
             self._wait_for_limits()
             # The first call goes alone, because its reply shows the state of the usage limits.
-            failure = self._call(year, attempt, missing if self.usage is not None else missing[:1])
+            failure = self._call(year, attempt, missing if self.usage else missing[:1])
             new = True
             if failure:
                 self.record.notice(f"failure: {failure}")
                 if not waits:
                     raise Stop(failure)
                 self._sleep_until(self.clock.time() + waits.pop(0))
+            elif not self.usage:
+                raise Stop("the reply has no report of the usage limits. Check your usage by hand, then resume")
         return new
 
     def _call(self, year: int, attempt: int, requests: list[Request]) -> str:
         """Ask in parallel and save each reply when it arrives. Give the text of a technical failure, if any."""
-        before, failure = json.dumps(self.usage), ""
+        before, failure = json.dumps(self.usage[-1] if self.usage else None), ""
         with ThreadPoolExecutor(len(requests)) as pool:
             jobs = {pool.submit(self._ask_model, year, attempt, request): request for request in requests}
             for job in as_completed(jobs):
                 request, (answer, model, started) = jobs[job], job.result()
                 seconds = round(self.clock.time() - started, 1)
                 log.info(f"{year} {request.step}, {request.actor}: {answer.failure or f'{seconds} s'}")
-                self.usage = answer.usage or self.usage or {}
+                if answer.usage:
+                    self.usage.append(answer.usage)
+                    self.record.save_usage(answer.usage)
                 if answer.failure or answer.model != model:
                     failure = answer.failure or f"asked for {model} and got {answer.model}"
                     continue
@@ -131,22 +136,28 @@ class Calls:
     # ------------------------------------------------------------ usage limits
 
     def _wait_for_limits(self):
-        """Wait for the reset when a limit is near. Stop after a report of paid use."""
-        usage, now = self.usage or {}, self.clock.time()
-        if usage.get("isUsingOverage") and usage.get("resetsAt", now + 1) > now:
-            raise Stop("the last call used paid extra use. Resume after the limit resets")
-        for name, most in self.setup["limits"].items():
-            window = usage.get("unifiedWindows", {}).get(name)
-            if not window or window["resetsAt"] <= now or window["utilization"] < most:
-                continue
-            share = f"{window['utilization']:.0%} of the {name.replace('_', '-')} limit is used"
-            reset = f"{datetime.fromtimestamp(window['resetsAt'], LONDON):%d %B %H:%M %Z}"
-            if window["resetsAt"] - now > 6 * HOUR:
-                raise Stop(f"{share}. Resume after {reset}")
-            self.record.notice(f"pause: {share}. Wait until {reset}")
-            self._sleep_until(window["resetsAt"] + 60)
-            self.record.notice("the pause is over")
-            self.usage = None
+        """Wait for the reset when a limit is near. Stop after a report of paid use.
+
+        Each alert counts until its own reset. Calls run in parallel, so the last report can be an old one.
+        """
+        now, alerts = self.clock.time(), []
+        for usage in self.usage:
+            if usage.get("isUsingOverage") and usage.get("resetsAt", now + 1) > now:
+                raise Stop("a call used paid extra use. Resume after the limit resets")
+            for name, window in usage.get("unifiedWindows", {}).items():
+                if window["resetsAt"] > now and window["utilization"] >= self.setup["limits"].get(name, math.inf):
+                    alerts.append((window["resetsAt"], window["utilization"], name))
+        if not alerts:
+            return
+        end, used, name = max(alerts)  # the last reset covers the others
+        share = f"{used:.0%} of the {name.replace('_', '-')} limit is used"
+        reset = f"{datetime.fromtimestamp(end, LONDON):%d %B %H:%M %Z}"
+        if end - now > 6 * HOUR:
+            raise Stop(f"{share}. Resume after {reset}")
+        self.record.notice(f"pause: {share}. Wait until {reset}")
+        self._sleep_until(end + 60)
+        self.record.notice("the pause is over")
+        self.usage = []  # the next call goes alone and shows the new state
 
     def _sleep_until(self, end: float):
         """Sleep in short parts, because a computer that sleeps stops the count."""

@@ -1,4 +1,4 @@
-"""Clashes and wars: RULESET.md part 7, and the passage story of the plan."""
+"""Clashes and wars: RULES.md, Rule 6, and the passage story of the plan."""
 
 import pytest
 from helpers import last, new_world, play_year, public
@@ -45,7 +45,7 @@ def order(world, player, form, **decision):
     play_year(world, {player: {"actions": [form]}}, decision)
 
 
-# ---------------------------------------------------------------- the table of part 7
+# ---------------------------------------------------------------- the table of Rule 6
 
 
 def test_two_orders_that_meet_stop_the_food_and_cause_one_clash():

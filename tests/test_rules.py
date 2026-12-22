@@ -1,4 +1,4 @@
-"""The verbs and their effects: RULESET.md parts 5, 6 and 11."""
+"""The verbs and their effects: RULES.md, Rules 2 to 5 and 8."""
 
 import pytest
 from helpers import PLAYERS, last, new_world, play_year, public
@@ -153,7 +153,7 @@ def test_food_moves_from_the_sender_to_the_receiver_and_none_is_lost():
     assert america["food"] / quiet.players["America"]["food"] == pytest.approx(0.96)
     total = sum(p["food"] * p["population"] for p in world.players.values())
     assert total == pytest.approx(sum(p["food"] * p["population"] for p in quiet.players.values()))
-    assert africa["food"] - quiet.players["Africa"]["food"] == pytest.approx(130, abs=5)  # DESIGN.md, Rule 8
+    assert africa["food"] - quiet.players["Africa"]["food"] == pytest.approx(130, abs=5)  # RULES.md, Rule 8
 
 
 def test_a_joint_project_completes_once_and_each_payer_gains_for_ten_years():

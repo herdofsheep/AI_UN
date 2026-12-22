@@ -1,4 +1,4 @@
-"""Votes, offers, treaties, trade agreements, ceasefires, joint projects and promises. RULESET.md parts 5, 7 and 11.
+"""Votes, offers, treaties, trade agreements, ceasefires, joint projects and promises. RULES.md, Rules 3, 4 and 6.
 
 All of this follows from the sealed replies alone, so code settles it before the referee reads
 the orders. The referee can then cite a new treaty by its public number.

@@ -1,10 +1,10 @@
-"""The rules of the world. docs/RULESET.md gives the reasons.
+"""The rules of the world. docs/MVP/RULES.md gives the reasons.
 
 A year has three parts for the rules:
 
 1. `settle`: what follows from the sealed replies alone, and the draws for the weather.
 2. The referee reads the orders and decides what takes place.
-3. `apply`: the order inside a year, RULESET.md part 3.
+3. `apply`: RULES.md, "The order of events in a year".
 """
 
 from aiun.rules import actions, agreements, climate, force, ledger, people

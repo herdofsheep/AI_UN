@@ -1,7 +1,7 @@
 # The first run: 3 years with Sonnet as the four players and Opus as the referee.
 #
 # This file holds every setting of a run. A later experiment names this file as its
-# `base` and gives only the rows that it changes. docs/RULESET.md explains the rules.
+# `base` and gives only the rows that it changes. docs/MVP/RULES.md explains the rules.
 
 name = "first"
 seed = 1997

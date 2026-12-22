@@ -24,6 +24,7 @@ TABLES = {
     "calls": "year INTEGER, step TEXT, actor TEXT, attempt INTEGER, model TEXT, system TEXT, dispatch TEXT, "
     "prompt TEXT, reply TEXT, started TEXT, seconds REAL, tokens_in INTEGER, tokens_cached INTEGER, "
     "tokens_out INTEGER, usage_before TEXT, usage_after TEXT, raw TEXT, UNIQUE (year, step, actor, attempt)",
+    "usage": "time TEXT, report TEXT",
     "notices": "time TEXT, text TEXT",
 }
 
@@ -127,6 +128,13 @@ class Record:
         self._db.execute(f"INSERT INTO calls ({names}) VALUES ({', '.join('?' * len(call))})", tuple(call.values()))
         self.commit()
 
+    def save_usage(self, report: dict):
+        """Save a report on the usage limits. A failed call can report paid use, and it has no row in `calls`."""
+        self._db.execute(
+            "INSERT INTO usage (time, report) VALUES (?, ?)", (datetime.now(UTC).isoformat(), _json(report))
+        )
+        self.commit()
+
     def notice(self, text: str):
         """Note a start, a pause or an error of the runner. A replay ignores these rows."""
         log.info(text)
@@ -149,10 +157,8 @@ class Record:
         ).fetchone()
         return dict(row) if row else None
 
-    def last_usage(self) -> dict | None:
-        """The last report on the usage limits, from the newest call."""
-        row = self._db.execute("SELECT usage_after FROM calls ORDER BY id DESC LIMIT 1").fetchone()
-        return json.loads(row["usage_after"]) if row else None
+    def usage_reports(self) -> list[dict]:
+        return [json.loads(row["report"]) for row in self.rows("usage")]
 
     def rows(self, table: str) -> list[dict]:
         return [dict(row) for row in self._db.execute(f"SELECT * FROM {table} ORDER BY id")]

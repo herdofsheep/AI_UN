@@ -25,7 +25,7 @@ pythonpath = ["dashboard"]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["docs"]  # the old test stays as it is
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

@@ -1,4 +1,4 @@
-"""Displaced people, hunger and wars inside regions. RULESET.md parts 7 and 8.
+"""Displaced people, hunger and wars inside regions. RULES.md, Rules 6 and 8.
 
 A group shares an origin, a place, a year and a cause. Offers, requests and refusals move
 nobody. Only `_move` changes where people count.

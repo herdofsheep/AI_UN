@@ -1,4 +1,4 @@
-"""Chance: RULESET.md parts 6 and 11. Code draws it, and an action cannot shift a draw."""
+"""Chance: RULES.md, Rule 5 and "How a run applies the rules". Code draws it, and an action cannot shift a draw."""
 
 import json
 from statistics import mean
