@@ -1,0 +1,82 @@
+Initial prompt (fable 5.2)
+With Link to https://docs.google.com/document/d/102z1My4pofkD6YROICxgyfHX6_kS3ZsoGAmLxf2BGdE/edit?tab=t.0.
+
+OK!! Time for a big project!!
+We want to develop an MVP which could later do many complicated things such as
+incorporate conductor /Users/meganbates/Code/tz-ps-conductor
+include every country in the world
+download real diplomatic policy on a country-by country (agent-by-agent) basis
+but for now, I think something like the setup for the boardgame diplomacy (~7 players) would be a good scope, covering the ~30 years since the dawn of the rollout of the internet would be a good project, so we can compare to real-world events.
+I think our approach should be to treat this like a scientific experiment- start with a few MVP concepts, consider
+different numbers of starting countries?
+different rulesets for how events can progress
+different temporalities
+different proportions of action to discussion time
+I would like in this discussion first of all to just really flesh out a proposal for the very initial design- test some different setups which will produce different results. My key questions are
+how can we try to shield the agents from real-world influence so they can act as though they have as little knowledge as possible about info beyond the time that they are acting from (aka the starting date of 1997-ish)
+how can we accomplish what I see as the central mission of this experiment- which is to see in what ways agents can act in distinctly novel ways from humans playing Diplomacy, Model UN, or indeed real international politics. I am very interested in agents being able to create their own internal vocabulary, make unexpected and funny decisions and create an alternative history which is simulataneously beleiveable and yet very alien.
+please lean towards asking many questions to begin with- use the /grill-me skill and we can develop a design doc. Don't think about code yet, we're scoping a plan of action for a series of feasibly small MVPs and a test method to compare them to see what route looks interesting to continue down. OK!! Time for a big project!!
+We want to develop an MVP which could later do many complicated things such as
+incorporate conductor /Users/meganbates/Code/tz-ps-conductor
+include every country in the world
+download real diplomatic policy on a country-by country (agent-by-agent) basis
+but for now, I think something like the setup for the boardgame diplomacy (~7 players) would be a good scope, covering the ~30 years since the dawn of the rollout of the internet would be a good project, so we can compare to real-world events.
+I think our approach should be to treat this like a scientific experiment- start with a few MVP concepts, consider
+different numbers of starting countries?
+different rulesets for how events can progress
+different temporalities
+different proportions of action to discussion time
+I would like in this discussion first of all to just really flesh out a proposal for the very initial design- test some different setups which will produce different results. My key questions are
+how can we try to shield the agents from real-world influence so they can act as though they have as little knowledge as possible about info beyond the time that they are acting from (aka the starting date of 1997-ish)
+how can we accomplish what I see as the central mission of this experiment- which is to see in what ways agents can act in distinctly novel ways from humans playing Diplomacy, Model UN, or indeed real international politics. I am very interested in agents being able to create their own internal vocabulary, make unexpected and funny decisions and create an alternative history which is simulataneously beleiveable and yet very alien.
+please lean towards asking many questions to begin with- use the /grill-me skill and we can develop a design doc. Don't think about code yet, we're scoping a plan of action for a series of feasibly small MVPs and a test method to compare them to see what route looks interesting to continue down.
+
+—
+Thoughts to continue:
+
+Find and consider similar projects using world building and diplomacy with AI. What ideas can you find that might be applicable to this project? Tell me about them.
+
+
+Ideas as I go:
+A dashboard with info on interactions, assets (eg population, GDPR etc) expose as much as possible so we can assess if the model is behaving weirdly ASAP
+
+To keep track of lies:
+A planner chooses an intent, then a language model writes messages that match the intent. Idea: record each private intent beside each public message, so we can measure deception.
+
+
+Research
+https://github.com/GoodStartLabs/AI_Diplomacy
+
+Good ideas:
+Relationship Tracking: Maintains relationships (Enemy/Unfriendly/Neutral/Friendly/Ally) with other powers
+Multi-round message exchanges (private–internal. private– between countries (chat room style?) and global)
+Message history tracking and analysis
+
+Private Diary: Structured, phase-prefixed entries for LLM context
+Negotiation summaries with relationship updates
+Order reasoning and strategic justifications
+Phase result analysis with betrayal detection
+Yearly Consolidation: Automatic summarization of old entries to prevent context overflow
+Smart Context Building: Only relevant history provided to LLMs
+
+A very useful potential basis for our ruleset:
+https://arxiv.org/pdf/2310.08901
+https://github.com/mukobi/welfare-diplomacy
+
+I think this looks really really close to a version of what we were originally considering building, but even just the descriptions about points allocation makes me feel like its too deterministic for what I'd like ideally, its very “war games-y" and about optimising points scores in a way that feels like it won't work well for the scaffold for the kind of effects we're hoping to see? Perhaps worth an experiment?
+
+Concordia (Google DeepMind).
+news-style reports for each agent. Idea: the news report gives each country a limited view of the world.
+I think I prefer the idea of using knowledge compression for losing context against countries that are rarely interacted with/ far away etc.
+
+https://huggingface.co/manelalab/chrono-gpt-v1-20201231 this would be so interesting to try
+
+—
+Agents invent a shared lexicon when the referents have no existing name, We can encourage this behaviour by including unnamed phenomena to interact with. How can we structure game rounds, conversation/diplomatic structure etc to be unnamed to encourage this behvaiour? Or even don’t structure any standardised channels/methods for communication and let the agents construct these methods for themselves?
+
+Alien behaviour needs designed pressure: scarcity, message costs, mixed models, private channels.
+We should do what we can to design the system to encourage this 
+
+One caution about "only Sonnet": three copies of one model converge on the same polite voice (idea 13 in the survey). 
+
+We may want to diversify models later but lets start with one for simplicity’s sake.

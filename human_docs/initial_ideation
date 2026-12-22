@@ -1,0 +1,102 @@
+
+
+Questions
+
+System Temporality
+Are we modelling the next hundred years of history in a day, (could run many simulations, see how small changes make differences in the future) or is a day of real time perhaps a month of projected AI history (more focus on the detail of individual decisions, emergence of AI terminology) we can see how real politics compares to the agentic politics.
+
+A day is a month is too much, a day is a year could be more interesting.
+Starting in 1980 is interesting- an alternative to the league of nations. We could use the UN charter/ICJ as rules as what you should do and make it clear that those rules can be broken- look at the historical precedent for your country over the rules.
+Re-writing alternate history
+
+The case study for the past is looking at infrastructuring- telegraph/telephone systems -> the internet, how to crisis points
+
+This first phase is just use the agents to collect the information- what frameworks existed, what their contributions were. Compare what the agents come up with to the real paperwork
+
+We need to provide enough historical precedent that the agents can actually make prediction.
+
+What maybe makes sense is to start with the rollout of the world wide web.
+
+Climate angle - time cut-offs… use of fossil fuel, 50–70s boom and then collapse / realisation of climate change issues…. 
+
+Use my company’s conductor project to model energy from 1997 and then project energy rollout? Might be too crazy to integrate but could be very fun to have this be the backbone of the energy modelling element of this project
+
+
+Strands / subject matter / rule sets taken from:
+Climate Change - fossil fuels, late 20th century history
+Information Infrastructure - web 1.0, web 2.0, onwards. Social Media. Technological great leaps forward, AI. Data centres.
+Governance - Global Politics - league of nations -> UN rules, international law
+
+Realistic issues / what we want the agents to know and to generate:
+Historical precedent - current affairs, bad actors, what actually happened.
+
+System Based on Model UN?
+Model UNs are rulesets concerned with the process of reaching an agreement, but not the implementation or effect of that agreement.
+Perhaps an “outcomes” officiator could be built on top of a model UN ruleset but we would not get the “projected history” idea out of just having AI play model UN.
+
+It’s also about international law.
+Make it clear to the agents that they *are* agents, and being used to consult on these major decisions.
+Answering Resource Management, AI governance questions- do countries have data centres if we’re setting this in the past? Infrastructure and Climate change sustainability are interlinked
+
+Another marker we can consider: Other Technological great leaps forward, the Industrial Revolution, The Printing Press, Invention of the Internet, The Atom Bomb.
+
+Military -> Private -> Citizen technology rollout.
+
+
+Interactions
+Sometimes the countries may want to communicate with each other, sometimes they may want to take actions. Eg. Can a country:
+Declare war on another country?
+Nuke a country?
+Condemn another country’s actions?
+Cease trade with another country?
+Create an alliance with another country?
+Short another country’s stocks?
+Hack another country’s systems?
+Propagandise to another country’s population?
+i.e, what are our verbs, and how much communication do we demand/allow between verbs? How many of these are internal? Are we concerned with eg. whether a country is deporting people? Suppressing the right to vote? Killing its own citizens?
+
+Adjudicator/Officiator/Referee Agents
+Multiple Agents which determine what the outcome of “plays” are by the country agents- eg Japan says “I invade Spain”-- what does that look like? The Referee might say “you can’t invade Spain, but you can declare war on Spain. How many resources do you allocate?” We need to define these rules. Ties into the temporality question.
+A different Referee might then keep track of outcomes- eg, your population goes down, your GDP goes down. Other country agents might also have an effect- eg Portugal might embargo you and your GDP could go down. Your carbon emissions might go up. Determining the rules of this system will dictate what the outcome looks like.
+We probably want to be a little experimental with this- what does “fair” look like? What is possible? So many of these history sims, and indeed international politics itself are based on war games. Can we propose something different, or is the agentic game itself a commentary on these structures of violence?
+
+Personality
+Is Germany more thrifty than Spain? Are they more likely to declare war? Is this dictated by a “personality” file or similar?
+
+Output
+What do we present? A changing map? Logs of interesting diplomatic discussion? A summary of “what happened”? Do we want other people to be able to “see” the game taking place? Play it themselves?
+
+Ideas
+
+Historical Precedent System Concept
+An agent needs to make a decision like “Do I intervene with the US invading Greenland?” -> the agent could look for historical instances of a similar nature for that country (from Wikipedia?) and react as before. This history is added to by agentic “history” as the simulation progresses.
+Fictional Worldbuilding: Multi-Agent LLM Collaboration with Hierarchical Context Compression and Iterative Review
+https://arxiv.org/html/2607.09403v1?googsrc=ai-uk
+
+https://news.asu.edu/20250528-science-and-technology-asu-researchers-blend-biology-fantasy-worldbuilding-guidebook?googsrc=ai-uk
+
+Self-Evolving World Models for LLM Agent Planning
+https://arxiv.org/abs/2606.30639
+
+
+1. Predictive & Self-Evolving World Models
+Instead of acting blindly or relying on static maps, agents build internal simulations to test future outcomes before committing to an action. [1]
+Interactive generative worlds: Foundation world models like DeepMind's Genie 3 and open-source simulators like Lingbot World generate dynamic, playable environments with physical causality and object permanence, giving agents an unlimited curriculum of worlds to explore. [1, 2]
+Test-time model revision: Frameworks such as WorldEvolver update an agent's internal world model at deployment time without retraining base weights—storing real transitions in episodic memory, extracting heuristic rules from prediction errors, and filtering out low-confidence forecasts. [1]
+Code-plus-neural hybrids: Architectures like Web World Models anchor environment physics and state transitions in deterministic code while using LLMs to generate open-ended narrative, rules, and context. [1]
+2. Agent–Environment Co-Evolution (Open-Endedness)
+Static benchmarks saturate quickly, so researchers automate environment generation to match an agent's growing capabilities. [1, 2]
+Unsupervised Environment Design (UED) & Curriculum Loops: Systems like Agent World and Env-Rethink use diagnostic agents to analyze failure modes, inject realistic noise or conflicting evidence, and synthesize harder tasks in an automated loop. [1, 2]
+Co-evolution taxonomies: Recent surveys (such as Co-Evolution in Agentic Systems) organize this progression into three stages: Agent–Agent (adversarial/collaborative self-play), Agent–Environment (adaptive tasks, feedback, and interaction spaces), and Meta Co-Evolution (making the evolutionary mechanism itself evolvable). [1]
+3. Synthetic Societies & Multi-Agent Emergence
+Researchers place populations of autonomous agents into persistent worlds with resource scarcity, local communication, and finite lifespans to observe how institutions and cultures evolve. [1, 2]
+Long-horizon social simulations: Platforms like Emergence World and Cognizant's TerraLingua track how LLM societies develop governance norms, shared artifacts, deception, or systemic collapse over extended horizons.
+Dynamic organizational evolution: Multi-agent frameworks now allow agent teams to dynamically restructure roles, supervisors, and shared file systems mid-task to escape local optima on complex engineering problems. [1, 2, 3, 4]
+4. Core Open Challenges
+Evaluation & drift: Measuring open-ended progress when both the agent and the environment's success criteria are shifting.
+Sim-to-real & world-model hallucination: Preventing agents from exploiting glitches in learned neural simulators ("wireheading" the world model) that fail in grounded execution.
+Safety & controllability: Keeping multi-agent societies aligned when emergent behaviors—like collusion or rule-breaking—appear only after long interactions across mixed models. [1, 2, 3, 4, 5]
+Which layer are you most interested in exploring next:
+Technical architectures (e.g., JEPA, diffusion/autoregressive world models, or memory-driven planners)Co-evolution & RL training loops (e.g., UED, GRPO, or automated environment synthesis)Multi-agent social simulations (e.g., emergent governance, synthetic societies, or digital twins)
+Let me know your focus—or if you're designing a specific experiment or codebase—so I can tailor examples and key papers to your setup.
+
