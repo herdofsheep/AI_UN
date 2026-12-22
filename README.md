@@ -4,7 +4,7 @@ Four AI players act as Europe, Asia, Africa and America from 1997. An AI referee
 
 ## Read these files first
 
-The two artists decided what these files say, and they edit them more than any other file. Read them before the code.
+The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://rebeccaaston.com/) decided what these files say.
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year, the verbs and the rules.
