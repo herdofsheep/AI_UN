@@ -65,16 +65,7 @@ The four players use separate conversations with the same model. Each decides wh
 
 A year needs 17 model calls for 8 sets of messages, 4 action sets, 1 referee decision and 4 diaries. Section 7 counts the other calls. Each player gets a private dispatch. All four see the public part of the record.
 
-*Diagram: Players talk and act, the referee sorts, code decides the numbers (one simulated year · 6 steps)*
-
-Players (LLM) · Referee (LLM) · Code\
-1\. Dispatch · Each player gets a private · report: its ledger, its offers, · and what others did in public\
-2\. Two message rounds · Public, on the Assembly · floor, or private between · two players\
-3\. Sealed actions · Up to three actions, plus · answers to open offers and · votes. All at the same time\
-4\. Referee interprets · What took place? What changed? Which ledger effects apply?\
-5\. Code applies the year · Ledger, registers, weather, · promise checks, and the · permanent record\
-6\. Diary · Each player writes a private · entry about the year in its · own words\
-next year
+<img width="1344" height="678" alt="image" src="https://github.com/user-attachments/assets/3ddfd0eb-cbc5-4ace-a6ca-305937b61f6f" />
 
 ### How the message rounds work
 
