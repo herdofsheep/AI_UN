@@ -57,19 +57,6 @@ Climate has CO2, but information infrastructure, governance and force have no fa
 
 The military levels are our reading of [military spending in 1997](https://data.worldbank.org/indicator/MS.MIL.XPND.CD): America 330, Europe 203, Asia 157 and Africa 13 billion US$. South Africa took apart its [nuclear weapons](https://en.wikipedia.org/wiki/List_of_states_with_nuclear_weapons) before 1997.
 
-### Other metrics we can add
-
-| Candidate | What it shows | Problem |
-| --- | --- | --- |
-| Electricity access (% of people) | Who benefits from the energy | Early data has gaps |
-| Fossil share of energy (%) | The energy transition | Close to carbon intensity, so it adds little |
-| International bandwidth | Information infrastructure | Grows so fast that it hides all other change |
-| Submarine cables landed | Information infrastructure as physical things | Needs a data source |
-| Life expectancy | Welfare without money | The players have no direct action that changes it |
-| UN voting agreement | Diplomatic distance | The simulation already produces it, so we can measure it and not set it |
-
-The MVP uses none of these. Submarine cables are the best next addition, because they are countable and political.
-
 ## 3. One turn
 
 One turn is one simulated year. Turn 1 takes us from 1997 to 1998. Turn 30 ends in 2027.
