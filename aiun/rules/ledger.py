@@ -1,0 +1,142 @@
+"""Population, land, food, GDP, energy and CO2. RULESET.md parts 4 and 8."""
+
+from aiun.rules.turn import Turn
+from aiun.world import World
+
+GOALS = {"growth": ("growth", 1), "efficiency": ("energy", -1), "clean energy": ("carbon", -1)}  # goal: rate, sign
+
+
+def rates(world: World, player: str) -> dict:
+    return world.setup["players"][player]["rates"]
+
+
+# ---------------------------------------------------------------- effects on a rate
+
+
+def add_effect(world: World, player: str, goal: str, size: str, years: int, what: str, event, loss=False):
+    """Change one rate for some years. The effect starts in the year after the action."""
+    rate, sign = GOALS[goal]
+    points = world.rules["sizes"][size]["change"] * (-sign if loss else sign)
+    effect = {"player": player, "rate": rate, "points": points, "first": world.year + 1, "last": world.year + years,
+              "what": what, "event": event.id}  # fmt: skip
+    world.set(f"effects/{len(world.effects) + 1}", effect, what, [event])
+
+
+def change_in_rate(world: World, player: str, rate: str) -> float:
+    """The sum of all effects on one rate this year, inside its limits."""
+    sizes = world.rules["sizes"]
+    points = sum(
+        effect["points"]
+        for effect in world.effects.values()
+        if (effect["player"], effect["rate"]) == (player, rate) and effect["first"] <= world.year <= effect["last"]
+    )
+    if rate == "growth":
+        points += sizes["small"]["change"] * len(world.in_force("trade agreement", player))
+        for item in world.restrictions_in_force().values():
+            points -= sizes["medium"]["change"] * (item["target"] == player)
+            points -= sizes["small"]["change"] * (item["author"] == player)
+    low, high = world.rules["limits"][rate]
+    return max(low, min(high, points))
+
+
+# ---------------------------------------------------------------- land
+
+
+def move_land(world: World, player: str, source: str, to: str, points: float, reason: str, event, for_ever=False):
+    """Change up to `points` % of all land from one type to another. Give back the part that changed."""
+    p = world.players[player]
+    free = p["other"] - p["lost_land"] if source == "other" else p[source]
+    points = max(0, min(points, free))
+    if points:
+        world.set(f"players/{player}/{source}", p[source] - points, reason, [event])
+        world.set(f"players/{player}/{to}", p[to] + points, reason, [event])
+        if for_ever:  # no investment can win this land back
+            world.set(f"players/{player}/lost_land", p["lost_land"] + points, reason, [event])
+    return points
+
+
+def lose_land(world: World, player: str, points: float, reason: str, event, for_ever=False):
+    """Land becomes desert or sea: first farmland, then forest, then built land."""
+    for land in ("farmland", "forest", "built"):
+        points -= move_land(world, player, land, "other", points, reason, event, for_ever)
+
+
+# ---------------------------------------------------------------- the year
+
+
+def residents(world: World, player: str) -> float:
+    """The people of a region this year, before moves and losses."""
+    return world.players[player]["population"] * (1 + rates(world, player)["population"] / 100)
+
+
+def grow_population(world: World):
+    for name in world.alive:
+        world.set(f"players/{name}/population", residents(world, name), "trend")
+
+
+def supply_food(world: World, turn: Turn) -> dict[str, float]:
+    """The food of each region this year, in billion kcal per day, after losses, trade and aid."""
+    supply = {}
+    for name in world.alive:
+        p, rate = world.players[name], rates(world, name)
+        total = p["food_total"] * (1 + rate["population"] / 100) * (1 + rate["food"] / 100)
+        world.set(f"players/{name}/food_total", total, "trend")
+        lost = min(100, sum(percent for percent, _, _ in turn.food_lost[name]))
+        supply[name] = total * p["farmland"] / world.setup["players"][name]["farmland"] * (1 - lost / 100)
+    before = dict(supply)
+    for sender, receiver, percent, _ in turn.transfers:
+        if sender in supply and receiver in supply:
+            supply[sender] -= before[sender] * percent / 100
+            supply[receiver] += before[sender] * percent / 100
+    return supply
+
+
+def share_food(world: World, turn: Turn, supply: dict[str, float]):
+    """Divide the food by the people who are there after the moves. What they cannot use goes off."""
+    most = world.rules["food"]["most"]
+    for name, p in world.players.items():
+        if not p["population"]:
+            world.set(f"players/{name}/food", None, "no people")
+            continue
+        parts = [f"{why} −{percent:g}%" for percent, why, _ in turn.food_lost[name]]
+        parts += [f"to {receiver} −{percent:g}%" for sender, receiver, percent, _ in turn.transfers if sender == name]
+        parts += [f"from {sender}" for sender, receiver, _, _ in turn.transfers if receiver == name]
+        events = [event for _, _, event in turn.food_lost[name]]
+        events += [event for sender, receiver, _, event in turn.transfers if name in (sender, receiver)]
+        food = supply[name] * 1000 / p["population"]
+        parts += [f"all above {most:,} kcal goes off"] * (food > most)
+        world.set(f"players/{name}/food", min(food, most), ", ".join(["trend", *parts]), events)
+
+
+def close(world: World, turn: Turn):
+    """GDP, energy, CO2 and the temperature at the end of the year."""
+    total = world.rest_co2 * (1 + world.setup["world"]["rest_co2_rate"] / 100)
+    world.set("rest_co2", total, "trend")
+    for name, p in world.players.items():
+        if not p["gdp"]:
+            continue
+        if p["population"]:
+            rate, change = rates(world, name), change_in_rate(world, name, "growth")
+            growth = rate["growth"] + change + sum(points for points, _, _ in turn.growth[name])
+            gdp = p["gdp"] * (1 + rate["population"] / 100) * (1 + growth / 100) * (1 - turn.gdp_lost[name] / 100)
+            parts = [f"trend {rate['growth']:+g}", f"agreements and investments {change:+.2f}"]
+            parts += [f"{why} {points:+g}" for points, why, _ in turn.growth[name]]
+            parts += [f"nuclear attack −{turn.gdp_lost[name]:g}% of GDP"] * (turn.gdp_lost[name] > 0)
+            reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name]]
+            energy, co2 = energy_and_co2(world, name, gdp)
+        else:
+            gdp = energy = co2 = 0
+            reason, events = "no people", []
+        world.set(f"players/{name}/gdp", gdp, reason, events)
+        world.set(f"players/{name}/energy", energy, "GDP and energy per GDP")
+        world.set(f"players/{name}/co2", co2, "energy and CO2 per energy")
+        total += co2
+    world.set("warming", world.warming + world.strength * total * 12 / 44 / 1000, "world CO2 of this year")
+
+
+def energy_and_co2(world: World, player: str, gdp: float) -> tuple[float, float]:
+    """The energy part of the ledger. An energy model can take its place later: GDP in, energy and CO2 out."""
+    p, rate = world.players[player], rates(world, player)
+    per_gdp = p["energy"] / p["gdp"] * (1 + (rate["energy"] + change_in_rate(world, player, "energy")) / 100)
+    per_energy = p["co2"] / p["energy"] * (1 + (rate["carbon"] + change_in_rate(world, player, "carbon")) / 100)
+    return gdp * per_gdp, gdp * per_gdp * per_energy

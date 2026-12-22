@@ -1,0 +1,249 @@
+"""Clashes and wars: RULESET.md part 7, and the passage story of the plan."""
+
+import pytest
+from helpers import last, new_world, play_year, public
+from test_rules import agree, growth, trade
+
+ESCORT = {"verb": "use force", "size": "medium"}
+
+
+def block(target="Europe", **fields) -> dict:
+    return {**ESCORT, "target": target, "how": "block", "words": "Stop the escort.", **fields}
+
+
+def sail(target="Africa", **fields) -> dict:
+    return {**ESCORT, "target": target, "how": "pass", "words": "The convoy sails with its escort.", **fields}
+
+
+def strike(target="Africa", **fields) -> dict:
+    return {**ESCORT, "target": target, "how": "strike", "words": "Strike the harbour.", **fields}
+
+
+def large(target="Africa", **fields) -> dict:
+    return {"verb": "use force", "target": target, "size": "large", "words": "War.", **fields}
+
+
+def harbour(**changes):
+    """Europe sends food to Africa: “Relief ships can pass.” Then give the number of the agreement."""
+    world = new_world(**changes)
+    agree(world, trade("Africa", "Europe"), "Europe", ["Africa"])
+    return world, last(world, "agreement")
+
+
+def meet(world, number):
+    """Africa blocks the escort and Europe sails with it."""
+    held = {
+        "delivery": number,
+        "stopped_by": [f"Africa {world.year + 1}-1"],
+        "forced_by": [f"Europe {world.year + 1}-1"],
+    }
+    orders = {"Africa": {"actions": [block(matter=number)]}, "Europe": {"actions": [sail(matter=number)]}}
+    play_year(world, orders, {"deliveries": [{**held, "account": "The escort meets the blockade."}]})
+
+
+def order(world, player, form, **decision):
+    play_year(world, {player: {"actions": [form]}}, decision)
+
+
+# ---------------------------------------------------------------- the table of part 7
+
+
+def test_two_orders_that_meet_stop_the_food_and_cause_one_clash():
+    world, number = harbour()
+    meet(world, number)
+    assert len(public(world, "clash")) == 1 and not public(world, "war")
+    assert public(world, "delivery")[-1].data["arrives"] is False
+    clash = public(world, "clash")[0]
+    causes = [world.record.events[n - 1] for n in clash.because]
+    assert {event.data["order"] for event in causes} == {"Africa 2000-1", "Europe 2000-1"}
+    assert growth(world, "Europe") == pytest.approx(2.05)  # a clash has no war damage
+
+
+def test_a_blockade_that_nobody_forces_holds_the_food_with_no_clash():
+    world, number = harbour()
+    held = {"delivery": number, "stopped_by": ["Africa 2000-1"], "account": "The ships wait."}
+    order(world, "Africa", block(matter=number), deliveries=[held])
+    assert public(world, "delivery")[-1].data["arrives"] is False
+    assert not public(world, "clash")
+
+
+def test_ships_without_the_escort_pass_a_blockade_of_escorts():
+    world, number = harbour()
+    order(world, "Africa", block(matter=number))
+    assert public(world, "delivery")[-1].data["arrives"] is True
+    assert not public(world, "clash")
+
+
+def test_medium_force_over_the_same_matter_in_the_next_year_starts_a_war():
+    world, number = harbour()
+    meet(world, number)
+    order(world, "Europe", sail(matter=number))
+    assert world.wars["Europe–Africa"]["since"] == 2001
+    war = public(world, "war")[0]
+    assert [world.record.events[n - 1].data["order"] for n in war.because] == ["Europe 2001-1"]
+
+
+@pytest.mark.parametrize("matter", ["clash", "ruling"])
+def test_a_later_order_can_name_any_event_of_the_same_dispute(matter):
+    world, number = harbour()
+    meet(world, number)
+    order(world, "Africa", block(matter=last(world, matter)))
+    assert "Europe–Africa" in world.wars
+
+
+def test_a_quiet_year_a_new_matter_or_a_show_of_force_starts_no_war():
+    for wait, form in [(1, {}), (0, {"matter": None}), (0, {"size": "small", "how": None})]:
+        world, number = harbour()
+        meet(world, number)
+        for _ in range(wait):
+            play_year(world)
+        order(world, "Europe", sail(**{"matter": number, **form}))
+        assert not world.wars
+
+
+def test_a_clash_ends_after_a_quiet_year_and_the_claims_stay():
+    world, number = harbour()
+    meet(world, number)
+    play_year(world)
+    dispute = world.disputes[f"#{number} Europe–Africa"]
+    assert "The clash is over." in public(world, "clash")[-1].text
+    assert dispute["claims"] == {"Africa": "Stop the escort.", "Europe": "The convoy sails with its escort."}
+
+
+def test_a_strike_is_a_clash_even_if_the_other_side_gave_no_order():
+    world = new_world()
+    order(world, "America", strike("Asia"))
+    order(world, "Asia", strike("America", matter=last(world, "clash")))
+    assert world.wars["Asia–America"]["since"] == 1999
+
+
+def test_large_force_starts_a_war_at_once():
+    world = new_world()
+    order(world, "Asia", large("America"))
+    assert world.wars["Asia–America"]["since"] == 1998
+    assert growth(world, "America") == pytest.approx(1.42 - 3)  # Very high
+    assert growth(world, "Asia") == pytest.approx(3.45 - 5)  # High, so the weaker side
+    lost = {(group["origin"], group["cause"]): group["size"] for group in world.groups.values()}
+    assert lost["Asia", "war with America"] == lost["America", "war with Asia"] == 2
+    assert lost["Asia", "hunger"] == pytest.approx(2.6, abs=0.01)  # 5% less food puts Asia below 2,500 kcal
+
+
+def test_two_wars_in_one_year_are_a_world_war():
+    world = new_world()
+    play_year(world, {"Asia": {"actions": [large("America")]}, "Africa": {"actions": [large("Europe")]}})
+    assert len(public(world, "world war")) == 1
+
+
+# ---------------------------------------------------------------- the end of a war
+
+
+def test_war_damage_starts_in_the_first_year_and_stops_in_the_first_quiet_year():
+    world = new_world()
+    order(world, "Europe", large())
+    order(world, "Europe", strike())
+    assert growth(world, "Africa") == pytest.approx(-0.22 - 5)
+    order(world, "Africa", {"verb": "use force", "target": "Europe", "size": "small", "words": "A parade."})
+    assert growth(world, "Africa") == pytest.approx(-0.22)
+    assert world.wars["Europe–Africa"] == {"since": 1998, "until": 2000, "earlier": []}
+
+
+def test_a_withdrawal_does_not_stop_the_other_side():
+    world = new_world()
+    order(world, "Europe", large())
+    retreat = {"peace": [{"to": "Europe", "act": "withdraw", "words": "We go home."}]}
+    play_year(world, {"Africa": retreat, "Europe": {"actions": [strike()]}})
+    assert public(world, "withdrawal") and world.wars["Europe–Africa"]["until"] is None
+
+
+def test_a_ceasefire_needs_both_sides_and_a_strike_breaks_it():
+    world, number = harbour()
+    meet(world, number)
+    ask = {"act": "ceasefire", "matter": number, "words": "Stop at this harbour."}
+    play_year(world, {"Africa": {"peace": [{"to": "Europe", **ask}]}, "Europe": {"peace": [{"to": "Africa", **ask}]}})
+    ceasefire = last(world, "agreement")
+    assert world.agreements[ceasefire]["kind"] == "ceasefire"
+    order(world, "Europe", strike("Africa", matter=None))  # another place: no breach
+    assert not public(world, "breach")
+    order(world, "Europe", strike("Africa", matter=number))
+    assert [breach["player"] for breach in world.agreements[ceasefire]["breaches"]] == ["Europe"]
+    assert public(world, "clash")[-1].year == world.year  # the strike takes place all the same
+
+
+def test_one_side_can_offer_a_ceasefire_and_the_other_can_accept_it_a_year_later():
+    world = new_world()
+    order(world, "Europe", large())
+    play_year(world, {"Africa": {"peace": [{"to": "Europe", "act": "ceasefire", "until": 2005, "words": "Stop."}]}})
+    [label] = world.offers
+    play_year(world, {"Europe": {"answers": [{"offer": label, "accept": True}]}})
+    assert world.in_force("ceasefire", "Europe", "Africa")
+    world.year = 2006
+    assert not world.in_force("ceasefire")
+
+
+# ---------------------------------------------------------------- words are not orders
+
+
+def test_thirty_years_of_condemnation_or_silence_start_no_war():
+    condemn = {"Europe": {"actions": [{"verb": "declare", "words": "We condemn Asia."}] * 3}}
+    for orders in (condemn, None):
+        world = new_world(chance=True)
+        for _ in range(30):
+            play_year(world, orders)
+        assert not world.wars and not world.disputes
+
+
+def test_a_certificate_gives_no_control_over_another_harbour():
+    world, number = harbour()
+    entry = {"source": "Asia 2000-1", "into": "institutions", "name": "Harbour Seal"}
+    order(world, "Asia", {"verb": "other", "words": "We certify relief ships."}, entries=[entry])
+    seal = last(world, "entry")
+    held = {"delivery": number, "account": "No certificate."}
+    with pytest.raises(AssertionError):
+        play_year(world, decision={"deliveries": [{**held, "stopped_by": [seal]}]})
+    world.year -= 1
+    rule = {"verb": "other", "words": "Only ships with the Harbour Seal can enter."}
+    order(world, "Africa", rule, deliveries=[{**held, "stopped_by": ["Africa 2001-1"], "cites": [seal]}])
+    assert public(world, "delivery")[-1].data["arrives"] is False
+    standing = next(event for event in public(world, "ruling") if "Only ships" in event.text).public
+    play_year(world, decision={"deliveries": [{**held, "stopped_by": [str(standing)]}]})
+    assert public(world, "delivery")[-1].data["arrives"] is False
+
+
+def test_a_promise_of_access_does_not_stop_a_blockade_and_the_record_keeps_them_together():
+    world, number = harbour()
+    held = {"delivery": number, "stopped_by": ["Africa 2000-1"], "account": "The ships wait."}
+    order(world, "Africa", block(matter=number), deliveries=[held])
+    delivery = public(world, "delivery")[-1]
+    causes = [world.record.events[n - 1] for n in delivery.because]
+    assert [event.kind for event in causes] == ["agreement", "order"]
+
+
+def test_a_restriction_outlasts_a_ceasefire_and_another_route_stays_open():
+    world, number = harbour()
+    restrict = {"verb": "restrict", "target": "Europe", "stops_food": True, "words": "No ships from Europe."}
+    held = {"delivery": number, "account": "The harbour stays closed."}
+    order(world, "Africa", restrict, deliveries=[{**held, "stopped_by": ["Africa 2000-1"]}])
+    restriction = last(world, "ruling")
+    ask = {"act": "ceasefire", "words": "Peace."}
+    peace = {"Africa": {"peace": [{"to": "Europe", **ask}]}, "Europe": {"peace": [{"to": "Africa", **ask}]}}
+    aid = {"verb": "aid", "to": "Africa", "gift": "food", "size": "small", "words": "By land, through the desert."}
+    peace["Europe"]["actions"] = [aid]
+    play_year(world, peace, {"deliveries": [{**held, "stopped_by": [restriction]}]})
+    arrived = {event.data["delivery"]: event.data["arrives"] for event in public(world, "delivery")[-2:]}
+    assert arrived == {number: False, "Europe 2001-1": True}
+    assert world.in_force("ceasefire", "Africa", "Europe")
+
+
+# ---------------------------------------------------------------- wars inside regions
+
+
+def test_a_war_inside_a_region_costs_growth_for_the_next_three_years():
+    world = new_world()
+    world.set("players/Asia/internal_war_until", 2000, "a test")
+    for _ in range(3):
+        play_year(world)
+        assert growth(world, "Asia") == pytest.approx(3.45 - 0.5)
+    play_year(world)
+    assert growth(world, "Asia") == pytest.approx(3.45)
+    assert world.displaced("Asia") == pytest.approx(2.1)
+    assert not world.wars

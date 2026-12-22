@@ -1,0 +1,79 @@
+"""Thirty years in which every player does anything that the rules permit."""
+
+import json
+from math import fsum, isclose
+
+import pytest
+from anybody import Anybody
+from helpers import PLAYERS, facts, found, new_run
+
+from aiun.run import Run
+from aiun.world import LAND, rebuild
+
+RATES = {"Europe": 0.20, "Asia": 1.73, "Africa": 2.66, "America": 1.51}
+
+
+@pytest.fixture(scope="module", params=[(1, 0), (2, 0), (3, 0.02)], ids=["one", "two", "with attacks"])
+def run(request, tmp_path_factory) -> Run:
+    seed, attacks = request.param
+    run = new_run(tmp_path_factory.mktemp("long"), rules={"chance": True}, seed=seed, years=30)
+    run.calls.adapters = dict.fromkeys(("player", "referee"), Anybody(run, seed, attacks))
+    run.play()
+    return run
+
+
+def test_the_long_run_is_complete_and_a_replay_gives_it_again(run):
+    assert run.record.finished and run.world.year == 2027
+    again = Run(run.folder, {})
+    again.play()
+    assert facts(again) == facts(run)
+
+
+def test_the_record_gives_every_state(run):
+    years = rebuild(run.record.rows("changes"))
+    assert years[2027] == run.world.state
+    assert list(years) == list(range(1997, 2028))
+
+
+def test_the_land_is_always_100_percent_and_no_number_is_below_zero(run):
+    for state in rebuild(run.record.rows("changes")).values():
+        for name in PLAYERS:
+            p = state["players"][name]
+            assert isclose(sum(p[land] for land in LAND), 100, abs_tol=1e-9)
+            assert all(p[key] >= -1e-12 for key in (*LAND, "population", "gdp", "energy", "co2", "warheads"))
+            assert p["lost_land"] <= p["other"] + 1e-9
+            assert (p["food"] or 0) <= run.world.rules["food"]["most"]
+        assert all(group["size"] >= 0 for group in state["groups"].values())
+
+
+def test_only_births_and_nuclear_attacks_change_the_number_of_people(run):
+    years = rebuild(run.record.rows("changes"))
+    dead = {year: fsum(e.data["dead"] for e in found(run, "nuclear losses", year)) for year in years}
+    for year in range(1998, 2028):
+        before = {name: years[year - 1]["players"][name]["population"] for name in PLAYERS}
+        born = fsum(people * (1 + RATES[name] / 100) for name, people in before.items())
+        now = fsum(years[year]["players"][name]["population"] for name in PLAYERS)
+        assert isclose(now, born - dead[year], rel_tol=1e-9, abs_tol=0.02)  # the last 10,000 people of a region also go
+
+
+def test_every_clash_and_war_leads_back_to_orders(run):
+    events = run.record.events
+    for event in found(run, "clash") + found(run, "war"):
+        starts = "clash over" in event.text or "are at war" in event.text
+        causes = {events[number - 1].kind for number in event.because}
+        assert causes <= {"ruling", "nuclear attack"} and (causes or not starts)
+
+
+def test_the_long_run_uses_every_verb_and_every_part_of_the_rules(run):
+    verbs = {event.data["form"]["verb"] for event in found(run, "order")}
+    assert len(verbs) == 10
+    kinds = {event.kind for event in run.record.events}
+    expected = {
+        "agreement", "answer", "breach", "clash", "climate event", "declaration", "delivery", "displaced", "entry",
+        "leaving", "move", "offer", "policy", "promise", "request", "resolution", "restriction lifted", "vote", "war",
+        "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading",
+    }  # fmt: skip
+    assert expected <= kinds
+    assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 3)
+    data = json.dumps([event.data for event in run.record.events])
+    assert "NaN" not in data and "Infinity" not in data

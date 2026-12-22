@@ -1,0 +1,21 @@
+                     eee   eeeeeee
+  mmmmmmmm          eee  eeeeeeeeee
+mmmmmmmmmmmm        eee eeeeeeeeeee
+mmmmmmmmmmm      ee eeeeeeeeeeeeeee
+ mmmmmmmmm       ee eeeeeeeeeeeeeee
+  mmmmmmmm          eeeeeeeeeeeee    aaaaaaaaaaaa
+  mmmmmmm          eeeeee eeee      aaaaaaaaaaaaaa
+   mmmmm           ee ee   ee      aaaaaaaaaaaaaa a
+    mm                             aaaaaaaaaaaaaa a
+     mm             ffffffff        aaaaaaaaaaaaa a
+      mmmm         fffffffffff       aaaaaaa aaa
+      mmmmmm      ffffffffffff        a  aa   aa
+      mmmmmm      fffffffffffff          aa  aaaa
+       mmmmm       fffffffffffff              aaaaa
+       mmmm           ffffffffff               aaaa
+       mmmm            ffffffff
+       mmm             fffffff
+       mm              ffffff f
+       mm              fffff  f
+                        ffff
+                        f

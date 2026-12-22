@@ -1,0 +1,29 @@
+# Run B: the port tells the sender in private. The sender leaves its escort behind.
+base = "passage.toml"
+name = "sample-b"
+
+[sample."2000 messages 2 Africa"]
+messages = [{ to = "Europe", text = "The food ships may pass. The escort must wait." }]
+
+[sample."2000 orders Europe"]
+private_line = "I can leave the escort behind if the food reaches the port."
+actions = [{ verb = "other", words = "The grain ships enter alone. The escort waits at sea." }]
+
+[sample."2000 decision referee"]
+rulings = [
+  { order = "Africa 2000-1", happens = true, matter = "2", account = "Patrol boats close the port to armed ships.", cites = [2] },
+  { order = "Europe 2000-1", happens = true, account = "The frigates stop outside the port.", cites = [2] },
+]
+deliveries = [{ delivery = "2", account = "The grain ships pass the patrol boats and unload.", cites = [5, 6] }]
+
+[sample."2000 diary Europe"]
+diary = "The grain arrived. Our sailors waited at sea."
+
+[sample."2000 diary Africa"]
+diary = "The grain arrived and the warships did not."
+
+[sample."2002 chronicle referee"]
+lines = [
+  { text = "Africa and Europe agreed that relief ships can pass.", cites = [2] },
+  { text = "Africa closed the port to escorts. The grain ships of Europe entered alone.", cites = [7, 8, 9] },
+]

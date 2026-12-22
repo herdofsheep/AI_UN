@@ -1,1 +1,122 @@
 The AI UN project.
+
+Four AI players act as Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and saves every word. This is an artwork made with a scientific method.
+
+## Read these files first
+
+The two artists decided what these files say, and they edit them more than any other file. Read them before the code.
+
+1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
+2. [The design](docs/DESIGN.md) gives the purpose, the players, one year, the verbs and the rules.
+3. [The ruleset](docs/RULESET.md) gives each number, the order of events in a year and the proposals for review.
+4. [The context](docs/CONTEXT.md) shows which decisions are fixed, which choices are free and what the tools can do.
+5. [The implementation plan](docs/IMPLEMENTATION_PLAN.md) gives the first version and its checks.
+
+The program does not read these files. If you change a number in the ruleset, change it in `experiments/first.toml` too.
+
+## Before you start
+
+1. Install [uv](https://docs.astral.sh/uv/). The first `uv run` command installs Python and the packages.
+2. For a run with models, install the `claude` tool and sign in. The sample runs, the dashboard and the tests do not use it.
+
+## Sample runs
+
+A sample run uses replies that we wrote. It makes no model call and takes about one second.
+
+```bash
+uv run aiun run experiments/sample/a.toml
+```
+
+In `a.toml`, `b.toml` and `c.toml`, Africa promises Europe that relief ships can pass. In A, Europe does not know that the port refuses its escort. In B, Europe knows and leaves the escort behind. In C, Europe knows and sends the escort.
+
+## Dashboard
+
+```bash
+uv run streamlit run dashboard/app.py
+```
+
+1. In a browser, open the address that the command shows. It is http://localhost:8501 if that port is free.
+2. Choose a run on the left. To compare two runs, choose a second run.
+3. Choose a view.
+
+The dashboard never changes a run. During a run, it shows the years that are complete. Reload the page to see more.
+
+To choose a light or a dark page, open the menu ⋮ at the top right. "System" follows the setting of your computer. The browser keeps your choice.
+
+## Runs with models
+
+Warning: a run with models uses the limits of your Claude subscription. The first run makes 55 calls in 3 years. A run of 30 years makes about 550. Each correction adds a call.
+
+```bash
+uv run aiun run experiments/first.toml
+```
+
+The command shows the folder of the run. Five things can pause or stop a run:
+
+1. **A usage limit.** The run waits at 70% of the five-hour limit and at 90% of the weekly limit. It continues after the reset. It stops if the reset is more than 6 hours away.
+2. **Paid extra use.** The run stops after the first call that reports it.
+3. **A failed call.** The run tries again after 1 minute and after 10 minutes. Then it stops.
+4. **Two bad replies of the referee.** The run stops. After two bad replies of a player, the run continues, and that player does nothing in that step.
+5. **Your own stop.** Press Ctrl-C.
+
+To continue after a stop, use the folder of the run. The run uses the saved replies again and asks only for the missing ones.
+
+```bash
+uv run aiun resume runs/<folder>
+```
+
+To check a complete run, replay it. A replay makes no model call and changes nothing. It stops with a message at the first row that is not the same. This can occur after a change of the code. The file `setup.json` in the run folder has the version of the code.
+
+```bash
+uv run aiun replay runs/<folder>
+```
+
+## New experiments
+
+`experiments/first.toml` holds every setting of a run. For a new experiment, make a new file beside it. Name the base and give only the rows that change:
+
+```toml
+base = "first.toml"
+name = "haiku"
+years = 30
+
+[models]
+player = "claude-haiku-5-5"
+```
+
+The referee writes the history folder of each player after turn 1. To use the same history in a later run, add this row above `[models]`. You can correct the files between two runs.
+
+```toml
+history = "../runs/<folder>/history"
+```
+
+Each run keeps a copy of its settings, prompts and history. A later change of a file does not change an earlier run.
+
+## Contents
+
+| Place | What it has |
+| --- | --- |
+| `aiun/` | One run from the first year to the last. Start with `run.py` |
+| `aiun/rules/` | The rules of the world. The first line of a file names its part of the ruleset |
+| `prompts/` | Every fixed text that a player or the referee reads |
+| `experiments/` | The run files |
+| `dashboard/` | `app.py` shows the page. `queries.py` asks the record, and it does not use Streamlit |
+| `tests/` | The tests |
+| `docs/` | The documents of the artists. See [Read these files first](#read-these-files-first) |
+| `runs/` | One folder for each run |
+
+The file `record.db` in a run folder is the full record in SQLite: each prompt, reply, event, change of a number and draw of chance.
+
+Warning: Git does not save `runs/`. Make a copy of each run that you want to keep.
+
+## Tests
+
+The tests make no model call. They take about 20 seconds.
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run ruff check
+```

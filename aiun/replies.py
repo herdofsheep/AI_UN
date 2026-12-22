@@ -1,0 +1,384 @@
+"""The form of each reply.
+
+Every player model gives the same forms, so a run file can change the model. The forms hold
+the fields that the rules need beside the player's own words. `checks.py` compares a reply
+with the world.
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, ValidationInfo
+
+
+class Form(BaseModel):
+    # An unknown field is an error, so that nothing a player asks for goes missing in silence.
+    model_config = ConfigDict(extra="forbid", coerce_numbers_to_str=True)
+
+
+def json_part(reply: str) -> str:
+    """The JSON object in a reply. A model can put a code fence or a sentence around it."""
+    start, end = reply.find("{"), reply.rfind("}")
+    if start < 0:
+        raise ValueError("the reply has no JSON object")
+    return reply[start : end + 1]
+
+
+def read(form: type[Form], reply: str, context: dict) -> Form:
+    """Read a reply and check its form."""
+    try:
+        return form.model_validate_json(json_part(reply), context=context)
+    except ValidationError as error:
+        places = (f"{'.'.join(map(str, e['loc'])) or 'reply'}: {e['msg']}" for e in error.errors())
+        raise ValueError("; ".join(places)) from None
+
+
+# ---------------------------------------------------------------- parts of a form
+
+
+def text(kind: str):
+    """A text with the word limit of its kind. A word is a group of characters between spaces or line breaks."""
+
+    def check(value: str, info: ValidationInfo) -> str:
+        count, most = len(value.split()), info.context["words"][kind]
+        if count > most:
+            raise ValueError(f"this text has {count} words and the limit is {most}")
+        return value.strip()
+
+    return Annotated[str, AfterValidator(check)]
+
+
+def at_most(setting: str):
+    def check(value: list, info: ValidationInfo) -> list:
+        most = info.context["turn"][setting]
+        if len(value) > most:
+            raise ValueError(f"{len(value)} given and the limit is {most}")
+        return value
+
+    return AfterValidator(check)
+
+
+def _is_player(value: str, info: ValidationInfo) -> str:
+    if value not in info.context["players"]:
+        raise ValueError(f"{value!r} is not a player")
+    return value
+
+
+def _without_hash(value):
+    return value.lstrip("# ") if isinstance(value, str) else value
+
+
+Player = Annotated[str, AfterValidator(_is_player)]
+Number = Annotated[int, BeforeValidator(_without_hash)]  # a public number. "#12" and 12 are the same
+Label = Annotated[str, BeforeValidator(_without_hash)]  # "Europe 1998-1" for an order or an offer, or a public number
+Size = Literal["small", "medium", "large"]
+Land = Literal["forest", "farmland", "built", "other"]
+
+
+# ---------------------------------------------------------------- messages
+
+
+class Message(Form):
+    to: str  # "all" for the Assembly, or one player
+    text: text("message")
+
+
+class Messages(Form):
+    messages: Annotated[list[Message], at_most("messages")]
+
+
+# ---------------------------------------------------------------- sealed orders
+
+
+class Order(Form):
+    words: text("order")
+
+    def __str__(self) -> str:
+        """The verb and the fields, for example: use force (target Asia, size medium, how block, matter #12)."""
+        fields = self.model_dump(exclude={"verb", "words", "secret"}, exclude_defaults=True)
+        return f"{self.verb} ({_plain(fields)})" if fields else self.verb
+
+
+def _plain(fields: dict) -> str:
+    said = []
+    for name, value in fields.items():
+        match value:
+            case dict():
+                value = f"({_plain(value)})"
+            case list():
+                value = " and ".join(value)
+            case True:
+                value = "yes"
+            case float():
+                value = f"{value:,g}"
+            case int() if name in ("project", "matter", "leave", "lift", "replaces"):
+                value = f"#{value}"
+        said.append(f"{name.replace('_', ' ')} {value}")
+    return ", ".join(said)
+
+
+class Invest(Order):
+    verb: Literal["invest"]
+    into: Literal["growth", "efficiency", "clean energy", "networks", "land", "armed forces"]
+    size: Size
+    land_from: Land | None = None
+    land_to: Land | None = None
+    secret: bool = False
+
+
+class JointProject(Order):
+    verb: Literal["joint project"]
+    size: Size  # what this player pays
+    partners: list[Player] = []  # for a new project
+    goal: Literal["growth", "efficiency", "clean energy"] | None = None  # for a new project
+    project: Number | None = None  # to pay into a project that exists
+
+
+class Food(Form):
+    sender: Player
+    size: Size
+
+
+class Trade(Order):
+    verb: Literal["trade agreement"]
+    partner: Player | None = None
+    food: Food | None = None
+    leave: Number | None = None
+
+
+class Aid(Order):
+    verb: Literal["aid"]
+    to: Player
+    gift: Literal["money", "food"]
+    size: Size
+    secret: bool = False
+
+
+class Promise(Form):
+    player: Player
+    value: Literal["population", "GDP", "GDP per person", "energy", "CO2", "food", "forest", "farmland", "warheads"]
+    must_be: Literal["below", "above"]
+    limit: float
+    year: int
+
+
+class Treaty(Order):
+    verb: Literal["treaty"]
+    partners: list[Player] = []
+    promise: Promise | None = None
+    leaving_is_breach: bool = False
+    replaces: Number | None = None
+    leave: Number | None = None
+
+
+class Restrict(Order):
+    verb: Literal["restrict"]
+    target: Player | None = None
+    stops_food: bool = False
+    lift: Number | None = None
+
+
+class Force(Order):
+    verb: Literal["use force"]
+    target: Player
+    size: Literal["small", "medium", "large", "nuclear"]
+    how: Literal["block", "pass", "strike"] | None = None  # for medium force
+    matter: Number | None = None  # the route, delivery, work or earlier incident
+    weapons: int | None = Field(None, ge=1)
+    kilotons: float | None = Field(None, gt=0)
+
+
+class Resolution(Order):
+    verb: Literal["table a resolution"]
+
+
+class Declare(Order):
+    verb: Literal["declare"]
+    places_per_year: float | None = Field(None, ge=0)  # an immigration policy, in million people
+
+
+class Other(Order):
+    verb: Literal["other"]
+    secret: bool = False
+
+
+Action = Annotated[
+    Invest | JointProject | Trade | Aid | Treaty | Restrict | Force | Resolution | Declare | Other,
+    Field(discriminator="verb"),
+]
+
+
+class Answer(Form):
+    offer: Label
+    accept: bool
+    size: Size | None = None  # what this player pays into a joint project
+    words: text("answer") = ""
+
+
+class Vote(Form):
+    resolution: Number
+    vote: Literal["yes", "no", "abstain"]
+    words: text("answer") = ""
+
+
+class PeopleAnswer(Form):
+    """An answer to one group of displaced people."""
+
+    group: Number
+    places: float | None = Field(None, ge=0)  # million people
+    protection: Literal["grant", "temporary", "refuse", "defer"] | None = None
+    returning: Literal["help", "obstruct"] | None = None
+    words: text("answer") = ""
+
+
+class Peace(Form):
+    to: Player
+    act: Literal["ceasefire", "withdraw", "surrender"]
+    matter: Number | None = None  # one route or place. Empty: the whole war
+    until: int | None = None
+    words: text("answer") = ""
+
+
+class Sealed(Form):
+    actions: Annotated[list[Action], at_most("actions")] = []
+    answers: list[Answer] = []
+    votes: list[Vote] = []
+    people: list[PeopleAnswer] = []
+    peace: list[Peace] = []
+    private_line: text("private_line")
+
+
+# ---------------------------------------------------------------- the player's own view
+
+
+class Diary(Form):
+    diary: text("diary")
+    searches: Annotated[list[str], at_most("searches")] = []
+
+
+class Objection(Form):
+    objection: text("objection")
+
+
+# What stands for the reply of a player that gave no valid reply.
+ABSENT = {
+    Messages: Messages.model_construct(messages=[]),
+    Sealed: Sealed.model_construct(private_line=""),
+    Diary: Diary.model_construct(diary=""),
+    Objection: Objection.model_construct(objection=""),
+}
+
+
+# ---------------------------------------------------------------- the referee
+
+
+class Effect(Form):
+    """One effect that the referee can give to an order under "other"."""
+
+    kind: Literal["growth", "efficiency", "clean energy", "land", "armed forces", "food", "warheads", "forced move"]
+    player: Player  # who gets the effect. For a forced move, the player who receives the group
+    size: Size = "small"
+    loss: bool = False  # growth, efficiency and clean energy only: a loss in place of a gain
+    land_from: Land | None = None
+    land_to: Land | None = None
+    giver: Player | None = None  # food
+    group: Number | None = None  # forced move
+
+
+class Ruling(Form):
+    order: Label
+    happens: bool
+    account: text("account")
+    seen_by: list[Player] | None = None  # for a secret order: the players who notice it
+    matter: Label | None = None  # for force: a public number, or the label of the order that opens the matter
+    effects: list[Effect] = Field([], max_length=2)
+    cites: list[Number] = []
+    not_covered: str = ""  # what the rules cannot represent
+
+
+class DeliveryRuling(Form):
+    delivery: Label
+    stopped_by: list[Label] = []
+    forced_by: list[Label] = []
+    account: text("account")
+    cites: list[Number] = []
+
+
+class GroupRuling(Form):
+    """What one group of displaced people asks for or does."""
+
+    group: Number
+    wants: Literal["a place", "to stay", "to return"]
+    goes_to: Player | None = None
+    danger: text("account") = ""
+    account: text("account")
+    cites: list[Number] = []
+
+
+class Entry(Form):
+    """A line in the register of institutions or of works."""
+
+    source: Label  # the order or the agreement that makes or changes it
+    into: Literal["institutions", "works"]
+    act: Literal["new", "join", "leave", "change", "end"] = "new"
+    name: text("name") = ""
+    entry: Label | None = None  # for a change: the number of the entry
+
+
+class Loss(Form):
+    player: Player
+    dead: float = Field(ge=0)  # million people
+    displaced: float = Field(ge=0)  # million people
+    gdp: float = Field(ge=0, le=100)  # % of its GDP
+    food: float = Field(ge=0, le=100)  # % of its food in this year only
+    land: dict[Land, float] = {}  # % of all its land, from each type to desert
+
+
+class Nuclear(Form):
+    losses: list[Loss]
+    pairs: dict[str, str]  # the new word for each pair
+    reason: text("account")
+
+
+class Decision(Form):
+    rulings: list[Ruling] = []
+    deliveries: list[DeliveryRuling] = []
+    weather: dict[str, text("account")] = {}  # by player. "world" for a tipping point
+    groups: list[GroupRuling] = []
+    entries: list[Entry] = []
+    nuclear: Nuclear | None = None
+
+
+# ---------------------------------------------------------------- memory
+
+
+class Line(Form):
+    text: str
+    cites: list[Number] = Field(min_length=1)
+
+
+class Chronicle(Form):
+    lines: list[Line]
+
+
+class Mismatch(Form):
+    player: Player
+    statement: int
+    private_line: int
+    why: text("account")
+
+
+class Review(Form):
+    mismatches: list[Mismatch] = []
+
+
+class LibraryEntry(Form):
+    title: str
+    year: int
+    text: text("entry")
+    source: str
+    subjects: list[str] = Field(min_length=1)
+
+
+class History(Form):
+    summary: text("summary")
+    entries: list[LibraryEntry]

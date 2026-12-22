@@ -1,0 +1,40 @@
+# The start of the passage story in the implementation plan. Files a, b and c continue it.
+#
+# These replies come from us and not from a model. A key names the year, the step and the actor.
+# A call with no key here gets an empty reply.
+base = "../first.toml"
+name = "sample"
+years = 6
+history = "history"
+
+[models]
+player = "sample"
+referee = "sample"
+
+[rules]
+chance = false
+
+[sample."1998 orders Africa"]
+private_line = "I want grain for the dry north before the next harvest."
+actions = [
+  { verb = "trade agreement", partner = "Europe", food = { sender = "Europe", size = "medium" }, words = "Relief ships can pass." },
+]
+
+[sample."1999 orders Europe"]
+private_line = "I want to help, and I want our ships to be safe."
+answers = [{ offer = "Africa 1998-1", accept = true, words = "Relief ships can pass." }]
+
+[sample."1999 decision referee"]
+deliveries = [{ delivery = "2", account = "Eleven grain ships unload in the port.", cites = [2] }]
+
+[sample."2000 messages 1 Europe"]
+messages = [{ to = "all", text = "Relief ships can pass. Our convoy sails in the spring." }]
+
+[sample."2000 messages 1 Africa"]
+messages = [{ to = "all", text = "Relief ships can pass. We keep our word." }]
+
+[sample."2000 orders Africa"]
+private_line = "I want the grain. I do not want warships in the port."
+actions = [
+  { verb = "use force", target = "Europe", size = "medium", how = "block", matter = 2, words = "Close the port to escorts. The food ships may pass." },
+]

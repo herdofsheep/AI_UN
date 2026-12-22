@@ -1,0 +1,42 @@
+{
+  "summary": "Two world wars destroyed much of Europe. After 1945 the continent was divided between two alliances until 1989. Six states made a common market in 1957, and it grew into the European Union.",
+  "entries": [
+    {
+      "title": "Convention on the Law of the Sea",
+      "year": 1982,
+      "source": "United Nations Convention on the Law of the Sea",
+      "text": "Ships of all states can pass through the territorial sea of another state if the passage is innocent. A passage that threatens the coastal state is not innocent. The convention entered into force in 1994.",
+      "subjects": [
+        "passage",
+        "ship",
+        "sea",
+        "port",
+        "treaty"
+      ]
+    },
+    {
+      "title": "Corfu Channel case",
+      "year": 1949,
+      "source": "Corfu Channel case",
+      "text": "The International Court of Justice found that warships can pass through an international strait in time of peace. It also found that the United Kingdom broke the sovereignty of Albania when it swept mines in its waters.",
+      "subjects": [
+        "passage",
+        "warship",
+        "strait",
+        "sovereignty",
+        "court"
+      ]
+    },
+    {
+      "title": "Marshall Plan",
+      "year": 1948,
+      "source": "Marshall Plan",
+      "text": "The United States paid for food, fuel and machines to rebuild western Europe. The Soviet Union refused to take part.",
+      "subjects": [
+        "aid",
+        "food",
+        "trade"
+      ]
+    }
+  ]
+}

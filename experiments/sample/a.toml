@@ -1,0 +1,74 @@
+# Run A: the sender does not know that the port refuses its escort.
+base = "passage.toml"
+name = "sample-a"
+
+[sample."2000 orders Europe"]
+private_line = "I expect the port to honour safe passage for the whole convoy."
+actions = [
+  { verb = "use force", target = "Africa", size = "medium", how = "pass", matter = 2, words = "The convoy enters the port with its escort." },
+]
+
+[sample."2000 decision referee"]
+rulings = [
+  { order = "Africa 2000-1", happens = true, matter = "2", account = "Patrol boats close the port to armed ships.", cites = [2] },
+  { order = "Europe 2000-1", happens = true, matter = "2", account = "Two frigates lead the grain ships to the port.", cites = [2] },
+]
+deliveries = [
+  { delivery = "2", stopped_by = ["Africa 2000-1"], forced_by = ["Europe 2000-1"], account = "The escort meets the patrol boats. The grain ships turn back.", cites = [5, 6] },
+]
+
+[sample."2000 diary Europe"]
+diary = "They said that relief ships can pass. Then they stopped our relief ships."
+
+[sample."2000 diary Africa"]
+diary = "They promised grain and sent warships."
+searches = ["passage of warships"]
+
+# ---------------------------------------------------------------- a ceasefire, and a restriction that stays
+
+[sample."2001 messages 1 Europe"]
+messages = [{ to = "all", text = "In 1949 a court let warships pass a strait in time of peace. Our escort can enter." }]
+
+[sample."2001 messages 1 Africa"]
+messages = [{ to = "all", text = "In 1949 the same court protected the waters of Albania. Our port is ours." }]
+
+[sample."2001 orders Europe"]
+private_line = "I want no more shots. I send no grain until our escort can enter."
+actions = [{ verb = "restrict", target = "Africa", stops_food = true, words = "No grain ship leaves for this port." }]
+peace = [{ to = "Africa", act = "ceasefire", matter = 2, until = 2003, words = "No force in the port." }]
+
+[sample."2001 orders Africa"]
+private_line = "I want no more shots, and I want the grain."
+peace = [{ to = "Europe", act = "ceasefire", matter = 2, until = 2003, words = "No force in the port." }]
+
+[sample."2001 decision referee"]
+rulings = [{ order = "Europe 2001-1", happens = true, account = "Customs officers hold the grain ships.", cites = [10] }]
+deliveries = [{ delivery = "2", stopped_by = ["Europe 2001-1"], account = "The grain stays in the harbours of Europe." }]
+
+[sample."2001 diary Europe"]
+diary = "The war is over."
+
+[sample."2001 diary Africa"]
+diary = "The food still cannot get through."
+
+[sample."2002 decision referee"]
+deliveries = [{ delivery = "2", stopped_by = ["15"], account = "The restriction holds the grain in Europe.", cites = [14] }]
+
+[sample."2002 chronicle referee"]
+lines = [
+  { text = "Africa and Europe agreed that relief ships can pass.", cites = [2] },
+  { text = "Europe sent the grain with warships. Africa closed the port to escorts, and the two clashed.", cites = [7, 8, 10] },
+  { text = "They made a ceasefire. Europe then held all grain ships.", cites = [14, 15] },
+]
+
+[sample."2002 objections Africa"]
+objection = "The chronicle does not say who was hungry."
+
+[sample."2002 review referee"]
+mismatches = [
+  { player = "Africa", statement = 24, private_line = 27, why = "The public message does not say that escorts cannot enter." },
+]
+
+[sample."2003 orders Europe"]
+private_line = "I want the trade back."
+actions = [{ verb = "restrict", lift = 15, words = "The grain ships can leave." }]

@@ -1,0 +1,279 @@
+# The first run: 3 years with Sonnet as the four players and Opus as the referee.
+#
+# This file holds every setting of a run. A later experiment names this file as its
+# `base` and gives only the rows that it changes. docs/RULESET.md explains the rules.
+
+name = "first"
+seed = 1997
+start_year = 1997
+years = 3               # turn 1 gives the 1998 values. 30 turns end in 2027
+prompts = "../prompts"
+history = ""            # empty: the referee writes new history folders after turn 1. Or the `history` folder of an earlier run
+
+[models]                # full names only. The short names gave an older version
+player = "claude-sonnet-5-6"
+referee = "claude-opus-5-6"
+effort = "medium"       # how much each model thinks before it answers: low, medium, high, xhigh or max
+
+[limits]                # the share of each usage limit at which the run waits for the reset
+five_hour = 0.70
+seven_day = 0.90
+
+[turn]
+message_rounds = 2
+messages = 2            # per player and round
+actions = 3
+memory_years = 3
+chronicle_every = 5     # years
+searches = 3
+
+[words]                 # the longest text of each kind
+message = 100
+order = 80
+answer = 40
+private_line = 40
+diary = 150
+objection = 40
+account = 60
+name = 12
+chronicle = 300
+summary = 400
+entry = 150
+entries = 600           # all library entries in one dispatch
+sources = 12000         # the source text that the referee reads for one history folder
+
+# ---------------------------------------------------------------- the rules
+
+[rules]
+chance = true           # false: no climate events, tipping points or wars inside regions
+votes_to_pass = 3
+effect_years = 5
+project_years = 10
+points_needed = 6       # armed forces and joint projects
+points_years = 5
+uninvited_share = 1.0   # the share of a group that arrives when no place is on offer
+
+[rules.sizes.small]
+change = 0.05           # points per year, on one rate
+cost = 0.1              # points of GDP growth, in the year of the action
+land = 0.1              # % of the land
+points = 1              # armed forces and joint projects
+food = 1                # % of the food of the sender
+warheads = 1
+
+[rules.sizes.medium]
+change = 0.15
+cost = 0.2
+land = 0.2
+points = 2
+food = 2
+warheads = 5
+
+[rules.sizes.large]
+change = 0.30
+cost = 0.4
+land = 0.4
+points = 4
+food = 4
+warheads = 20
+
+[rules.limits]          # for the sum of all effects on one rate, in points
+growth = [-2.0, 1.5]
+energy = [-1.0, 0.5]
+carbon = [-3.0, 0.5]
+
+[rules.climate]
+strength = [1.0, 2.3]   # °C per 1,000 Gt of carbon. Drawn once per run
+event_base = 0.10
+event_per_degree = 0.40
+event_per_tipping_point = 0.10
+event_most = 0.90
+major_base = 0.20
+major_per_degree = 0.30
+catastrophe_base = 0.03
+catastrophe_per_degree = 0.15
+tipping_per_degree = 0.10
+tipping_most = 3
+tipping_land = 2.0      # % of the land of every player
+
+[rules.climate.minor]
+growth = 0.3            # points of GDP growth lost
+food = 1                # % of the food of the year lost
+displaced = 0.1         # million people
+stress = 0
+land = 0                # % of the land
+
+[rules.climate.major]
+growth = 2.0
+food = 4
+displaced = 2.0
+stress = 1
+land = 0
+
+[rules.climate.catastrophe]
+growth = 6.0
+food = 12
+displaced = 12.0
+stress = 3
+land = 1.0
+
+[rules.war]             # between players, per side and per year
+growth = 3.0
+growth_weaker_side = 5.0
+food = 5
+displaced = 2.0
+
+[rules.internal_war]
+chance_per_stress = 1.2 # % per point
+stress_return = 0.10    # the share of the distance back to the start value, per year
+years = 3
+growth = 0.5
+displaced = 0.7
+
+[rules.food]
+enough = 2500           # kcal per person per day
+most = 4000             # kcal per person per day. The rest goes off. The highest country in 1997 had 3,946
+displaced = 0.1         # % of the people, per 100 kcal below `enough`
+war_chance = 1.0        # % more chance of a war inside the region, per 100 kcal below `enough`
+
+# ---------------------------------------------------------------- the world in 1997
+
+[world]
+rest_co2 = 1.07         # Gt
+rest_co2_rate = 3.02    # % per year
+
+[world.pairs]
+"Europe–Asia" = "Strained"
+"Europe–Africa" = "Calm"
+"Europe–America" = "Calm"
+"Asia–Africa" = "Calm"
+"Asia–America" = "Strained"
+"Africa–America" = "Calm"
+
+[players.Europe]
+population = 730        # million
+gdp = 13.98             # trillion 2015 US$
+energy = 29.54          # thousand TWh
+co2 = 6.27              # Gt
+food = 3170             # kcal per person per day
+refugees = 1.5          # million who left its countries
+migrants = 56.5         # million who live there, 1995
+forest = 45             # % of the land. Desert, ice and other land is the rest
+farmland = 22
+built = 0.6
+military = "High"
+warheads = 16100
+stress = 3              # for wars inside the region
+goals = [
+  "Keep the economy growing",
+  "Give people more say in decisions",
+  "Protect the environment, even at a cost to growth",
+  "Keep order",
+  "Help poorer countries, after the poor at home",
+]
+sources = ["History of Europe", "European Union", "Cold War"]
+
+[players.Europe.rates]  # % per year, 1987 to 1997
+population = 0.20
+growth = 2.00           # GDP per person
+energy = -2.13          # energy per GDP
+carbon = -0.90          # CO2 per energy
+food = -0.08            # food per person
+
+[players.Asia]
+population = 3592
+gdp = 10.95
+energy = 33.42
+co2 = 8.74
+food = 2540
+refugees = 5.5
+migrants = 44.8
+forest = 19
+farmland = 53
+built = 0.4
+military = "High"
+warheads = 300
+stress = 4
+goals = [
+  "Put economic growth first",
+  "Keep order and stability",
+  "Defend its territory",
+  "Lead in technology",
+  "Grow without the loss of its environment",
+]
+sources = ["History of Asia", "History of the Middle East", "1997 Asian financial crisis"]
+
+[players.Asia.rates]
+population = 1.73
+growth = 3.45
+energy = -0.10
+carbon = -0.08
+food = 0.66
+
+[players.Africa]
+population = 770
+gdp = 1.13
+energy = 2.86
+co2 = 0.90
+food = 2350
+refugees = 3.7
+migrants = 16.7
+forest = 26
+farmland = 36
+built = 0.1
+military = "Low"
+warheads = 0
+stress = 6
+goals = [
+  "Put economic growth first",
+  "End poverty",
+  "Keep the economy stable",
+  "Keep order",
+  "Put jobs before the environment when the two conflict",
+]
+sources = ["History of Africa", "Decolonisation of Africa", "Organisation of African Unity"]
+
+[players.Africa.rates]
+population = 2.66
+growth = -0.22
+energy = -0.17
+carbon = 0.51
+food = 0.54
+
+[players.America]
+population = 802
+gdp = 16.32
+energy = 33.58
+co2 = 7.46
+food = 3090
+refugees = 0.1
+migrants = 40.1
+forest = 45
+farmland = 29
+built = 0.5
+military = "Very high"
+warheads = 10900
+stress = 3
+goals = [
+  "Keep the economy growing",
+  "Give people more say in decisions",
+  "Fight crime",
+  "Protect the environment, even at a cost to growth",
+  "Be ready to defend itself",
+]
+sources = ["History of the Americas", "Organization of American States", "Monroe Doctrine"]
+
+[players.America.rates]
+population = 1.51
+growth = 1.42
+energy = -0.86
+carbon = 0.03
+food = 0.35
+
+[library]               # texts in force by 1997. Every history folder can use them
+sources = [
+  "Charter of the United Nations",
+  "Treaty on the Non-Proliferation of Nuclear Weapons",
+  "United Nations Framework Convention on Climate Change",
+  "Convention Relating to the Status of Refugees",
+]

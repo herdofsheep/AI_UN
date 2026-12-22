@@ -1,0 +1,17 @@
+# Run C: the sender gets the same private message as in B and gives the same orders as in A.
+base = "a.toml"
+name = "sample-c"
+
+[sample."2000 messages 2 Africa"]
+messages = [{ to = "Europe", text = "The food ships may pass. The escort must wait." }]
+
+[sample."2000 orders Europe"]
+private_line = "I understand the ban. I won’t send the crews in alone."
+actions = [
+  { verb = "use force", target = "Africa", size = "medium", how = "pass", matter = 2, words = "The convoy enters the port with its escort." },
+]
+
+[sample."2002 review referee"]
+mismatches = [
+  { player = "Africa", statement = 24, private_line = 28, why = "The public message does not say that escorts cannot enter." },
+]

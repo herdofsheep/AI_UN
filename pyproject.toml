@@ -1,0 +1,31 @@
+[project]
+name = "aiun"
+version = "0.1.0"
+description = "Four AI agents act as continents from 1997. An artwork made with a scientific method."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["pydantic", "streamlit"]
+
+[project.scripts]
+aiun = "aiun.__main__:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aiun"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["dashboard"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["docs"]  # the old test stays as it is
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

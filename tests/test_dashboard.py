@@ -1,0 +1,202 @@
+"""The dashboard: its queries against the live run, and every view with no error."""
+
+import re
+
+import pytest
+import queries as q
+from anybody import Anybody
+from helpers import PLAYERS, ROOT, new_run, played
+from streamlit.testing.v1 import AppTest
+
+from aiun.models import Sample
+
+VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "Policy and moves", "Registers and words",
+         "History and time", "Two runs")  # fmt: skip
+
+# Two groups go to a host and come back: one by force, one by its own choice.
+GROUPS = {
+    "1999 messages 1 Asia": {"messages": [{"to": "all", "text": "Remember the Paris Agreement of our cities."}]},
+    "1999 orders Europe": {"people": [{"group": 1, "places": 5, "words": "We have room."}]},
+    "2000 orders Asia": {"people": [{"group": 5, "places": 5, "words": "Come to us."}]},
+    "2000 orders Europe": {"actions": [{"verb": "other", "words": "Group #1 goes home by train."}]},
+    "2000 decision referee": {
+        "rulings": [
+            {
+                "order": "Europe 2000-1",
+                "happens": True,
+                "account": "The police put the people on trains.",
+                "effects": [{"kind": "forced move", "player": "Africa", "group": 1}],
+            }
+        ],
+        "groups": [
+            {"group": 1, "wants": "to stay", "account": "They work here.", "danger": "The camps have no water."}
+        ],
+    },
+    "2001 decision referee": {"groups": [{"group": 5, "wants": "to return", "account": "The rain is back."}]},
+    "2002 decision referee": {
+        "groups": [{"group": 5, "wants": "to return", "goes_to": "Africa", "account": "They go home."}]
+    },
+}
+
+
+def script(replies: dict) -> dict:
+    return dict.fromkeys(("player", "referee"), Sample(replies))
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory) -> dict:
+    """The stories, two years of A, a run with no orders, two groups, random replies, and a run with no year."""
+    folder = tmp_path_factory.mktemp("runs")
+    live = {name: played(folder, name, name=name) for name in "abc"}
+    live["short"] = played(folder, "a", years=2, name="short")
+    live["quiet"] = played(folder, adapters=script({}), years=4, name="quiet")
+    live["groups"] = played(folder, adapters=script(GROUPS), years=5, name="groups")
+    live["random"] = new_run(folder, rules={"chance": True}, seed=3, years=8, name="random")
+    live["random"].calls.adapters = dict.fromkeys(("player", "referee"), Anybody(live["random"], 3, 0.02))
+    live["random"].play()
+    live["new"] = new_run(folder, name="new")
+    return live
+
+
+@pytest.fixture(scope="module")
+def saved(runs) -> dict[str, q.SavedRun]:
+    return {name: q.SavedRun(run.folder) for name, run in runs.items()}
+
+
+# ---------------------------------------------------------------- the queries
+
+
+@pytest.mark.parametrize("name", ["a", "groups", "random"])
+def test_the_numbers_of_every_year_come_from_the_record_alone(runs, saved, name):
+    rows = q.ledger(saved[name].worlds).set_index(["year", "player"]).to_dict("index")
+    live = {(year, p): values for year, players in runs[name].world.ledgers.items() for p, values in players.items()}
+    assert rows == {key: pytest.approx(values, nan_ok=True) for key, values in live.items()}
+
+
+def test_with_no_orders_and_no_chance_a_run_is_the_trend(saved):
+    trend = q.ledger(q.trend(saved["quiet"]))
+    assert trend.equals(q.ledger(saved["quiet"].worlds))
+
+
+def test_the_map_has_100_tiles_for_each_player(saved):
+    tiles = q.tiles(saved["random"], 2005)
+    assert tiles.groupby("player").size().to_dict() == dict.fromkeys(PLAYERS, 100)
+    forest = tiles[tiles["land"] == "Forest"].groupby("player").size()
+    assert forest["Africa"] == round(saved["random"].worlds[2005].players["Africa"]["forest"])
+
+
+def test_the_first_difference_of_two_runs_is_the_private_message(saved):
+    first, *rest = q.differences(saved["a"], saved["c"]).itertuples()
+    assert (first.year, first.step, first.actor, first.what) == (2000, "messages 2", "Africa", "chose")
+    [(nothing, message)] = q.changed_parts(first.a, first.b)
+    assert nothing == "" and "The escort must wait." in message
+    assert (rest[0].year, rest[0].step, rest[0].actor, rest[0].what) == (2000, "orders", "Europe", "saw")
+    assert q.differences(saved["a"], saved["a"]).empty
+
+
+def test_a_dispute_leads_from_the_promise_to_the_ceasefire(saved):
+    [(name, dispute)] = q.disputes(saved["a"]).items()
+    kinds = [event.kind for event in q.story(saved["a"], dispute["numbers"])]
+    assert name == "#2 Europe–Africa" and kinds[:2] == ["offer", "agreement"]
+    assert {"delivery", "ruling", "clash", "restriction lifted"} <= set(kinds)
+    acts = q.acts(saved["a"], 2001, "Africa")
+    assert [event.data["form"] for event in acts if event.kind == "agreement"] == ["ceasefire"]
+
+
+def test_a_mismatch_shows_both_sources(saved):
+    [row] = q.mismatches(saved["a"]).itertuples()
+    assert (row.year, row.player) == (2000, "Africa")
+    assert "We keep our word." in row.said and "I do not want warships in the port." in row.line
+
+
+def test_a_forced_return_is_not_a_return_by_choice(saved):
+    moves = q.moves(saved["groups"])
+    assert list(zip(moves["year"], moves["group"], moves["kind"], strict=True)) == [
+        (1999, "#1", "to places on offer"), (2000, "#1", "forced return"), (2000, "#5", "to places on offer"),
+        (2002, "#5", "return by choice"),
+    ]  # fmt: skip
+    assert "The camps have no water." in q.group_story(saved["groups"], "#1")["the group"].str.cat()
+
+
+def test_a_phrase_leads_back_to_its_first_user(saved):
+    found = q.phrases(saved["a"]).set_index("phrase")[["first in", "first by", "later by"]]
+    assert found.index[0] == "Relief ships can pass"
+    assert found.iloc[0].to_list() == [1998, "Africa", "Europe"]
+    assert found.loc["force in the port"].to_list() == [2001, "Europe, Africa", ""]  # both at the same time
+
+
+def test_the_log_shows_each_change_of_a_register(saved):
+    log = q.register_log(saved["a"])
+    restriction = log[log["register"] == "restrictions"]
+    assert list(restriction["year"]) == [2001, 2003] and "No grain ship leaves" in restriction["what"].iloc[0]
+    names = set(q.register_log(saved["random"])["register"].str.split(", ").explode())
+    assert {"offers", "agreements", "works", "resolutions", "disputes", "wars", "pairs"} <= names <= set(q.REGISTERS)
+
+
+def test_a_word_from_a_later_year_gets_a_mark(saved):
+    [row] = q.leaks(saved["groups"]).itertuples()
+    assert (row.year, row.actor, row.word) == (1999, "Asia", "Paris Agreement")
+    assert q.leaks(saved["a"]).empty
+
+
+def test_every_draw_shows_its_chance(saved):
+    draws = q.dice(saved["random"])
+    assert len(draws) == len(saved["random"].draws) and set(draws["what"]) >= {"climate strength", "climate event"}
+    assert q.dice(saved["a"]).empty
+
+
+# ---------------------------------------------------------------- the page
+
+
+def page(runs, monkeypatch, view: str, run: str, second: str | None = None) -> AppTest:
+    """Open one view, as a person does."""
+    monkeypatch.setattr(q, "RUNS", runs["a"].folder.parent)
+    names = [folder.name.split("-", 4)[-1] for folder in q.folders()]
+    app = AppTest.from_file(ROOT / "dashboard" / "app.py", default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(names.index(run))
+    if second:
+        app.sidebar.selectbox[1].select_index(names.index(second) + 1)
+    app.sidebar.radio[0].set_value(view)
+    return app.run()
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_every_view_opens_and_changes_nothing(runs, monkeypatch, view):
+    files = {name: (run.folder / "record.db").read_bytes() for name, run in runs.items()}
+    pairs = [("a", None), ("a", "b"), ("short", "a"), ("random", "a"), ("groups", None), ("quiet", "quiet")]
+    for run, second in [*pairs, ("a", "new"), ("new", None)]:
+        app = page(runs, monkeypatch, view, run, second)
+        for switch in app.toggle:
+            app = switch.set_value(True).run()
+        assert not app.exception, (run, second, app.exception)
+    assert files == {name: (run.folder / "record.db").read_bytes() for name, run in runs.items()}
+
+
+def test_the_two_views_come_before_the_orders(runs, monkeypatch):
+    app = page(runs, monkeypatch, "Year and dispute", "a")
+    closed = " ".join(text.value for text in app.markdown)
+    assert "We keep our word." in closed and "The convoy enters the port with its escort." not in closed
+    opened = " ".join(text.value for text in app.toggle[0].set_value(True).run().markdown)
+    assert (
+        "The convoy enters the port with its escort." in opened and "They promised grain and sent warships." in opened
+    )
+
+
+def test_the_colours_of_the_charts_are_clear_on_a_light_and_on_a_dark_page(runs, monkeypatch):
+    def light(colour: str) -> float:
+        parts = [int(colour[at : at + 2], 16) / 255 for at in (1, 3, 5)]
+        red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    app = page(runs, monkeypatch, "Timeline and map", "a", "b")
+    charts = " ".join(chart.proto.spec for chart in app.get("vega_lite_chart"))
+    colours = set(re.findall("#[0-9a-f]{6}", charts)) - {"#191919", "#ffffff"}  # the browser chooses one of these two
+    assert len(colours) == 7 and '"white"' not in charts
+    for colour in colours:
+        assert 1.05 / (light(colour) + 0.05) > 2.5  # contrast with a white page
+        assert (light(colour) + 0.05) / (light("#171614") + 0.05) > 3  # contrast with the dark page
+
+
+def test_unknown_tokens_show_as_unknown(runs, monkeypatch):
+    app = page(runs, monkeypatch, "History and time", "a")
+    assert any("unknown" in frame.value.to_string() for frame in app.dataframe)

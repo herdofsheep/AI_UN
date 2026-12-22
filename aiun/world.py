@@ -1,0 +1,168 @@
+"""The state of the world: the ledger and the registers.
+
+`World.set` is the only way to change the state, and it writes each change in the record.
+So `rebuild` can make the same state again from the record alone.
+"""
+
+import copy
+import json
+from itertools import groupby
+
+from aiun.dice import Dice
+
+UNITS = {
+    "population": "million people",
+    "gdp": "trillion US$",
+    "energy": "thousand TWh",
+    "co2": "Gt",
+    "rest_co2": "Gt",
+    "food": "kcal per person per day",
+    "food_total": "billion kcal per day",
+    "forest": "% of land",
+    "farmland": "% of land",
+    "built": "% of land",
+    "other": "% of land",
+    "lost_land": "% of land",
+    "warming": "°C since 1997",
+    "strength": "°C per 1,000 Gt of carbon",
+    "size": "million people",
+}
+LAND = ("forest", "farmland", "built", "other")
+LEDGER = ("population", "GDP", "GDP per person", "energy", "CO2", "food", "displaced", *LAND)
+# offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
+# agreements: treaties, trade agreements and ceasefires that all parties accepted.
+READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
+REGISTERS = ("effects", "offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes",
+             "wars", "groups")  # fmt: skip
+
+
+class World:
+    def __init__(self, setup: dict, record):
+        self.setup, self.rules, self.record = setup, setup["rules"], record
+        self.dice = Dice(setup["seed"], record)
+        self.year, self.step = setup["start_year"], "start"
+        self.state: dict = {}
+        self.ledgers: dict[int, dict] = {}  # the public values at the end of each year, by player
+
+    def __getattr__(self, name: str):
+        """`world.players`, `world.groups`, `world.warming` and so on read the state."""
+        try:
+            return self.__dict__["state"][name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+    def set(self, path: str, new, reason: str, because=()):
+        """Change one value, for example `players/Europe/gdp`, and record the old and the new value."""
+        place, key = _find(self.state, path)
+        if key not in place or place[key] != new:
+            self.record.change(self.year, path, place.get(key), new, UNITS.get(key), reason, _ids(because))
+            place[key] = new
+
+    def tell(self, kind: str, text: str, readers=None, because=(), actor: str = "code", **data):
+        """Add an event. With no `readers` it is public."""
+        return self.record.add(self.year, self.step, kind, actor, text.strip(), readers, data, _ids(because))
+
+    def close_year(self):
+        """Keep the public values of the year that ends."""
+        self.ledgers[self.year] = {
+            player: {name: self.value(player, name) for name in LEDGER} for player in self.players
+        }
+
+    # ------------------------------------------------------------ questions about the state
+
+    @property
+    def alive(self) -> list[str]:
+        return [name for name, player in self.players.items() if player["population"] > 0]
+
+    def others(self, me: str) -> list[str]:
+        return [name for name in self.alive if name != me]
+
+    def pair(self, a: str, b: str) -> str:
+        return "–".join(sorted((a, b), key=list(self.players).index))
+
+    def in_force(self, kind: str | None = None, *parties: str) -> dict[str, dict]:
+        """The agreements, of one kind or of all, that hold this year and include these parties."""
+        return {
+            number: item
+            for number, item in self.agreements.items()
+            if item["kind"] == (kind or item["kind"])
+            and item["status"] == "in force"
+            and self.year <= (item["until"] or self.year)
+            and set(parties) <= set(item["parties"])
+            and len(set(item["parties"]) & set(self.alive)) > 1
+        }
+
+    def restrictions_in_force(self) -> dict[str, dict]:
+        return {
+            number: item
+            for number, item in self.restrictions.items()
+            if item["status"] == "in force" and {item["author"], item["target"]} <= set(self.alive)
+        }
+
+    def displaced(self, player: str) -> float:
+        """Million people in this region who still need a place."""
+        return sum(g["size"] for g in self.groups.values() if g["at"] == player and g["needs_place"])
+
+    def warheads(self, player: str, reader: str = "all") -> int:
+        """The stock that a reader knows of. Weapons that nobody noticed are not in the public number."""
+        p = self.players[player]
+        knows = reader in (player, "referee", *p["secret_known_by"])
+        return p["warheads"] + p["secret_warheads"] * knows
+
+    def value(self, player: str, name: str) -> float | None:
+        """A public ledger value under the name that the players use, for tables and promises."""
+        p = self.players[player]
+        match name:
+            case "GDP per person":
+                return p["gdp"] / p["population"] * 1e6 if p["population"] else None
+            case "displaced":
+                return self.displaced(player)
+        return p[name.lower()]
+
+
+def start(world: World):
+    """Put the values of the start year in the record."""
+    setup = world.setup
+    for register in REGISTERS:
+        world.set(register, {}, "start value")
+    for name, p in setup["players"].items():
+        ledger = {key: p[key] for key in ("population", "gdp", "energy", "co2", "food", "forest", "farmland", "built")}
+        ledger["other"] = 100 - p["forest"] - p["farmland"] - p["built"]
+        ledger["food_total"] = p["population"] * p["food"] / 1000
+        rest = {"lost_land": 0, "military": p["military"], "armed_points": [], "warheads": p["warheads"],
+                "secret_warheads": 0, "secret_known_by": [], "stress": p["stress"], "internal_war_until": 0,
+                "places_per_year": None}  # fmt: skip
+        for key, value in {**ledger, **rest}.items():
+            world.set(f"players/{name}/{key}", value, "start value")
+    for pair, word in setup["world"]["pairs"].items():
+        world.set(f"pairs/{pair}", {"word": word, "year": world.year}, "start value")
+    world.set("rest_co2", setup["world"]["rest_co2"], "start value")
+    world.set("warming", 0, "start value")
+    world.set("tipping_points", 0, "start value")
+    low, high = world.rules["climate"]["strength"]
+    middle = (low + high) / 2
+    drawn = world.dice.between(world.year, "climate strength", "world", low, high) if world.rules["chance"] else middle
+    world.set("strength", drawn, "start value")
+    world.close_year()
+
+
+def rebuild(changes: list[dict]) -> dict[int, dict]:
+    """The state at the end of each year, from the rows of the `changes` table alone."""
+    state, years = {}, {}
+    for year, rows in groupby(changes, key=lambda row: row["year"]):
+        for row in rows:
+            place, key = _find(state, row["path"])
+            place[key] = json.loads(row["new"])
+        years[year] = copy.deepcopy(state)
+    return years
+
+
+def _find(state: dict, path: str) -> tuple[dict, str]:
+    *parents, key = path.split("/")
+    for name in parents:
+        state = state.setdefault(name, {})
+    return state, key
+
+
+def _ids(events) -> list[int]:
+    return [getattr(event, "id", event) for event in events]
