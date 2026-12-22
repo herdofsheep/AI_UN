@@ -3,7 +3,7 @@
 
 ## 1. Purpose and approach
 
-Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what they say, agree and break over 30 simulated years. The work is an artwork made with a scientific method: small versions, one change at a time, and a record of every run.
+Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what they say over 30 simulated years.
 
 1. **We observe. We do not aim.** The design sets no wanted outcome. New institutions, new words and strange decisions are welcome when they come, and we record it when they do not.
 2. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
