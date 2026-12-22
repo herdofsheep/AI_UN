@@ -222,6 +222,8 @@ Compare the pair, the subject and the year, even when the wording changes. Keep 
 2. Multiply this year's total by farmland now divided by farmland in 1997. Apply temporary food losses once, up to 100%. Keep the land loss out of the temporary loss.
 3. A trade agreement or aid can carry 1%, 2% or 4% of the sender's available food before transfers. Subtract and add the same amount. A blocked delivery stays with the sender.
 4. Divide available food by the population after moves. Each 100 kcal below 2,500 kcal per person per day displaces 0.1% of residents. It also adds 1 percentage point to the chance of a war inside the region. Count a partial deficit in proportion.
+5. Fewer people make less food. When people die, the yearly total falls by the same share.
+6. **Proposal.** Food does not keep. After trade and moves, a region uses at most 4,000 kcal per person per day. The rest goes off. [The highest country in 1997](https://ourworldindata.org/grapher/daily-per-capita-caloric-supply?tab=table&time=1997) had 3,946 kcal.
 
 ### Displaced people
 
@@ -250,7 +252,7 @@ Use separate counts for voluntary and forced returns. A government cannot declar
 
 ## 9. What the old test shows
 
-From the project folder, `python3 -B handoff/rules_test.py` gives this table. The old test used 3,000 runs per row. War, world war and catastrophe are the % of runs with one or more. The last column counts new cases over 30 years, including repeats.
+From the project folder, `python3 -B docs/rules_test.py` gives this table. The old test used 3,000 runs per row. War, world war and catastrophe are the % of runs with one or more. The last column counts new cases over 30 years, including repeats.
 
 | Every player | War | World war | Catastrophe | Warming, 5% / middle / 95% (°C) | People displaced (million, middle) |
 |---|---|---|---|---|---|

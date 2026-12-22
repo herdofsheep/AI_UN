@@ -8,7 +8,7 @@ You are the agent that writes the implementation plan. This file gives you what 
 2. [DESIGN.md](DESIGN.md) contains the current design. We started from [version 99](https://claude.ai/artifact/SMCgHg2zycQea6qs8g1c8w). Do not change the live doc.
 3. [RULESET.md](RULESET.md): all rules in one place, the weak points and the gaps.
 4. [rules_test.py](rules_test.py): a throwaway test of the rules. It needs only Python and no packages. Do not build the framework on top of it.
-5. [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) covers the first version with models.
+5. [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) covers the first version with models.
 
 ## 2. Your task
 

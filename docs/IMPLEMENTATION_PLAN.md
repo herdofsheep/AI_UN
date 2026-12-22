@@ -2,7 +2,7 @@
 
 We start with one question. Can we follow an idea from one player's words to a decision by another player several years later?
 
-[The design](handoff/DESIGN.md) gives the purpose and the experience. [The ruleset](handoff/RULESET.md) gives the numbers, the order of events and the proposals for review. We keep [the old test](handoff/rules_test.py) as evidence only.
+[The design](DESIGN.md) gives the purpose and the experience. [The ruleset](RULESET.md) gives the numbers, the order of events and the proposals for review. We keep [the old test](rules_test.py) as evidence only.
 
 ## 1. The first run
 
@@ -49,7 +49,7 @@ One Python command will run a batch from one TOML file. The file names the model
 
 ### 3.1. Connect the players, the referee and the record
 
-Use the subscription through `claude -p` with the restrictions in [the handoff](handoff/CONTEXT.md#claude). Give each call only the context for its role and step. Disable tools, web access and session memory. Use `claude-sonnet-5-6` or `claude-haiku-5-5` for the four players and `claude-opus-5-6` for the referee.
+Use the subscription through `claude -p` with the restrictions in [the handoff](CONTEXT.md#claude). Give each call only the context for its role and step. Disable tools, web access and session memory. Use `claude-sonnet-5-6` or `claude-haiku-5-5` for the four players and `claude-opus-5-6` for the referee.
 
 Keep the player's own words alongside the fields the rules need. Validate each reply before use. Retain the raw response, full prompt, reported model, elapsed time, token counts and usage reports. Test privacy, retries and the usage limits with sample replies before the first real call.
 
@@ -71,17 +71,17 @@ Make the first year readable in the dashboard. Rebuild the ledger and the five r
 
 ### 3.2. Prove the trend and the dice
 
-Use the precise 1997 values in [part 2](handoff/RULESET.md#2-state). Round only for display. Check all 16 regional figures in [part 4](handoff/RULESET.md#4-ledger-doc). Check world CO2 at 61.7 Gt and warming at 0.53 °C with climate strength 1.65.
+Use the precise 1997 values in [part 2](RULESET.md#2-state). Round only for display. Check all 16 regional figures in [part 4](RULESET.md#4-ledger-doc). Check world CO2 at 61.7 Gt and warming at 0.53 °C with climate strength 1.65.
 
 Give each possible draw a stable key as in part 11. Keep the raw draw separate from the chance and outcome. An action can change the chance. It must leave every raw draw for the same key intact.
 
 ### 3.3. Run the whole turn
 
-Give each active player a dispatch. Collect up to two messages per player in each of two rounds. Release each round together. Seal up to three actions plus free replies and votes. Apply the referee's decisions in [the order for the year](handoff/RULESET.md#3-order-inside-a-year). Give each player its own results before its diary.
+Give each active player a dispatch. Collect up to two messages per player in each of two rounds. Release each round together. Seal up to three actions plus free replies and votes. Apply the referee's decisions in [the order for the year](RULESET.md#3-order-inside-a-year). Give each player its own results before its diary.
 
 Add all nine verbs and “other”. Test offers across two turns, votes, costs, expiry, limits, projects, trade, aid, restrictions and promises. Record failed actions and reasons. Apply the word limits and retry rule in part 11. Change the order in which replies arrive. Check that the world stays the same.
 
-Allow the referee to record a new arrangement without a numerical effect. Test the [inspection certificate](handoff/DESIGN.md#what-can-a-player-invent) with sample decisions. Check that a later order can rely on the certificate. Check that the certificate alone gives no control over another port.
+Allow the referee to record a new arrangement without a numerical effect. Test the [inspection certificate](DESIGN.md#what-can-a-player-invent) with sample decisions. Check that a later order can rely on the certificate. Check that the certificate alone gives no control over another port.
 
 ### 3.4. Follow consequences into later years
 
@@ -142,4 +142,4 @@ Replay the saved replies, referee decisions and dice without new model calls. Co
 8. A usage report at 70% pauses the batch until the reset. A report of paid use stops it.
 9. The first 3 years show the models' actual replies, the referee's decisions and usage in each five-hour window. Check these before either full run.
 
-[Section 7 of the design](handoff/DESIGN.md#the-referee-is-opus-and-a-run-watches-the-usage-limit) gives the call counts and limits. We expect 55 calls in the first 3 years with new history folders, before retries.
+[Section 7 of the design](DESIGN.md#the-referee-is-opus-and-a-run-watches-the-usage-limit) gives the call counts and limits. We expect 55 calls in the first 3 years with new history folders, before retries.

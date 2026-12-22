@@ -550,7 +550,7 @@ The first version includes the model players, the model referee, the rules, the 
 
 | Development | What we add | What we check first |
 | --- | --- | --- |
-| First version | Run 3 years with Sonnet and Opus. Check usage before we compare Sonnet and Haiku over 30 years each | The two artists accept this design and the [implementation plan](../IMPLEMENTATION_PLAN.md) |
+| First version | Run 3 years with Sonnet and Opus. Check usage before we compare Sonnet and Haiku over 30 years each | The two artists accept this design and the [implementation plan](IMPLEMENTATION_PLAN.md) |
 | One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
 | A living public | Goals that change over time | We know how much fixed goals drive behaviour |
 | More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
