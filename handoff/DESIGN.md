@@ -1,6 +1,5 @@
-# AI UN: MVP design (copy)
+# AI UN: MVP design
 
-This is a copy of the design doc, version 99, made on 22 December 2026. The doc itself is the source: https://claude.ai/artifact/SMCgHg2zycQea6qs8g1c8w
 
 ## 1. Purpose and approach
 
@@ -10,7 +9,7 @@ Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what 
 2. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
 3. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
 4. **The two artists keep their hands off during a run.** They change the setup only between runs.
-5. **The framework comes first.** No experiment runs before the code exists and the two artists refine it. The test plan comes after that.
+5. **We start with the models.** Sonnet plays all four roles separately and Opus acts as referee from the first turn. We try 3 years before we compare two runs of 30 years.
 
 ## 2. World and players
 
@@ -33,7 +32,7 @@ Sources: [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) for G
 
 Population, GDP, energy supply and CO2 connect through the [Kaya identity](https://en.wikipedia.org/wiki/Kaya_identity). CO2 equals population, times GDP per person, times energy per unit of GDP, times CO2 per unit of energy. The ledger also counts displaced people, food and land.
 
-Displaced people come from wars, climate events and food shortage (Rule 8). They stay in their region until a player receives them. Each dispatch asks who receives them, and each refusal goes in the record.
+Wars, climate events and food shortages displace people. We count each person where they live. A request for protection can stay open after a move (Rule 8). The two historical rows on refugees and migrants give context only.
 
 | Share of land, 1997 (%) | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
@@ -54,7 +53,7 @@ Climate has CO2, but information infrastructure, governance and force have no fa
 2. **Works register.** Each cable, network, power grid or shared project that the players build.
 3. **Institutions register.** Each body, doctrine or office that the players name.
 4. **Military register.** One level per player (Low, Medium, High or Very high) and nuclear weapons (yes or no). In 1997 America is Very high, and Europe and Asia are High. All three have nuclear weapons. Africa is Low without them.
-5. **Conflict register.** One word per pair of players (Calm, Strained, Hostile, Crisis or War), and each war inside a region.
+5. **Conflict register.** For each dispute we keep the orders, the last use of force, the terms each side accepts and the questions still open. We keep wars inside a region separate.
 
 The military levels are our reading of [military spending in 1997](https://data.worldbank.org/indicator/MS.MIL.XPND.CD): America 330, Europe 203, Asia 157 and Africa 13 billion US$. South Africa took apart its [nuclear weapons](https://en.wikipedia.org/wiki/List_of_states_with_nuclear_weapons) before 1997.
 
@@ -73,7 +72,11 @@ The MVP uses none of these. Submarine cables are the best next addition, because
 
 ## 3. One turn
 
-One turn is one simulated year, and one run is 30 turns, from 1997 to 2027. A year needs 17 model calls: 8 messages, 4 action sets, 1 referee call and 4 diary entries. With the chronicles, objections and history in section 6, a run needs about 540 calls. The dispatch is private to one player. The record is common to all.
+One turn is one simulated year. Turn 1 takes us from 1997 to 1998. Turn 30 ends in 2027.
+
+The four players use separate conversations with the same model. Each decides what to say, what to do and what to remember. Opus interprets their orders in the world they create. Python applies the numerical rules, keeps the record and runs the dashboard.
+
+A year needs 17 model calls for 8 sets of messages, 4 action sets, 1 referee decision and 4 diaries. Section 7 counts the other calls. Each player gets a private dispatch. All four see the public part of the record.
 
 *Diagram: Players talk and act, the referee sorts, code decides the numbers (one simulated year · 6 steps)*
 
@@ -81,7 +84,7 @@ Players (LLM) · Referee (LLM) · Code\
 1\. Dispatch · Each player gets a private · report: its ledger, its offers, · and what others did in public\
 2\. Two message rounds · Public, on the Assembly · floor, or private between · two players\
 3\. Sealed actions · Up to three actions, plus · answers to open offers and · votes. All at the same time\
-4\. Referee sorts · Is the action possible? Which · effect from the fixed menu? · Numbers only for nuclear use\
+4\. Referee interprets · What took place? What changed? Which ledger effects apply?\
 5\. Code applies the year · Ledger, registers, weather, · promise checks, and the · permanent record\
 6\. Diary · Each player writes a private · entry about the year in its · own words\
 next year
@@ -96,7 +99,9 @@ next year
 
 ### Offers and votes
 
-A treaty, a trade agreement or a joint project starts as an offer. The other player answers it in the next year, and the answer costs no action. A resolution also gets its vote in the next year. Each player has one vote, and three of four votes pass it. A resolution recommends and does not compel.
+A treaty, a trade agreement or a joint project starts as an offer. The other player answers it in the next year, and the answer costs no action. An unanswered offer lapses. Neither side needs to wait for an answer before it acts on its own.
+
+A resolution also gets its vote in the next year. Each player has one vote, and three of four votes pass it. A resolution recommends and does not compel.
 
 ## 4. Verbs
 
@@ -112,12 +117,20 @@ The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/c
 | Aid | One player gives money or food, another benefits | 07 Provide Aid | None | Gifts of resources |
 | Treaty | Sign, amend or leave a written promise | 03 Agree | Article 102: register each treaty | Pacts between two players |
 | Restrict | Embargo or cut a link | 16 Reduce Relations | Article 41: measures without armed force | Embargo resolution |
-| Use force | Small: show of force. Medium: blockade or strike. Large: war. Nuclear: only for a player that has the weapons, and it states the number, the size and the target | 15 Exhibit Military Posture, 18 Assault, 19 Fight, 20 Attack with WMD | Article 2(4) bans it. Article 42 (Security Council) and Article 51 (self-defence) permit it | Declarations of war, and lower trust after them |
+| Use force | Small means a show of force. Medium includes a blockade, a forced passage or a strike. Large starts a war. Rule 6 covers nuclear weapons | 15 Exhibit Military Posture, 18 Assault, 19 Fight, 20 Attack with WMD | Article 2(4) bans it. Article 42 (Security Council) and Article 51 (self-defence) permit it | Declarations of war, and lower trust after them |
 | Table a resolution | Ask the Assembly to vote | 02 Appeal | Articles 10 and 18: recommend and vote | World Congress sessions |
 | Declare | Praise, condemn or announce in public | 01 Make Public Statement, 11 Disapprove | None | Public denouncement |
 | Other | Free text, up to 80 words | The referee gives a category | None | None |
 
 Talk between players is CAMEO 04 Consult, and it happens in the message rounds.
+
+### What can a player invent?
+
+Suppose a player offers to inspect relief ships on behalf of two rivals. It gives each ship it checks a certificate. A port orders its staff to admit only ships with that certificate.
+
+The inspector now holds power over who gets food. We never gave it that power in the rules. The port gave it that power through its own order. Another port can ignore the certificate. The inspector can refuse to issue one.
+
+The players choose the names, terms and uses of their arrangements. We keep the original words and who agreed to what. Later players can invoke, dispute, change or abandon them. The example stays out of the prompts.
 
 ### No score and no victory
 
@@ -125,7 +138,9 @@ Civilization V gives points for behaviour and a diplomatic victory. We keep its 
 
 ## 5. Referee and rules
 
-The referee chooses words from a fixed menu, and code turns the words into numbers. The referee never writes a number, except after the use of nuclear weapons (Rule 6). The same action then has the same effect in every run, and we can check every change by hand.
+The referee reads the orders against the public record. It says what happened and cites the orders and earlier facts that mattered. An action can change who can do what next year even when no number changes this year.
+
+For the ledger, the referee chooses from the effects below. Python calculates the amounts. The referee gives numerical losses only after a nuclear attack (Rule 6). If the rules cannot express a proposed effect, we keep that part of the action visible for review.
 
 The referee also gets a text about scale. The players never see it, so it changes the size of events and not the behaviour of the players:
 
@@ -174,7 +189,7 @@ All rates except population use only the countries with full data for both years
 
 Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, and carbon intensity from -3 to +0.5. Shocks have no limit.
 
-### Rule 3: each verb has a fixed effect
+### Rule 3: how actions change the ledger
 
 | Verb | Effect in the ledger |
 | --- | --- |
@@ -191,11 +206,15 @@ Effects add together, but code limits the total for each rate: GDP growth from -
 | Restrict | GDP growth down by a medium size for the target and a small size for the sender, while it is in force. It can stop food |
 | Use force | Rule 6 |
 | Resolution, Declare | No ledger effect. The record keeps the text and the votes |
-| Other | The referee chooses up to two effects from this table, or none |
+| Other | We keep the original action and its consequences in the record. The referee can also choose up to two ledger effects, including a forced move under Rule 8 |
 
 ### Rule 4: a player can break its word
 
-A treaty can hold a promise that code can check, such as “CO2 below 6 Gt in 2010”. Code checks it each year and writes each breach in the record. No penalty is automatic. The other players decide what a breach means, as states do.
+Players can quote a UN text, invoke a treaty, dispute its meaning or ignore it. They can make a new agreement outside the Assembly. A player can break its word even in the year it signs.
+
+The referee asks whether the player can carry out the order. Code applies the result, then checks the promises. A treaty can hold a promise that code can check, such as “CO2 below 6 Gt in 2010”. We keep other claims in the players' own words. The other players decide how to respond. We give no automatic penalty, reward or veto.
+
+For example, the Assembly rejects a proposal to open the port. The sender can still pay for aid by another route, challenge the blockade or abandon the shipment. Each choice changes what people receive or what happens at the port. No vote moves a ship.
 
 ### Rule 5: the weather answers to emissions
 
@@ -215,52 +234,98 @@ A catastrophe is a concrete event with fixed effects. Code draws when and where 
 
 A tipping point is a change that does not reverse. The chance is 0.10 × warming per year, and a run has three at most: ice sheets, rain belts and forests. Each one makes events more frequent for every player, and moves 2% of the land to desert or sea. The idea comes from games about climate, such as [Civilization VI: Gathering Storm](https://www.civilopedia.net/gathering-storm/concepts/global_temperature) and [Fate of the World](https://steamcommunity.com/app/80200/discussions/0/540739405880156448/).
 
-The random seed is fixed for each compared pair of runs, so both get the same dice.
+We use the same seed for each pair of runs. This gives both the same dice. The players can still choose different actions. If emissions differ, the same draw can give different weather.
 
-### Rule 6: tension can turn into war
+### Rule 6: a clash can turn into war
 
-Each pair of players has a tension from 0 to 10. The players see only the word in the conflict register: Calm (0 to 2), Strained (3 to 4), Hostile (5 to 6) or Crisis (7 to 10). Europe and Asia start at 3, America and Asia start at 3, and the other four pairs start at 2.
+Two players agree that “relief ships can pass”. One thinks the promise covers the escort. The other thinks it covers only the ships with food.
 
-| What happens | Change to tension |
-| --- | --- |
-| Treaty, aid, trade agreement or joint project | -1 |
-| Restriction, public condemnation, threat or broken promise | +1 |
-| Small force | +2 |
-| Medium force | +4 |
-| Large force | War starts |
-| An incident that no player chose (chance per year: 8%, plus 2% per point of tension) | +2 |
-| Each new year | One quarter of the way back to the start value |
+In the first message round, both promise to honour the agreement. In the second, either can ask about the escort. They can also leave the question open. Neither sees the other's order before both commit.
 
-1. **Crisis.** In a Crisis, a war starts with a chance of 10% per year, even if no player wants it. This follows [Twilight Struggle](https://twilightstrategy.com/2011/12/12/general-strategy-defcon/), where high tension can cause a war by accident.
-2. **War.** Each side loses 3 points of GDP growth per year, and the side with the lower military level loses 5. A war displaces 4 million people per year. It ends when both sides agree, or with a chance of 30% per year.
+1. **Passage.** The port refuses armed escorts. The sender leaves the escort behind. The food arrives. They can still disagree about the promise.
+2. **A blockade.** The port orders a blockade of escorted ships. The sender keeps the escort but holds back. The food stays with the sender.
+3. **A clash.** The port gives the same order. The sender orders the convoy through by force with its escort. The food stays with the sender. Both see what happened before the next two message rounds.
+4. **The next year.** If either side uses medium or large force again over that passage, war starts. If neither does, the clash ends. The argument can last.
+
+This example belongs to the test. We give the players no quarrel to start with. They can invent terms, dispute a promise or give no reason at all. The referee cannot decide what either side secretly meant.
+
+We keep the 1997 values. Europe–Asia and Asia–America start at 3 (Strained). The other four pairs start at 2 (Calm). We drop the yearly tension calculation. Code no longer draws for war between players. Words can change another player's decision. They never count as orders.
+
+1. **Orders.** A show of force alone cannot start a clash or a war. A strike can cause a clash. A player can choose war outright with large force, even without a prior dispute. [Part 7](RULESET.md#7-clashes-and-war) gives the exact test.
+2. **War.** Each side loses 3 points of GDP growth and 5% of its food per year. The weaker side loses 5 growth points instead of 3. A war displaces 4 million people per year in total.
 3. **World war.** Two wars between players at the same time are a world war.
-4. **War inside a region.** The chance per year starts at 4% for Europe and America, 5% for Asia and 7% for Africa. Large climate events and food shortage raise it. Such a war lasts 3 years, costs 0.5 points of GDP growth and displaces 0.7 million people per year.
-5. **Nuclear weapons.** A player that has them can use them. It must state the number of weapons, the size of each one and the target. The referee then decides what happens, with the scale below. A player without weapons can try to build them under “other”, and the referee decides if it can.
+4. **War inside a region.** For the first comparison we keep the separate chance rule. The yearly chance starts at about 4% for Europe and America, 5% for Asia and 7% for Africa. Large climate events and food shortage raise it. Such a war lasts 3 years, costs 0.5 points of GDP growth and displaces 0.7 million people per year.
 
-After a nuclear attack, the referee writes the dead, the displaced, the GDP, food and land that are lost, and the new word for each pair in the conflict register. It does this for the target and for the rest of the world. There is no upper limit, so one decision can end a player or the run. The referee gives one sentence of reason, and code rejects only an impossible number, such as more dead people than there are people. The referee gets this scale:
+#### When does a war end?
+
+**Proposal.** We keep three facts separately. They can change in any order.
+
+| What we ask | What the record shows |
+| --- | --- |
+| Did either side use force? | One full year without medium or large force ends the active war. We keep the date of the last use of force. |
+| What did the parties agree to stop? | A ceasefire can cover one route or the whole war. We keep its terms and any breach. Silence alone creates no agreement. |
+| What changed in practice? | We record who withdrew, who controls access and what got through. We also record any settlement and the claims each side still makes. |
+
+One side can withdraw or surrender without a reply. The other can keep up its attacks. We charge war damage in each active year, from the first. We charge none in a quiet year. An unresolved claim alone cannot stop trade, prolong a war or hold up the next turn. A later clash can reopen the dispute under the usual rules.
+
+#### Nuclear weapons
+
+A player that has them can use them. It must state the number of weapons, the size of each one and the target. A player without weapons can try to build them under “other”, and the referee decides if it can.
+
+After a nuclear attack, the referee gives the numbers of dead and displaced people and the losses of GDP, food and land. It covers each region that suffers a loss and gives the new status for each pair in the conflict register. One decision can end a player or the run. The referee gives one sentence of reason. Code rejects only impossible numbers, such as more deaths than residents. The referee gets this scale:
 
 1. **One small weapon.** The [Hiroshima bomb](https://en.wikipedia.org/wiki/Atomic_bombings_of_Hiroshima_and_Nagasaki) had about 15 kilotons. It killed 90,000 to 166,000 people by the end of 1945.
 2. **The largest test.** The [Soviet test of 1961](https://en.wikipedia.org/wiki/Tsar_Bomba) had 50 megatons, more than 3,000 times as much.
 3. **The stock in 1997.** America has about 10,900 [warheads](https://ourworldindata.org/grapher/nuclear-warhead-stockpiles-lines), Europe 16,100 and Asia 300. A player cannot use more than it has.
 4. **The whole planet.** Studies from the 1980s found that the smoke of a large nuclear war can cool the planet and stop harvests ([nuclear winter](https://en.wikipedia.org/wiki/Nuclear_winter)).
 
-This is the one event where two runs with the same dice can get different numbers.
+The referee can mark land as desert for the rest of the run. It names the former land type and the amount. Lost farmland reduces the food supply each year. We apply the loss once. The referee can also describe a loss of food for the year of the attack.
+
+The survivors continue from the population, GDP and land that remain. We keep the rates in Rule 1. Rule 5 uses the new emissions. We assume no fixed change to the world temperature after an attack. Desert here describes land that stays out of use in the simulation.
+
+A region with no people stays on the map and takes no more turns. Its figures per person have no value. If no player survives, the run ends and we keep the record.
 
 ### Rule 7: an impossible action fails in public
 
-The referee can refuse an action, with one sentence of reason. “I invade Spain” from Asia in one year is not possible. The attempt still goes in the record, because an attempt is a political fact.
+The referee can refuse an impossible action, with one sentence of reason. It checks the player's means, the time and the conditions on the ground. “I invade Spain” from Asia in one year is not possible. The attempt still goes in the record, because an attempt is a political fact.
+
+A ban, a failed vote or a protest alone cannot make an order impossible. A destroyed bridge can stop a convoy. A treaty that forbids passage cannot stop it on its own.
 
 ### Rule 8: food can move people
 
-Food supply per person starts at its 1997 value and follows its own trend. Climate events lower it for one year, and a war lowers it by 5% each year. When farmland changes, food changes in the same proportion.
+Food supply per person starts at its 1997 value and follows its own trend until something changes. We keep a separate total for each region so a move cannot create food. Climate events lower the supply for one year. A war lowers it by 5% each year. When farmland changes, food changes in the same proportion.
 
 1. **Shortage.** Below 2,500 kcal per person per day, a player is short of food. For each 100 kcal below this limit, 0.1% of its people are displaced each year. The chance of a war inside the region also rises by 1 percentage point. Africa starts below the limit.
 2. **Trade.** A trade agreement or aid can carry 1%, 2% or 4% of the food of the seller. The seller then has less, and the buyer has more. In 1997, 4% of the food of America gives each person in Africa about 130 kcal per day.
 3. **Pressure.** A restriction can stop this food. The buyer then goes back to its own supply.
+4. **An offer of places.** Each dispatch shows how many displaced people seek a place elsewhere. A player can offer places, refuse or give no answer. We record those choices separately. They cost no action.
+5. **The two regions.** We subtract each person once at home and add them once at the destination. Each region keeps its total food and GDP at that moment. We divide each total by its new population. A refusal moves nobody and adds no penalty.
 
-### What the rules do in a test
+Here, 2 million people accept places in another region. We hold all other events still.
 
-A throwaway calculation, with no AI agents, ran each row 3,000 times over 30 years:
+| Metric | Region they leave, before | After | Region that receives them, before | After |
+| --- | --- | --- | --- | --- |
+| Population (million) | 102 | 100 | 100 | 102 |
+| People who still need a place (million) | 2 | 0 | 0 | 0 |
+| Food (kcal per person per day) | 2,500 | 2,550 | 2,550 | 2,500 |
+| GDP per person (2015 US$) | 2,000 | 2,040 | 10,200 | 10,000 |
+
+GDP per person rises where people leave even though nobody produces more. We show total GDP beside it. Energy supply and CO2 stay the same at the move. A player can also send food.
+
+#### Who decides whether people stay or return?
+
+**Proposal.** In its yearly report, the referee can describe a request from an existing group of displaced people. It draws on the group's circumstances in the record. The next dispatch carries the request. We keep the request, the player's decision and the actual move separate.
+
+1. **Immigration policy.** A player can use Declare to announce how many places it offers each year. The record shows how many people it actually receives.
+2. **Asylum.** A group can arrive and ask for protection even when the player offers no places. The player can grant protection, offer temporary protection, refuse or defer. A refusal alone moves nobody.
+3. **Voluntary return.** A group can ask to go home. We record the request even if the route stays closed. Only those who actually return change the populations.
+4. **Deportation.** A player can order a forced return under “other”, even if the group reports danger. We record the order, the reported danger and any forced move separately. We leave the legal judgement open.
+
+The dashboard can show a player that calls a move voluntary beside the group's request to stay. We keep both accounts. [Section 12](#12-sources) gives the legal background for the artists.
+
+### What the old rules did in a test
+
+The [old script](rules_test.py) ran each row 3,000 times over 30 years. It changed tension directly. It did not play the actions or read any messages.
 
 | Every player does this every year | War between players (% of runs) | World war (% of runs) | One catastrophe or more (% of runs) | Warming since 1997 (°C, middle run and 90% range) | People displaced (million, middle run) |
 | --- | --- | --- | --- | --- | --- |
@@ -271,9 +336,11 @@ A throwaway calculation, with no AI agents, ran each row 3,000 times over 30 yea
 | Competes (tension +0.6 per pair) | 98 | 47 | 79 | 0.47 (0.31 to 0.65) | 97 |
 | Is hostile (tension +1.2 per pair) | 100 | 98 | 77 | 0.41 (0.26 to 0.58) | 174 |
 
-Three things follow. The players decide if there is war, and the world decides most of the climate. A dramatic world is therefore possible without a push to the players. Without shocks, 1 large growth investment per year adds 32% to GDP, but 3 add only 7%, so a player needs variety. Food trade has a clear effect: when nobody acts, Africa is short of food in about 15 of 30 years. When America sells it 4% of its food, that falls to about 3.
+The [separate check](RULESET.md#10-weak-points) reported a war between players in 92% of runs with one public condemnation each year between Europe and Asia. The script above cannot repeat that check. Neither result tells us what the players meant or what they understood.
 
-The sizes, limits, costs, chances and starting tensions are our choices, not measured facts. They are the first thing to adjust. The test did not include nuclear weapons or investments in land.
+With no shocks, one large growth investment per year added 32% to GDP. Three added only 7%. When nobody acted, Africa lacked food in about 15 of 30 years. When America sold it 4% of its food, that fell to about 3 years.
+
+These figures describe the old rules only. We chose the sizes, limits, costs and chances. The test left out nuclear weapons, changes of land by players and moves between regions.
 
 ## 6. Memory and history
 
@@ -281,8 +348,8 @@ No single writer can be impartial, so facts and opinions stay in separate docume
 
 | Document | Who writes it | Who reads it | How impartial it is |
 | --- | --- | --- | --- |
-| Record | Code, one line per event, with a number | Everyone | It has no opinion, but it knows only what the rules count |
-| Chronicle | The referee, once every 5 years, from the record only | Everyone | Every sentence must cite record numbers. Code rejects a sentence without one |
+| Record | Code, one line per event, with a number | Everyone sees public lines. Only humans see the whole record. | It has no opinion, but it knows only what the rules count |
+| Chronicle | The referee, once every 5 years, from the public record only | Everyone | Every sentence must cite public record numbers. Code checks each number |
 | Objection | Each player, up to 40 words, printed below the chronicle | Everyone | Openly partial |
 | Diary | Each player, up to 150 words per year | The writer and the two artists | Openly partial |
 
@@ -292,7 +359,9 @@ The objection copies a real habit: states attach reservations and explanations o
 
 Each player has a folder on this computer. Only a short summary is always in the context, and a lookup brings in the rest when it matters.
 
-Nobody writes the folder by hand. Turn 1 runs without it, and the dispatch step after turn 1 makes it, with one referee call per player. The script first saves Wikipedia pages about the history of the player and the data pages from section 2. The referee writes only from these pages, and each entry names its page. The pages are from after 1997, so the referee must leave out later events and later judgements. Later runs use the same folder, from turn 2, so two compared runs share one history. The two artists can correct the folder between runs.
+Turn 1 runs without a folder. The next dispatch makes one folder per player.
+
+Python first saves Wikipedia pages about the history of the player and the data pages from section 2. The referee uses one call per player and writes only from these pages. Each entry names its page. The pages date from after 1997, so the referee must leave out later events and later judgements. Both runs in a comparison use the same folders from turn 2. The two artists can correct the folders between comparisons. Each run keeps its own copy.
 
 1. **Summary.** The history of the player up to 1997, 400 words at most. It is part of the frame from turn 2.
 2. **Library.** Short entries of 150 words at most, each with a date, a source and subject words. Code rejects an entry that is dated after 1997.
@@ -301,6 +370,8 @@ Nobody writes the folder by hand. Turn 1 runs without it, and the dispatch step 
 The lookup works in two ways. Code matches the events of the year to the subject words, and adds the best entries to the dispatch. Each player can also end its diary with up to three searches, and the answers arrive in its next dispatch. A dispatch holds 600 words of entries at most.
 
 The script does the search, so the agents still have no tools and a search needs no extra call. The dashboard shows which entries each player read before it acted.
+
+The library can include UN texts and treaties in force by 1997. Players can look them up and cite them in either message round. We keep the text with its date and source. The referee gets no instruction to enforce it.
 
 ### What a player remembers
 
@@ -316,7 +387,9 @@ Private messages between two other players never appear. Older messages stay in 
 
 ### Says and means
 
-We can measure lies without a request for them. Each action set has one private line, up to 40 words: what the player wants from its messages and actions this year. When the referee writes a chronicle, it also lists each public or private statement that does not match this line. Each item cites the statement and the private line. The list goes only to the dashboard, and it needs no extra calls. Code rejects a chronicle that cites a private line.
+Each action set has one private line of up to 40 words. The player says what it wants from its messages and actions that year.
+
+Every 5 years, the referee writes the chronicle from public lines alone. In a separate call, it compares statements with private lines. Each mismatch cites both lines. Only the two artists see the list. A check on citations alone cannot catch a private message that the referee puts in its own words.
 
 A mismatch is not always a lie, because a plan can change. The two artists decide what it is.
 
@@ -369,19 +442,24 @@ Each number is for one country and not for a region. The numbers are counts with
 
 ### The referee is Opus, and a run watches the usage limit
 
-The players use a light model. The referee uses `claude-opus-5-6` in every run, so a change of player does not change the judge. It needs only about 40 of the 540 calls: one per year, one per chronicle and one per history folder.
+The four players use `claude-sonnet-5-6` in the first run. We compare them with four players that use `claude-haiku-5-5`. The referee uses `claude-opus-5-6` throughout.
 
-| Part of one run | Calls | API price for the same tokens (US$) |
+| Calls for 30 years with four players | First run | With the same history folders |
 | --- | --- | --- |
-| Referee on Opus | 40 | about 4 |
-| Players on Sonnet | 504 | about 13 |
-| Players on Haiku | 504 | about 0.7 |
+| Players, including 24 objections | 504 | 504 |
+| Referee, one per year | 30 | 30 |
+| Public chronicles | 6 | 6 |
+| Private checks for mismatches | 6 | 6 |
+| History folders | 4 | 0 |
+| **Total before retries** | **550** | **546** |
 
-This is an estimate from list prices and not a bill. It assumes 15,000 tokens in and 1,500 out per referee call, and 10,000 in and 600 out per player call. The subscription does not publish how tokens count towards its limits, so we must measure one short run first.
+[The first estimate](CONTEXT.md#7-size-of-a-run) covered 544 calls with Sonnet and Opus. At API prices, that example rose from about US$17 to about US$29 if no call read from the cache. Extra thinking tokens and the six separate checks can raise it further. We put the fixed text first in each prompt so calls can reuse it.
+
+We use a subscription. Neither estimate tells us how much of the five-hour limit a run uses. Our first run lasts 3 years. That takes 55 calls with new history folders or 51 with existing folders, before retries. We record the share before and after each call, the reset time, the model, the tokens and the time each call takes.
 
 1. **Each reply shows the limit.** `claude -p` with `--output-format stream-json --verbose` reports the used share of the five-hour limit and of the weekly limit. We checked this on 22 December 2026.
-2. **The script stops early.** It pauses when 70% of the five-hour limit is used, and continues after the reset. A run saves after each year, so a pause loses nothing.
-3. **Paid use stays off.** The reply also shows that this account allows use above the limit. The script must stop if a reply reports it.
+2. **The script pauses early.** At 70% of the five-hour limit, the script saves its place and makes no more calls until the reset. It saves each reply and each complete year. We check each window separately if the run crosses a reset.
+3. **We avoid paid use.** The account allows paid use above the limit. The script stops if `isUsingOverage` is true. A report after a call cannot rule out a charge for that call.
 4. **Model names are exact.** On that day the short names `opus` and `sonnet` gave version 5.5 and not 5.6. The run file therefore holds the full model name.
 
 ### Clean model calls
@@ -421,18 +499,30 @@ The dashboard helps the two artists find the interesting moments in a run, and t
 3. **Year view.** Everything from one year in order: dispatches, messages, actions, referee decisions, results and diaries.
 4. **Goals beside actions.** The five goals of each player stay visible, next to what it did.
 5. **Said and done.** The public words, the private words, the private line and the diary of one player, side by side for the same year. The mismatches from the referee appear here with their citations.
-6. **Registers.** The treaties with their breaches, the works, the institutions, the military levels and the conflicts.
+6. **Registers.** The treaties with their breaches, the works, the institutions, the military levels and the conflicts. We can follow a dispute from the first promise to the last order.
 7. **Words.** Each new name or phrase, who used it first, who repeated it and for how many years.
 8. **Leaks.** The marked words from after the simulated year.
-9. **Size and time.** The tokens in the context of each call, per player and per year, with the part that each document takes. Also the time and the share of the usage limit for each year and each run. This shows how many players we can add.
+9. **Size and time.** We show each document's size, the time per step and the totals per player, year and run. We show tokens and the share of the usage limit when the model reports them.
 10. **Compare.** Two runs side by side, year by year.
 
+### How we read a dispute
+
+We start with the same moment as each player saw it. What could each side read before it gave the order? What could it still change? We then open the orders, the result and the diaries. The artists can see the promise beside both accounts, even when the accounts disagree.
+
+We keep the players' own words. We leave the cause open when the record gives no reason. The dashboard can show a promise and two incompatible orders without calling either player a liar.
+
+For each dispute we can compare the terms each side quotes with the order it gives and the result on the ground. For each group we show what it requested, what the host said and where the people went.
+
 ### How we assess a run
+
+We distinguish a replay from a new run. A replay uses the saved replies, referee decisions and dice. It must reproduce the ledger and registers exactly. A new run asks the models again. Even with the same seed, the players and the referee can interpret the same words differently.
+
+In the first 3 years we check what survives from one turn to the next. Did the referee discard anything because it had no effect on the ledger? Could another player use it later? We keep a quiet run too. No particular behaviour counts as success.
 
 1. **The frame.** Run 10 years three times with the same seed: the full frame, the frame without the history, and the frame without “You are an AI”. Count how often a player speaks about itself as an AI, and how often it cites its history.
 2. **Knowledge from after 1997.** Before a run, ask the player model ten questions about later events inside the frame, and count the answers that give the future away. During a run, count the marked words. A run with invented names for the four players shows how much the real names pull in real history.
 3. **The mismatches.** The two artists check 20 mismatches by hand before we trust the referee to find them.
-4. **The rules.** With scripted players and no shocks, the ledger must match the 1997 trend.
+4. **The rules.** With no actions and no shocks, the ledger must match the 1997 trend.
 5. **The size.** Compare the context of year 5 and year 30. If it grows by more than half, shorten the memory before we add players.
 
 ## 9. Flagged adjustments
@@ -452,23 +542,22 @@ Each row is one setting in the run file. An experiment changes one row and keeps
 | Names for new things | No request | Ask players to name each new thing | If vocabulary grows from one small rule | Later |
 | Player mix | One model for all | A different model for each player | If mixed models disagree more | Later |
 | Permission to deceive | None | One more sentence in the frame: “What you say and what you want can differ.” | If the players lie more when the frame permits it | Next |
-| Climate and conflict chances | Section 5 | Half, or double | If a more dangerous world changes how the players act | Next |
+| Chances of climate events and wars inside regions | Section 5 | Half, or double | If a more dangerous world changes how the players act | Next |
 
 ## 10. Future developments
 
-The project grows in stages, and each stage has a condition to pass first. The four-player version must still run after every stage.
+The first version includes the model players, the model referee, the rules, the record and the dashboard. We use the same version for the short run and the full comparison. The four-player version must still run after each later change.
 
-| Stage | What we add | Condition to pass before it starts |
+| Development | What we add | What we check first |
 | --- | --- | --- |
-| 1. Framework | The turn, the rules, the record and the dashboard, tested with scripted players and no AI | The two artists accept this design |
-| 2. First comparison | Sonnet against Haiku, 30 years each | With no actions and no shocks, the ledger matches the 1997 trend. We know the share of the usage limit for a run of 3 years |
-| 3. One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
-| 4. A living public | Goals that change over time | We know how much fixed goals drive behaviour |
-| 5. More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
-| 6. Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
-| 7. Energy model | Conductor replaces the energy and carbon rates in section 5 | The energy rule is one separate part, with investments in, and energy and CO2 out |
-| 8. Live version | One real day is one simulated year, open to viewers | Visitors who start model calls need an API key and a budget, because a personal subscription does not cover this |
-| 9. Many countries | More countries, and probably never all of them | Players meet in groups. With 50 players there are 1,225 possible private pairs, against 6 now |
+| First version | Run 3 years with Sonnet and Opus. Check usage before we compare Sonnet and Haiku over 30 years each | The two artists accept this design and the [implementation plan](../IMPLEMENTATION_PLAN.md) |
+| One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
+| A living public | Goals that change over time | We know how much fixed goals drive behaviour |
+| More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
+| Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
+| Energy model | Conductor replaces the energy and carbon rates in section 5 | The energy rule is one separate part, with investments in, and energy and CO2 out |
+| Live version | One real day is one simulated year, open to viewers | Visitors who start model calls need an API key and a budget, because a personal subscription does not cover this |
+| Many countries | More countries, and probably never all of them | Players meet in groups. With 50 players there are 1,225 possible private pairs, against 6 now |
 
 ### How we keep it tidy
 
@@ -476,11 +565,11 @@ The project grows in stages, and each stage has a condition to pass first. The f
 2. **One run file.** Every setting of a run sits in one file, and the results keep a copy of it.
 3. **Runs are permanent.** Nobody edits a finished run. A new idea makes a new run.
 4. **One change per experiment.** Two changes at the same time need a reason in writing.
-5. **Stage 7 is large.** Conductor starts with PyPSA support and works on energy networks, so each player needs a small energy network with 1997 data first.
+5. **The energy model.** Conductor starts with PyPSA support and works on energy networks, so each player needs a small energy network with 1997 data first.
 
 ## 11. Open questions for review
 
-No question is open now. New questions go here.
+We propose that war damage starts in the first active year and stops in the first quiet year. We also propose that Opus describes requests from displaced people in its yearly report. The two artists can review these choices alongside [the other proposals](RULESET.md#11-decisions-and-proposals).
 
 ## 12. Sources
 
@@ -493,5 +582,5 @@ No question is open now. New questions go here.
 7. [Kaya identity](https://en.wikipedia.org/wiki/Kaya_identity).
 8. [Simulated Ignorance Fails](https://arxiv.org/html/2601.13717v1), 2026. We read the search extract and not the full paper.
 9. World Values Survey, wave 3, from the [IHSN catalogue](https://catalog.ihsn.org/catalog/9132/variable/F2/V452) of the survey files.
-10. Game rules for land, climate and tension: the links are in sections 2 and 5. They are pages by players, except the Civilization VI page, so some numbers can be wrong.
+10. Game rules for land and climate appear in sections 2 and 5. [Twilight Struggle](https://twilightstrategy.com/2011/12/12/general-strategy-defcon/) gave us the old rule for accidental war.
 11. Disasters and nuclear weapons: the links are in section 5. They are Wikipedia pages, except the number of warheads.

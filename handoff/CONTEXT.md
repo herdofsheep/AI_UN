@@ -5,16 +5,17 @@ You are the agent that writes the implementation plan. This file gives you what 
 ## 1. Read in this order
 
 1. This file.
-2. [DESIGN.md](DESIGN.md): a copy of the accepted design, version 99. The [live doc](https://claude.ai/artifact/SMCgHg2zycQea6qs8g1c8w) is the source, if you can open it. Do not change it.
+2. [DESIGN.md](DESIGN.md) contains the current design. We started from [version 99](https://claude.ai/artifact/SMCgHg2zycQea6qs8g1c8w). Do not change the live doc.
 3. [RULESET.md](RULESET.md): all rules in one place, the weak points and the gaps.
 4. [rules_test.py](rules_test.py): a throwaway test of the rules. It needs only Python and no packages. Do not build the framework on top of it.
+5. [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) covers the first version with models.
 
 ## 2. Your task
 
-1. Write a plan for **stage 1** only: the turn, the rules, the record and the dashboard, with scripted players and no AI.
+1. Plan the first version with four model players, Opus as referee, the turn, the rules, the record and the dashboard.
 2. Do not write code before the two artists accept the plan.
-3. Do not run any experiment with an LLM in stage 1.
-4. Shape the parts so that stage 2 (Sonnet against Haiku) needs no rewrite.
+3. Do not run a model experiment while we review the design and plan.
+4. Use the same version for the first 3 years and the comparison of Sonnet and Haiku.
 5. Bring your own design ideas. The artists chose a second agent to get more variety. Section 4 shows what is fixed and what is free.
 
 ## 3. What the project is
@@ -50,10 +51,10 @@ Two consequences for the plan:
 1. All sizes, costs, limits and chances in RULESET.md.
 2. The order inside a year, and everything marked "test only".
 3. The format of the record, the registers and the run file.
-4. The language, the libraries, the storage and the form of the dashboard. **The artists have not chosen a stack.** Ask them.
+4. The libraries, the storage and the form of the dashboard. The artists chose Python for the simulation and dashboard.
 5. How the lookup finds history entries. The doc says subject words, which is simple. Another method is possible.
 6. The map with 100 tiles per player.
-7. The design of the scripted players.
+7. The sample replies for tests of the rules and the record.
 
 If you want to change a fixed point, ask first. If you change a free point, say what you change and why.
 
@@ -63,11 +64,11 @@ If you want to change a fixed point, ask first. If you change a free point, say 
 2. Python 3.13.18, uv 0.13.6, Node 26.13.0, `claude` 2.1.312, `codex` 0.179.0.
 3. This project folder is not a git repository yet, and it has no code apart from this folder.
 4. The agents run through command-line tools on two personal subscriptions (Claude Pro and ChatGPT Pro). There is no API key and no API budget.
-5. A public version with visitors who start model calls needs an API key and a budget. That is stage 8.
+5. A public version with visitors who start model calls needs an API key and a budget.
 
-## 6. Model calls, for stage 2
+## 6. Model calls
 
-You do not need these in stage 1. They decide the shape of the part that calls a model.
+The first version uses Claude for the players and referee. The Codex notes concern a later comparison.
 
 ### Claude
 
@@ -95,6 +96,8 @@ CODEX_HOME=~/.codex-aiun codex exec --ignore-user-config --ignore-rules --epheme
 
 ## 7. Size of a run
 
+The table below gives the original estimate. [The current design](DESIGN.md#the-referee-is-opus-and-a-run-watches-the-usage-limit) adds six private reviews per 30 years.
+
 | Per run of 30 years | Calls |
 |---|---|
 | Messages (4 players × 2 rounds) | 240 |
@@ -106,7 +109,7 @@ CODEX_HOME=~/.codex-aiun codex exec --ignore-user-config --ignore-rules --epheme
 | History folders, first run only | 4 |
 | **Total** | **544** |
 
-**The cost table in the design doc is probably too low.** It gives about $4 for the referee and $13 for Sonnet players, at API list prices. I found two reasons after I wrote it:
+The original estimate gave about $4 for the referee and $13 for Sonnet players at API list prices. Two things can raise it.
 
 1. In my one small Sonnet test, all new input was written to the cache at twice the normal input price. If no call reads from the cache, the same run costs about $6 and $23.
 2. In that test, 331 of the 389 output tokens were thinking tokens. My estimate of 600 output tokens per player call does not include them separately.
@@ -117,21 +120,21 @@ Players in one step do not need each other, so their calls can run at the same t
 
 ## 8. Decisions that the plan must make early
 
-1. **Same dice.** Two compared runs must get the same chance events. Give each draw its own seed (RULESET.md, part 11, item 12).
-2. **One interface for a player.** A scripted player, a Claude player and a Codex player take the same dispatch and give the same answer format.
+1. **Same dice.** Two compared runs use the same draws. The outcomes can differ. Give each draw its own seed (RULESET.md, part 11, item 12).
+2. **One interface for a player.** Each model takes the same form of dispatch and gives the same answer format.
 3. **An append-only record.** The ledger, the registers and the dashboard are all calculated from it. A finished run never changes.
 4. **Save after each year.** A pause for the usage limit must lose nothing.
 5. **Who sees what.** Keep public, private, referee-only and artist-only text apart in the data, not only in the prompts. Private messages, private lines and diaries must never enter the wrong context. Test this automatically.
-6. **The gaps in RULESET.md, part 11.** Decide the simple ones. Ask the artists about the ones that change the meaning of the work: what happens when a player receives or refuses displaced people, and what a nuclear attack does to the years after it.
+6. **Decisions for review.** Parts 7, 8 and 11 of RULESET.md cover war, displacement, nuclear losses and the other proposals.
 
-## 9. Tests that stage 1 needs
+## 9. Tests for the first version
 
 1. With no action and no shock, 2027 matches the table in RULESET.md, part 4.
-2. Two runs with the same seed and the same scripted actions are equal.
-3. When one scripted action changes, all chance draws stay the same. The results can differ.
+2. A replay with the saved model replies, referee decisions and dice reproduces the ledger and registers.
+3. When one action changes, all chance draws keep the same values. The results can differ.
 4. No private text reaches a player that must not see it.
-5. Scripted players that use single actions show if words cause too many wars (RULESET.md, part 10, item 1). **This is the biggest known problem in the rules.** One public condemnation per year between two players gives a war in 92% of runs. Propose a change, and ask the artists.
-6. A run that stops after a year and continues gives the same result as a run without a stop.
+5. Check the old failure in RULESET.md, part 10, item 1. A public condemnation alone cannot start a war.
+6. A pause loses no reply. A fresh model call can give a different answer.
 
 ## 10. What nobody has checked
 
