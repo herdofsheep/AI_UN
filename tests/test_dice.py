@@ -1,11 +1,10 @@
 """Chance: RULES.md, Rule 5 and "How a run applies the rules". Code draws it, and an action cannot shift a draw."""
 
 import json
-from statistics import mean
+from collections import Counter
 
 import pytest
-from helpers import PLAYERS, new_world, play_year, public
-from test_rules import growth, invest
+from helpers import PLAYERS, growth, invest, new_world, play_year, played, public
 
 from aiun.dice import Dice
 
@@ -31,8 +30,10 @@ def test_an_action_can_change_a_chance_and_never_a_draw():
 
 def test_the_numbers_are_even_and_the_seed_changes_them():
     numbers = [Dice(1, None).number(year, "event", "Asia")[1] for year in range(4000)]
-    assert mean(numbers) == pytest.approx(0.5, abs=0.02)
-    assert Dice(1, None).number(1998, "event", "Asia") != Dice(2, None).number(1998, "event", "Asia")
+    bins = Counter(int(n * 10) for n in numbers)
+    assert set(bins) == set(range(10))
+    assert all(320 < count < 480 for count in bins.values())
+    assert Dice(1, None).number(1998, "event", "Asia")[1] != Dice(2, None).number(1998, "event", "Asia")[1]
 
 
 def test_the_world_can_have_a_catastrophe_with_the_effects_of_the_table():
@@ -63,8 +64,10 @@ def test_a_warm_world_keeps_every_share_inside_the_limits():
         assert world.players[name]["lost_land"] == 6
 
 
-def test_no_player_can_see_a_draw_or_the_climate_strength():
-    world = new_world(chance=True)
-    for _ in range(10):
-        play_year(world)
-    assert not [event for event in world.record.events if "strength" in event.text or "chance" in event.text]
+def test_no_player_can_see_a_draw_or_the_climate_strength(tmp_path):
+    run = played(tmp_path, years=3, rules={"chance": True})
+    hidden = {str(run.world.strength), *(str(row["draw"]) for row in run.record.rows("draws"))}
+    assert len(hidden) > 20
+    for call in run.record.rows("calls"):
+        text = "\n".join(call[key] for key in ("system", "dispatch", "prompt"))
+        assert not any(value in text for value in hidden)

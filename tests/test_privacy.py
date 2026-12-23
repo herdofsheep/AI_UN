@@ -51,7 +51,7 @@ def readers(run, phrase: str) -> set[str]:
         ("secret-order", {"Europe", "America", "decision"}),
         ("seen-account", {"Europe", "America", "decision"}),
         ("unseen-order", {"Europe", "decision"}),
-        ("verdict", {"decision"}),
+        ("verdict", set()),
         ("offer-words", {"Europe", "Africa", "decision"}),
         ("refusal", {"Europe", "Africa", "decision"}),
         ("diary-of-Europe", {"Europe"}),
@@ -79,5 +79,6 @@ def test_the_history_of_a_player_stays_with_the_player(run):
 
 
 def test_the_artists_can_read_what_nobody_else_can(run):
+    assert found(run, "not covered")[0].text == "verdict"
     assert found(run, "mismatch")[0].text == "mismatch-of-Europe"
     assert found(run, "mismatch")[0].readers == ()

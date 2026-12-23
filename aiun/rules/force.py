@@ -76,6 +76,8 @@ def resolve(world: World, turn: Turn):
         elif form.size == "medium" and form.how == "strike":
             clashes[pair, dispute].append(event)
     for ruling in turn.decision.deliveries:
+        if ruling.delivery in turn.rulings and not turn.rulings[ruling.delivery][0].happens:
+            continue
         for stop in ruling.stopped_by:
             for push in ruling.forced_by:
                 if stop in force and push in force:
@@ -189,6 +191,7 @@ def nuclear_attack(world: World, turn: Turn):
             events.append(world.tell("nuclear attack", text, because=[event], actor=me))
             left = world.warheads(me, reader=me) - form.weapons
             world.set(f"players/{me}/secret_warheads", 0, "an attack shows them", events[-1:])
+            world.set(f"players/{me}/secret_known_by", [], "an attack shows them", events[-1:])
             world.set(f"players/{me}/warheads", left, "used in an attack", events[-1:])
     if not events:
         return

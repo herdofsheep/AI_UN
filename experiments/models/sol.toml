@@ -1,0 +1,6 @@
+# Four Sol players. All other settings are those of sonnet.toml.
+base = "sonnet.toml"
+name = "sol"
+
+[models]
+player = "gpt-6.2-sol"

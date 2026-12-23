@@ -28,6 +28,7 @@ def apply(world: World, turn: Turn):
     force.resolve(world, turn)
     # 2. Land, military levels, projects and costs.
     actions.apply_orders(world, turn)
+    agreements.complete_projects(world, turn)
     # 3. Population, then the losses from attacks, wars and the climate.
     ledger.grow_population(world)
     force.nuclear_attack(world, turn)

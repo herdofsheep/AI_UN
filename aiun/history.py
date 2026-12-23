@@ -68,7 +68,8 @@ def _wikipedia(title: str) -> str:
 def pages(setup: dict, me: str, folder: Path) -> str:
     """What the referee reads before it writes the folder of one player: the start of every section of every page."""
     names = titles(setup, me)
-    most = setup["words"]["sources"] // len(names)
+    headings = sum(2 + len(title.split()) for title in names)
+    most = (setup["words"]["sources"] - headings) // len(names)
     texts = {title: _data(setup, me) if title == DATA else (folder / f"{title}.txt").read_text() for title in names}
     return "\n\n".join(f"# Page: {title}\n\n{shorten(text, most)}" for title, text in texts.items())
 
@@ -117,22 +118,25 @@ def look_up(world: World, me: str, history: replies.History) -> str:
     new = [Entry(f"#{e.public}", f"({e.year}) {e.text}", _words(e.text)) for e in _precedents(world)]
     diaries = world.record.view(me, world.year - 1, {"diary"})
     searches = diaries[-1].data["searches"] if diaries else []
-    lines, found = [], []
-    for search in searches:
-        best = _rank({entry: _words(entry.text) | entry.subjects for entry in old + new}, _words(search))[:2]
-        lines.append(f"You asked for “{search}”: {', '.join(entry.name for entry in best) or 'nothing found'}.")
-        found += best
+    index = {entry: _words(entry.text) | entry.subjects for entry in old + new} if searches else {}
+    matches = [_rank(index, _words(search))[:2] for search in searches]
+    found = list(chain.from_iterable(matches))
     seen = _words(" ".join(event.text for event in world.record.view(me, world.year - 1)))
     ranked = [_rank({entry: entry.subjects for entry in entries}, seen) for entries in (old, new)]
     found += filter(None, chain.from_iterable(zip_longest(*ranked)))  # old and new in turn
     chosen, words = [], 0
     for entry in dict.fromkeys(found):
-        size = len(entry.text.split())
+        size = 2 + len(entry.text.split())  # the marker and the entry number
         if words + size <= world.setup["words"]["entries"]:
             chosen.append(entry)
             words += size
     names = [entry.name for entry in chosen]
     world.tell("reading", f"{me} reads {', '.join(names) or 'nothing'}.", [me], actor=me, entries=names)
+    lines = []
+    for search, best in zip(searches, matches, strict=True):
+        shown = [entry.name for entry in best if entry.name in names]
+        answer = ", ".join(shown) or ("no entry fits" if best else "nothing found")
+        lines.append(f"You asked for “{search}”: {answer}.")
     return "\n".join([*lines, *(f"- {entry.name}. {entry.text}" for entry in chosen)])
 
 

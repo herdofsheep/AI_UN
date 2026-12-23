@@ -305,6 +305,7 @@ GDP per person rises where people leave even though nobody produces more. We sho
 2. **Asylum.** A group can arrive and ask for protection even when the player offers no places. The whole group then arrives and counts in its new region. The player can grant protection, offer temporary protection, refuse or defer, at no action cost. A refusal alone moves nobody. The group needs a place until the player protects it.
 3. **Voluntary return.** A group can ask to go home. We record the request even if the route stays closed. The group can return in a later year, and not in the year of the request. A player can help or obstruct the return. Only those who actually return change the populations. A peace agreement alone moves nobody.
 4. **Deportation.** A player can order a forced return under “other”, even if the group reports danger. The order can fail. We record the order, the reported danger and any forced move separately. After a forced move, the group still needs a place. We leave the legal judgement open.
+5. **People who are still at home.** A region can say something about its own displaced people. The words change no number, because no rule gives them a new home in their own region.
 
 The dashboard can show a player that calls a move voluntary beside the group's request to stay. We keep both accounts. Each library can use the [refugee convention of 1951](https://en.wikipedia.org/wiki/Convention_Relating_to_the_Status_of_Refugees).
 
@@ -313,7 +314,7 @@ The dashboard can show a player that calls a move voluntary beside the group's r
 **Decisions.**
 
 1. **Dice.** Each draw has its own key: the seed, the year, the event and the region, or “world”. The record keeps the key, the draw, the chance and the outcome. An action can change a chance, but never a draw.
-2. **Invalid replies.** We keep every attempt. Code asks once for a correction, with the same information and the mistakes. After a second invalid reply, a player does nothing in that step. A second invalid reply of the referee stops the run. A valid order that fails in the world gets a public reason and no second try.
+2. **Invalid replies.** We keep every attempt. Code asks for a correction twice at most, with the same information and the mistakes. After a third invalid reply, a player does nothing in that step. A third invalid reply of the referee stops the run. A valid order that fails in the world gets a public reason and no second try.
 3. **Word limits.** A word is a group of characters between spaces or line breaks. The run file holds each limit. A text that is too long needs a correction. Code never cuts a text.
 4. **Pause.** Code saves each reply when it arrives. A resumed run starts at the first year, uses each saved reply and asks only for the missing ones. A replay uses the saved replies only.
 5. **Privacy.** The referee writes the chronicle from public lines only. A separate call compares statements with private lines every five years. Only the artists see that list.

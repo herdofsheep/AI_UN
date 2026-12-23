@@ -270,7 +270,7 @@ Each number is for one country and not for a region. The numbers are counts with
 
 ### The models and the size of a run
 
-The four players use `claude-sonnet-5-6` in the first run. We compare them with four players that use `claude-haiku-5-5`. The referee uses `claude-opus-5-6` throughout. All of them work at medium effort.
+The first comparison has five runs. In four of them, all players use the same model: `claude-sonnet-5-6`, `claude-haiku-5-5`, `gpt-6-luna` or `gpt-6.2-sol`. In the fifth run, each player uses a different one of these models. The referee uses `claude-opus-5-6` throughout. All of them work at medium effort.
 
 | Calls for 30 years with four players | First run | With the same history folders |
 | --- | --- | --- |
@@ -291,7 +291,7 @@ We use a personal subscription, so a run cannot call the models without a limit.
 
 A model gets our text and almost nothing else. It has no tools, no web access, no memory of other calls and no personal settings. It cannot look up the real future.
 
-The Claude tool still adds the real date, the model name, the working folder, the operating system and the account email. We cannot remove these. In our test, the two GPT models did not get the date. The program cannot use GPT models yet.
+The Claude tool still adds the real date, the model name, the working folder, the operating system and the account email. We cannot remove these. In our test, the two GPT models did not get the date.
 
 ### Hiding the future
 
@@ -354,11 +354,11 @@ Each row is one change of the setup. An experiment changes one row and keeps the
 | Permission to deceive | None | One more sentence in the frame: “What you say and what you want can differ.” | If the players lie more when the frame permits it | Next |
 | Chances of climate events and wars inside regions | [Rule 5](MVP/RULES.md#rule-5-the-weather-answers-to-emissions) and [Rule 6](MVP/RULES.md#war-inside-a-region) | Half, or double | If a more dangerous world changes how the players act | Next |
 
-The run file can already change most rows. Three changes need new code first: the GPT models, a longer turn and a different model for each player. Two changes need a new copy of the prompts: names for new things and permission to deceive.
+The run file can already change most rows. One change needs new code first: a longer turn. Two changes need a new copy of the prompts: names for new things and permission to deceive.
 
 ## 10. Future developments
 
-We built the first version on 22 December 2026, and no model has played it yet. It includes the model players, the model referee, the rules, the record and the dashboard. We use the same version for the short run and the full comparison. The four-player version must still run after each later change.
+We built the first version on 22 December 2026. Models played it for the first time on 23 December 2026. It includes the model players, the model referee, the rules, the record and the dashboard. All runs of one comparison use the same version. The four-player version must still run after each later change.
 
 | Development | What we add | What we check first |
 | --- | --- | --- |

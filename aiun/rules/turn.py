@@ -38,6 +38,7 @@ class Turn:
     rulings: dict[str, tuple[replies.Ruling, Event]] = field(default_factory=dict)  # by order label
     military: dict[str, str] = field(default_factory=dict)  # levels at the start of the year
     wars: dict[str, Event] = field(default_factory=dict)  # pairs at war this year, with the event that shows it
+    payments: dict[str, list[Event]] = field(default_factory=dict)  # payments by project in this year
 
     # What the year adds to the ledger. Each part is (points or %, reason, event).
     growth: defaultdict = field(default_factory=lambda: defaultdict(list))  # costs and shocks, outside the limits

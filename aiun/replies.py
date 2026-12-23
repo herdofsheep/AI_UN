@@ -12,7 +12,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Fie
 
 class Form(BaseModel):
     # An unknown field is an error, so that nothing a player asks for goes missing in silence.
-    model_config = ConfigDict(extra="forbid", coerce_numbers_to_str=True)
+    model_config = ConfigDict(extra="forbid", coerce_numbers_to_str=True, allow_inf_nan=False)
 
 
 def json_part(reply: str) -> str:
@@ -63,13 +63,14 @@ def _is_player(value: str, info: ValidationInfo) -> str:
     return value
 
 
-def _without_hash(value):
-    return value.lstrip("# ") if isinstance(value, str) else value
+def _bare(value):
+    """The dispatch shows "#12" and "Offer Europe 1998-1". A reply can use the number or the name alone."""
+    return value.removeprefix("Offer ").lstrip("# ") if isinstance(value, str) else value
 
 
 Player = Annotated[str, AfterValidator(_is_player)]
-Number = Annotated[int, BeforeValidator(_without_hash)]  # a public number. "#12" and 12 are the same
-Label = Annotated[str, BeforeValidator(_without_hash)]  # "Europe 1998-1" for an order or an offer, or a public number
+Number = Annotated[int, BeforeValidator(_bare)]  # a public number. "#12" and 12 are the same
+Label = Annotated[str, BeforeValidator(_bare)]  # "Europe 1998-1" for an order or an offer, or a public number
 Size = Literal["small", "medium", "large"]
 Land = Literal["forest", "farmland", "built", "other"]
 

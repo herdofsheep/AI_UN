@@ -28,9 +28,11 @@ def main():
     print(f"The folder of this run is {folder}")
     try:
         Run(folder, adapters={} if options.command == "replay" else None).play()
-    except Mismatch as error:
-        sys.exit(f"The replay is not the same as the record: {error}")
+    except (Mismatch, ValueError) as error:
+        sys.exit(f"Cannot {options.command} this run: {error}")
     except (Stop, KeyboardInterrupt) as stop:
+        if options.command == "replay":
+            sys.exit(f"Replay stopped: {str(stop) or 'by hand'}.")
         sys.exit(f"Stopped: {str(stop) or 'by hand'}.\nTo continue: uv run aiun resume {folder}")
     print("The replay is the same as the record." if options.command == "replay" else "The run is complete.")
 

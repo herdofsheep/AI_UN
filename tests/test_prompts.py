@@ -3,12 +3,14 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
-from helpers import FIRST, ROOT
+from helpers import FIRST, ROOT, new_world
 
-from aiun import replies, setup
+from aiun import checks, dispatch, replies, setup
 from aiun.models import Claude
+from aiun.rules.turn import Order, Turn
 
 PROMPTS = {path.stem: path.read_text() for path in (ROOT / "prompts").glob("*.md")}
 FORMS = {
@@ -43,11 +45,17 @@ def test_the_prompts_name_every_field_and_every_choice(form):
 
 @pytest.mark.parametrize("form", FORMS, ids=lambda form: form.__name__)
 def test_the_empty_form_at_the_end_of_a_prompt_is_a_valid_reply(form):
-    if form is replies.Decision:
-        return  # the runner fills this form in, and every sample run tests it
     settings = setup.read(FIRST)
-    [empty] = re.findall(r"```json\n(.*?)\n```", PROMPTS[FORMS[form][0]], re.DOTALL)
     context = {"words": settings["words"], "turn": settings["turn"], "players": list(settings["players"])}
+    if form is replies.Decision:
+        world = new_world()
+        action = replies.Other.model_validate({"verb": "other", "words": "Speak."}, context=context)
+        turn = Turn({}, {"Europe 1998-1": Order("Europe", action)}, weather={"Asia": "major"})
+        decision = replies.read(form, dispatch.decision_form(world, turn), context)
+        assert not list(checks.decision(world, turn, decision))
+        assert decision.rulings[0].order == "Europe 1998-1" and "Asia" in decision.weather
+        return
+    [empty] = re.findall(r"```json\n(.*?)\n```", PROMPTS[FORMS[form][0]], re.DOTALL)
     assert replies.read(form, f"Here it is:\n```json\n{empty}\n```", context)
 
 
@@ -117,6 +125,7 @@ def test_a_call_has_no_tools_and_no_personal_settings(monkeypatch):
     seen = {}
 
     def run(command, **options):
+        assert not list(Path(options["cwd"]).iterdir())
         seen.update(options, command=command)
         return subprocess.CompletedProcess(command, 0, stream(*STREAM), "")
 
@@ -132,4 +141,27 @@ def test_a_call_has_no_tools_and_no_personal_settings(monkeypatch):
     assert names == ["CLAUDE_CONFIG_DIR"]
     texts = json.loads(seen["input"])["message"]["content"]
     assert [text["text"] for text in texts] == ["the dispatch", "the question"]
-    assert not list(seen["cwd"].iterdir())
+    assert not Path(seen["cwd"]).exists()
+    assert {
+        "--safe-mode",
+        "--setting-sources",
+        "project,local",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+    } <= set(seen["command"])
+
+
+def test_a_timeout_keeps_reports_from_the_partial_stream(monkeypatch):
+    paid = {"isUsingOverage": True, "resetsAt": 123}
+    output = stream({"type": "rate_limit_event", "rate_limit_info": paid}).encode()
+
+    def timeout(command, **options):
+        raise subprocess.TimeoutExpired(command, options["timeout"], output=output)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    answer = Claude("medium")("step", "claude-sonnet-5-6", "system", "dispatch", "prompt")
+    assert answer.failure and answer.reports == [paid]

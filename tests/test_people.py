@@ -1,7 +1,7 @@
 """Displaced people, asylum, return and nuclear losses: RULES.md, Rules 6 and 8."""
 
 import pytest
-from helpers import PLAYERS, new_world, play_year, public
+from helpers import PLAYERS, InvalidReply, new_world, play_year, public
 
 from aiun import dispatch
 from aiun.rules.people import displace
@@ -78,6 +78,9 @@ def test_silence_and_refusal_move_nobody():
     refuse = {"people": [{"group": number, "places": 0, "words": "We are full."}]}
     play_year(world, {"Europe": refuse})
     assert world.groups[number]["at"] == "Africa" and not public(world, "move")
+    [policy] = public(world, "policy")
+    assert policy.actor == "Europe" and policy.data["places"] == 0
+    assert "offers no places" in policy.text and "takes no decision" not in policy.text
 
 
 def test_a_group_can_arrive_with_no_invitation_and_a_refusal_sends_nobody_back():
@@ -92,12 +95,36 @@ def test_a_group_can_arrive_with_no_invitation_and_a_refusal_sends_nobody_back()
     assert world.displaced("Europe") == 0
 
 
+def test_a_region_can_speak_about_its_own_people_at_home_and_no_number_changes():
+    world, number = with_group()
+    before = dict(world.groups[number])
+    answer = {
+        "group": number,
+        "places": 1,
+        "protection": "grant",
+        "returning": "help",
+        "words": "They sleep in schools.",
+    }
+    play_year(world, {"Africa": {"people": [answer]}})
+    assert world.groups[number] == before
+    assert public(world, "policy")[-1].text.endswith("in Africa): “They sleep in schools.”")
+
+
+def test_only_the_region_that_received_a_group_decides_on_its_protection():
+    world, number = with_group()
+    grant = {"people": [{"group": number, "protection": "grant"}]}
+    with pytest.raises(InvalidReply, match="only Africa decides on the protection of group"):
+        play_year(world, {"Europe": grant})
+    play_year(world, decision=request(number, to="Europe"))
+    with pytest.raises(InvalidReply, match="only Europe decides on the protection of group"):
+        play_year(world, {"Africa": grant})
+
+
 def test_a_return_needs_a_request_from_an_earlier_year_and_an_open_route():
     world, number = with_group()
+    with pytest.raises(InvalidReply, match="still in its own region, so it cannot want to return"):
+        play_year(world, decision=request(number, "to return"))
     play_year(world, decision=request(number, to="Europe"))
-    with pytest.raises(AssertionError):
-        play_year(world, decision=request(number, "to return", to="Africa"))
-    world.year -= 1
     play_year(world, decision=request(number, "to return"))  # the route stays closed
     assert world.groups[number]["at"] == "Europe" and world.groups[number]["wants"] == "to return"
     play_year(world, decision=request(number, "to return", to="Africa"))
@@ -210,7 +237,7 @@ def test_a_region_with_no_survivors_takes_no_more_turns():
 def test_an_empty_region_has_nothing_to_lose_in_a_later_attack():
     world = new_world()
     attack(world, [loss("Asia", dead=world.players["Asia"]["population"] * 1.0173)])
-    with pytest.raises(AssertionError, match="nobody lives in Asia"):
+    with pytest.raises(InvalidReply, match="nobody lives in Asia"):
         attack(world, [loss("Europe", dead=1), loss("Asia", forest=5)], target="Europe")
 
 
@@ -237,30 +264,47 @@ def test_a_region_is_empty_when_all_its_people_leave():
 def test_everybody_can_die():
     world = new_world()
     attack(world, [loss(p, dead=world.players[p]["population"]) for p in PLAYERS])
-    attack_again = [loss(p, dead=world.players[p]["population"] * 2) for p in PLAYERS]
-    with pytest.raises(AssertionError):
-        attack(world, attack_again)
-    world.year -= 1
+    assert world.alive == list(PLAYERS)
     rates = {p: 1 + world.setup["players"][p]["rates"]["population"] / 100 for p in PLAYERS}
     attack(world, [loss(p, dead=world.players[p]["population"] * rates[p]) for p in PLAYERS])
     assert world.alive == []
 
 
 @pytest.mark.parametrize(
-    "wrong",
+    "wrong,reason",
     [
-        [loss("Asia", dead=4000)],
-        [loss("Asia", dead=3000, displaced=1000)],
-        [loss("Asia", farmland=54)],
-        [loss("Asia", other=1)],
-        [loss("Asia"), loss("Asia")],
+        ([loss("Asia", dead=4000)], "the dead and the displaced are too many"),
+        ([loss("Asia", dead=3000, displaced=1000)], "the dead and the displaced are too many"),
+        ([loss("Asia", farmland=54)], "from farmland"),
+        ([loss("Asia", other=1)], "none from other land"),
+        ([loss("Asia"), loss("Asia")], "Asia appears more than once"),
     ],
 )
-def test_impossible_losses_are_mistakes(wrong):
-    with pytest.raises(AssertionError):
+def test_impossible_losses_are_mistakes(wrong, reason):
+    with pytest.raises(InvalidReply, match=reason):
         attack(new_world(), wrong)
 
 
 def test_nobody_can_use_more_weapons_than_it_has():
-    with pytest.raises(AssertionError):
+    with pytest.raises(InvalidReply, match="America has 10900 nuclear weapons"):
         attack(new_world(), [loss("Asia", dead=1)], weapons=10_901)
+
+
+def test_an_offer_from_home_cannot_bypass_the_return_request():
+    world, number = with_group()
+    play_year(world, decision=request(number, to="Europe"))
+    with pytest.raises(InvalidReply, match="needs a return"):
+        play_year(world, {"Africa": {"people": [{"group": number, "places": 3}]}})
+
+
+@pytest.mark.parametrize("obstruct", [None, "Europe", "Africa"])
+def test_a_return_requires_both_a_prior_request_and_an_open_route(obstruct):
+    world, number = with_group()
+    play_year(world, decision=request(number, to="Europe"))
+    orders = {}
+    if obstruct:
+        play_year(world, decision=request(number, "to return"))
+        orders[obstruct] = {"people": [{"group": number, "returning": "obstruct"}]}
+    reason = "border is closed" if obstruct else "in an earlier year"
+    with pytest.raises(InvalidReply, match=reason):
+        play_year(world, orders, request(number, "to return", to="Africa"))

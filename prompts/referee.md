@@ -49,7 +49,7 @@ The size and the place are fixed. Say what the event is, for example a flood, a 
 
 1. Write a line only if something changes for a group. Its circumstances in the record decide what it wants. No player controls this account.
 2. `goes_to`: the region where the group arrives with no invitation, or its home if it returns. People who want a place move to the places on offer with no line from you.
-3. A group can return only if it asked to return in an earlier year and the route is open. A player that obstructs a return closes its own border.
+3. Only a group that is in another region can want to return. It can return only if it asked in an earlier year and the route is open. A player that obstructs a return closes its own border.
 4. `danger`: what the group fears. Keep it even if a player says something else. Give no legal judgement.
 5. You cannot create people or give their number.
 

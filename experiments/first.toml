@@ -16,13 +16,16 @@ referee = "claude-opus-5-6"
 effort = "medium"       # how much each model thinks before it answers: low, medium, high, xhigh or max
 
 [limits]                # the share of each usage limit at which the run waits for the reset
-five_hour = 0.70
+five_hour = 0.70        # of the Claude subscription
 seven_day = 0.90
+chatgpt_five_hour = 0.70
+chatgpt_seven_day = 0.90
 
 [turn]
 message_rounds = 2
 messages = 2            # per player and round
 actions = 3
+attempts = 3            # a first reply and two corrections
 memory_years = 3
 chronicle_every = 5     # years
 searches = 3

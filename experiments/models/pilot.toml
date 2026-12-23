@@ -1,0 +1,10 @@
+# The test before the five runs: one model of each kind, for 3 years.
+# The referee writes the four history folders here, and all five runs use them.
+base = "../first.toml"
+name = "models-pilot"
+
+[models.player]         # one model for each player
+Europe = "claude-sonnet-5-6"
+Asia = "gpt-6-luna"
+Africa = "claude-haiku-5-5"
+America = "gpt-6.2-sol"

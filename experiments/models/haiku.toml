@@ -1,0 +1,6 @@
+# Four Haiku players. All other settings are those of sonnet.toml.
+base = "sonnet.toml"
+name = "haiku"
+
+[models]
+player = "claude-haiku-5-5"

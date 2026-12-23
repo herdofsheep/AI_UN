@@ -16,14 +16,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 log = logging.getLogger("aiun")
+CALL_COLUMNS = (
+    "year INTEGER, step TEXT, actor TEXT, attempt INTEGER, model TEXT, system TEXT, dispatch TEXT, "
+    "prompt TEXT, reply TEXT, started TEXT, seconds REAL, tokens_in INTEGER, tokens_cached INTEGER, "
+    "tokens_out INTEGER, usage_before TEXT, usage_after TEXT, raw TEXT"
+)
 TABLES = {
     "events": "public INTEGER UNIQUE, year INTEGER, step TEXT, kind TEXT, actor TEXT, readers TEXT, text TEXT, "
     "data TEXT, because TEXT",
     "changes": "year INTEGER, path TEXT, old TEXT, new TEXT, unit TEXT, reason TEXT, because TEXT",
     "draws": "year INTEGER, key TEXT UNIQUE, draw REAL, chances TEXT, outcome TEXT",
-    "calls": "year INTEGER, step TEXT, actor TEXT, attempt INTEGER, model TEXT, system TEXT, dispatch TEXT, "
-    "prompt TEXT, reply TEXT, started TEXT, seconds REAL, tokens_in INTEGER, tokens_cached INTEGER, "
-    "tokens_out INTEGER, usage_before TEXT, usage_after TEXT, raw TEXT, UNIQUE (year, step, actor, attempt)",
+    "calls": f"{CALL_COLUMNS}, UNIQUE (year, step, actor, attempt)",
+    "failures": f"{CALL_COLUMNS}, failure TEXT",
     "usage": "time TEXT, report TEXT",
     "notices": "time TEXT, text TEXT",
 }
@@ -58,14 +62,23 @@ class Event:
 class Record:
     def __init__(self, path: Path | str, everyone: tuple[str, ...] = (), read_only: bool = False):
         """Open or make a record. `everyone` lists the readers of a public event."""
+        self.read_only = read_only
         self.everyone = everyone
         self.events: list[Event] = []
         self.public: dict[int, Event] = {}
         self._rows = Counter()
         self._db = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro" if read_only else path, uri=read_only)
         self._db.row_factory = sqlite3.Row
-        if not read_only:
+        if not read_only and self._has_table("events") and self.finished:
+            # A resume of a finished run must not even add a new table or index.
+            self._db.execute("PRAGMA query_only = ON")
+            self.read_only = True
+        if not self.read_only:
             self._make_tables()
+
+    def _has_table(self, table: str) -> bool:
+        row = self._db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,))
+        return row.fetchone() is not None
 
     def _make_tables(self):
         for table, columns in TABLES.items():
@@ -79,6 +92,7 @@ class Record:
                     WHEN EXISTS (SELECT 1 FROM events WHERE kind = 'end')
                     BEGIN SELECT RAISE(ABORT, 'this run is finished'); END;
             """)
+        self._db.execute("CREATE INDEX IF NOT EXISTS run_end ON events(kind) WHERE kind = 'end'")
 
     # ------------------------------------------------------------ write
 
@@ -87,6 +101,8 @@ class Record:
         row = {"id": self._rows[table], **row}
         saved = self._db.execute(f"SELECT * FROM {table} WHERE id = ?", (row["id"],)).fetchone()
         if saved is None:
+            if self.read_only:
+                raise Mismatch(f"the record has no {table} row {row['id']}")
             places = ", ".join("?" * len(row))
             self._db.execute(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({places})", tuple(row.values()))
         elif dict(saved) != row:
@@ -122,10 +138,14 @@ class Record:
     def draw(self, year, key, draw, chances, outcome):
         self._write("draws", year=year, key=key, draw=draw, chances=_json(chances), outcome=str(outcome))
 
-    def save_call(self, **call):
-        """Save one request and its reply at once, so that a stop loses nothing."""
+    def save_call(self, failure: str = "", **call):
+        """Keep failed attempts for measurement. Only a reply in calls can stand in for a new call."""
+        table = "failures" if failure else "calls"
+        if failure:
+            call["failure"] = failure
         names = ", ".join(call)
-        self._db.execute(f"INSERT INTO calls ({names}) VALUES ({', '.join('?' * len(call))})", tuple(call.values()))
+        places = ", ".join("?" * len(call))
+        self._db.execute(f"INSERT INTO {table} ({names}) VALUES ({places})", tuple(call.values()))
         self.commit()
 
     def save_usage(self, report: dict):
@@ -138,12 +158,20 @@ class Record:
     def notice(self, text: str):
         """Note a start, a pause or an error of the runner. A replay ignores these rows."""
         log.info(text)
-        if not self.finished:
+        if not self.read_only and not self.finished:
             self._db.execute("INSERT INTO notices (time, text) VALUES (?, ?)", (datetime.now(UTC).isoformat(), text))
             self.commit()
 
     def commit(self):
         self._db.commit()
+
+    def check_length(self, calls: int):
+        """A matching prefix is not enough if this version skips the last rows."""
+        for table in ("events", "changes", "draws", "calls"):
+            expected = calls if table == "calls" else self._rows[table]
+            actual = self._db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+            if actual != expected:
+                raise Mismatch(f"the table {table} has {actual} rows, the replay used {expected}")
 
     # ------------------------------------------------------------ read
 
@@ -161,6 +189,11 @@ class Record:
         return [json.loads(row["report"]) for row in self.rows("usage")]
 
     def rows(self, table: str) -> list[dict]:
+        if table not in TABLES:
+            raise ValueError(f"unknown table {table!r}")
+        # Earlier run folders predate the separate records of usage and failed calls.
+        if table in ("usage", "failures") and not self._has_table(table):
+            return []
         return [dict(row) for row in self._db.execute(f"SELECT * FROM {table} ORDER BY id")]
 
     def saved_events(self) -> list[Event]:

@@ -1,0 +1,5 @@
+# Four Sonnet players from 1998 to 2026. The other files in this folder change only the models of the players.
+base = "../first.toml"
+name = "sonnet"
+years = 29              # turn 29 gives the 2026 values
+history = "history"     # the folders from the pilot, the same for all five runs

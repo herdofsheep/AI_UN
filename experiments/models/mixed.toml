@@ -1,0 +1,9 @@
+# One model for each player. All other settings are those of sonnet.toml.
+base = "sonnet.toml"
+name = "mixed"
+
+[models.player]
+Europe = "claude-sonnet-5-6"
+Asia = "gpt-6-luna"
+Africa = "claude-haiku-5-5"
+America = "gpt-6.2-sol"

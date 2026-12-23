@@ -29,7 +29,7 @@ A model must get only our text. We tested both command-line tools on 22 December
 | Tool | Light models | Context by default (tokens) | Context when clean (tokens) | What still gets in |
 | --- | --- | --- | --- | --- |
 | `claude -p` | Sonnet, Haiku | 51,315 | 834 | The real date, the model name, the working folder, the operating system, the account email |
-| `codex exec` | `gpt-6.2-sol`, `gpt-6-luna` | 16,692 | 352 | One tool that asks the user a question, which has no use in a script |
+| `codex app-server` | `gpt-6.2-sol`, `gpt-6-luna` | 16,692 | 362 | One tool that asks the user a question, which has no use in a script |
 
 ### Claude
 
@@ -38,14 +38,17 @@ The program uses `claude -p`. [models.py](aiun/models.py) has the full command.
 1. Keep these flags: `--safe-mode`, `--system-prompt`, `--tools ""`, `--setting-sources project,local`, `--strict-mcp-config`, `--disable-slash-commands` and `--no-session-persistence`.
 2. Do not remove `--safe-mode`. We added it after the test, because an installed plugin put its own text into a call.
 3. Start each call from an empty folder with a neutral name. The model sees the name of the folder.
+4. Keep the setting `FORCE_PROMPT_CACHING_5M=1`. Without it, the tool keeps each prompt in the cache for one hour. That costs 2 times the input price, and five minutes cost 1.25 times. The calls of one player in one year follow within five minutes.
 
 ### Codex
 
-The program cannot use `codex exec` yet. A later version needs these four parts:
+The program uses `codex app-server` and not `codex exec`, because only the server reports the model and the usage limit. The class `Codex` in [models.py](aiun/models.py) has every setting. Each part has a reason:
 
 1. A separate home folder with its own login, `CODEX_HOME=~/.codex-aiun`. This removes the personal file `AGENTS.md`. Do not read or copy the login file.
 2. The setting `web_search="disabled"`. Without it, the agents have web access and can look up the real future.
-3. A reduced model catalogue file, set with `model_catalog_json`. This removes the clock, the code tools and a text about agent teams.
-4. All optional features off, and our own text in `model_instructions_file`.
+3. A reduced copy of the tool's list of models, set with `model_catalog_json`. This removes the clock, the code tools and a text about agent teams.
+4. All features off, and our own system text in `baseInstructions`.
 
-[The first context file](https://github.com/herdofsheep/AI_UN/blob/e383b99/docs/CONTEXT.md#codex) has every setting of the test. With these settings, both GPT models answered that they have no tool to find today's date.
+On 23 December 2026, both GPT models answered that they have no date and no tool to find it.
+
+The ChatGPT subscription had a weekly limit only, and no credits. Without credits, it cannot continue as paid use. So a GPT reply with no usage report does not stop a run.

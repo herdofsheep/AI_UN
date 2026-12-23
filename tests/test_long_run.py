@@ -5,7 +5,7 @@ from math import fsum, isclose
 
 import pytest
 from anybody import Anybody
-from helpers import PLAYERS, facts, found, new_run
+from helpers import PLAYERS, found, new_run
 
 from aiun.run import Run
 from aiun.world import LAND, rebuild
@@ -26,7 +26,9 @@ def test_the_long_run_is_complete_and_a_replay_gives_it_again(run):
     assert run.record.finished and run.world.year == 2027
     again = Run(run.folder, {})
     again.play()
-    assert facts(again) == facts(run)
+    assert again.world.ledgers == run.world.ledgers
+    assert again.world.state == run.world.state
+    assert again.record.events == run.record.events
 
 
 def test_the_record_gives_every_state(run):
@@ -42,7 +44,12 @@ def test_the_land_is_always_100_percent_and_no_number_is_below_zero(run):
             assert isclose(sum(p[land] for land in LAND), 100, abs_tol=1e-9)
             assert all(p[key] >= -1e-12 for key in (*LAND, "population", "gdp", "energy", "co2", "warheads"))
             assert p["lost_land"] <= p["other"] + 1e-9
-            assert (p["food"] or 0) <= run.world.rules["food"]["most"]
+            if p["population"]:
+                assert 0 <= p["food"] <= run.world.rules["food"]["most"]
+            else:
+                assert p["food"] is None
+            residents = fsum(group["size"] for group in state["groups"].values() if group["at"] == name)
+            assert residents <= p["population"] + 1e-9
         assert all(group["size"] >= 0 for group in state["groups"].values())
 
 
@@ -64,7 +71,7 @@ def test_every_clash_and_war_leads_back_to_orders(run):
         assert causes <= {"ruling", "nuclear attack"} and (causes or not starts)
 
 
-def test_the_long_run_uses_every_verb_and_every_part_of_the_rules(run):
+def test_the_script_exercises_all_verbs_and_the_expected_events(run):
     verbs = {event.data["form"]["verb"] for event in found(run, "order")}
     assert len(verbs) == 10
     kinds = {event.kind for event in run.record.events}

@@ -1,0 +1,6 @@
+# Four Luna players. All other settings are those of sonnet.toml.
+base = "sonnet.toml"
+name = "luna"
+
+[models]
+player = "gpt-6-luna"

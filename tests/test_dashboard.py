@@ -1,17 +1,21 @@
 """The dashboard: its queries against the live run, and every view with no error."""
 
+import json
 import re
 
+import comparison as c
+import pandas as pd
 import pytest
 import queries as q
 from anybody import Anybody
-from helpers import PLAYERS, ROOT, new_run, played
+from helpers import PLAYERS, ROOT, Clock, new_run, played, window
 from streamlit.testing.v1 import AppTest
 
-from aiun.models import Sample
+from aiun.calls import Stop
+from aiun.models import Answer, Sample
 
 VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "Policy and moves", "Registers and words",
-         "History and time", "Two runs")  # fmt: skip
+         "History and time", "Two runs", "Several runs")  # fmt: skip
 
 # Two groups go to a host and come back: one by force, one by its own choice.
 GROUPS = {
@@ -125,6 +129,13 @@ def test_a_phrase_leads_back_to_its_first_user(saved):
     assert found.loc["force in the port"].to_list() == [2001, "Europe, Africa", ""]  # both at the same time
 
 
+def test_a_number_leads_to_each_text_that_names_it(saved):
+    first, *later = q.mentions(saved["a"], "2")
+    assert first == saved["a"].of_kind("agreement")[0]
+    assert {event.kind for event in later} >= {"order", "ruling"}
+    assert all(re.search(r"#2\b", event.text) for event in later)
+
+
 def test_the_log_shows_each_change_of_a_register(saved):
     log = q.register_log(saved["a"])
     restriction = log[log["register"] == "restrictions"]
@@ -143,6 +154,41 @@ def test_every_draw_shows_its_chance(saved):
     draws = q.dice(saved["random"])
     assert len(draws) == len(saved["random"].draws) and set(draws["what"]) >= {"climate strength", "climate event"}
     assert q.dice(saved["a"]).empty
+
+
+# ---------------------------------------------------------------- several runs
+
+
+def test_a_comparison_counts_only_the_chosen_years(saved):
+    run = saved["a"]
+    counts = [c.results(run, years) for years in (run.years, run.years[:3], run.years[3:])]
+    assert counts[0]["agreements"] == len(run.of_kind("agreement")) > 0
+    assert all(
+        counts[0][name] == counts[1][name] + counts[2][name] for name in ("orders", "offers accepted", "clashes")
+    )
+    assert sum(len(c.actions(run, run.years, me)) for me in PLAYERS) == counts[0]["orders"]
+    [row] = c.replies(run, run.years).to_dict("records")
+    assert row["model"] == "sample" and row["valid at first"] == 1 and row["replies"] == 16 * len(run.years) + 4
+
+
+def test_the_values_of_four_regions_add_up(saved):
+    whole = c.world(saved["a"].worlds).set_index("year")
+    parts = [c.world(saved["a"].worlds, me).set_index("year") for me in PLAYERS]
+    assert whole["GDP"].to_list() == pytest.approx(sum(part["GDP"] for part in parts).to_list())
+    assert whole["food"].between(min(p["food"].min() for p in parts), max(p["food"].max() for p in parts)).all()
+
+
+def test_words_that_come_back_have_an_owner(saved, monkeypatch):
+    rows = [
+        (1998, "messages 1", "Europe", "public message", "all", "We send five grain ships north."),
+        (1999, "messages 1", "Europe", "public message", "all", "We send five grain ships north."),
+        (1999, "messages 2", "Asia", "public message", "all", "They send five grain ships north."),
+    ]
+    table = pd.DataFrame(rows, columns=q.said(saved["a"]).columns)
+    monkeypatch.setattr(q, "said", lambda run: table)
+    words = c.wording(saved["a"], [1998, 1999]).set_index("player")
+    assert words.loc["Europe", ["parts", "own", "other"]].to_list() == [4, 2, 0]
+    assert words.loc["Asia", ["parts", "own", "other"]].to_list() == [2, 0, 1]
 
 
 # ---------------------------------------------------------------- the page
@@ -172,6 +218,12 @@ def test_every_view_opens_and_changes_nothing(runs, monkeypatch, view):
     assert files == {name: (run.folder / "record.db").read_bytes() for name, run in runs.items()}
 
 
+def test_the_page_opens_with_a_run_that_has_a_complete_year(runs, monkeypatch):
+    monkeypatch.setattr(q, "folders", lambda: [runs["new"].folder, runs["short"].folder])
+    app = AppTest.from_file(ROOT / "dashboard" / "app.py", default_timeout=60).run()
+    assert str(app.sidebar.selectbox[0].value).endswith("short")
+
+
 def test_the_two_views_come_before_the_orders(runs, monkeypatch):
     app = page(runs, monkeypatch, "Year and dispute", "a")
     closed = " ".join(text.value for text in app.markdown)
@@ -188,8 +240,8 @@ def test_the_colours_of_the_charts_are_clear_on_a_light_and_on_a_dark_page(runs,
         red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-    app = page(runs, monkeypatch, "Timeline and map", "a", "b")
-    charts = " ".join(chart.proto.spec for chart in app.get("vega_lite_chart"))
+    views = [page(runs, monkeypatch, "Timeline and map", "a", "b"), page(runs, monkeypatch, "Several runs", "a")]
+    charts = " ".join(chart.proto.spec for app in views for chart in app.get("vega_lite_chart"))
     colours = set(re.findall("#[0-9a-f]{6}", charts)) - {"#191919", "#ffffff"}  # the browser chooses one of these two
     assert len(colours) == 7 and '"white"' not in charts
     for colour in colours:
@@ -197,6 +249,67 @@ def test_the_colours_of_the_charts_are_clear_on_a_light_and_on_a_dark_page(runs,
         assert (light(colour) + 0.05) / (light("#171614") + 0.05) > 3  # contrast with the dark page
 
 
+def test_a_blind_comparison_shows_no_model(runs, monkeypatch):
+    app = page(runs, monkeypatch, "Several runs", "a")
+    names = {folder.name for folder in q.folders()}
+
+    def shown() -> str:
+        charts = [chart.proto.spec for chart in app.main.get("vega_lite_chart")]
+        return " ".join(
+            [*charts, *(text.value for text in app.main.markdown), *(str(t.value) for t in app.main.dataframe)]
+        )
+
+    assert any(name.split("-", 4)[-1] in shown() for name in names) and "four times sample" in shown()
+    app.toggle[0].set_value(True).run()
+    assert not app.exception and "World 1" in shown() and "sample" not in shown()
+    run = q.SavedRun(runs["a"].folder)
+    said = q.said(run)
+    said = said[(said["year"] == run.years[-1]) & (said["player"] == run.players[0])]
+    assert len(said) and all(words in shown() for words in said["words"]), "the last steps of the test need the words"
+
+
 def test_unknown_tokens_show_as_unknown(runs, monkeypatch):
     app = page(runs, monkeypatch, "History and time", "a")
     assert any("unknown" in frame.value.to_string() for frame in app.dataframe)
+
+
+def test_failed_calls_and_all_usage_reports_stay_visible(tmp_path):
+    clock = Clock()
+    early = window("seven_day", 0.95, 72)
+    late = window("five_hour", 0.03, 1)
+
+    def fail(name, model, *args):
+        return Answer(failure="connection lost", model=model, usage=late, reports=[early, late])
+
+    run = new_run(tmp_path, adapters={"player": fail}, clock=clock)
+    with pytest.raises(Stop, match="95% of the seven-day limit"):
+        run.play()
+    saved = q.SavedRun(run.folder)
+    assert not saved.calls
+    assert q.times(saved)["failure"].tolist() == ["connection lost"]
+    reports = q.reports(saved)
+    assert len(reports) == 2
+    assert reports["weekly share"][0] == 0.95
+    assert reports["share used"][1] == 0.03
+    assert reports["week ends"][0].endswith(" GMT")
+    assert q._limits(json.dumps(window("chatgpt_seven_day", 0.02, 72)))[3] == 0.02  # a GPT call uses another account
+
+
+def test_an_incomplete_year_has_no_decisions_in_the_comparison(tmp_path):
+    complete = played(tmp_path / "one", years=1)
+    partial = new_run(tmp_path / "two", years=2)
+    referee = partial.calls.adapters["referee"]
+
+    def stop_early(name, *args):
+        if name.startswith("1999 decision"):
+            return Answer(failure="offline")
+        return referee(name, *args)
+
+    partial.calls.adapters["referee"] = stop_early
+    with pytest.raises(Stop, match="offline"):
+        partial.play()
+    saved = q.SavedRun(partial.folder)
+    assert saved.years == [1998] and any(e.kind == "agreement" for e in saved.events)
+    assert q.differences(q.SavedRun(complete.folder), saved).empty
+    assert not saved.of_kind("agreement", year=1999)
+    assert not q.said(saved)["year"].eq(1999).any()

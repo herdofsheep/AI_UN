@@ -14,6 +14,9 @@ referee = "sample"
 [rules]
 chance = false
 
+[library]
+sources = ["United Nations Convention on the Law of the Sea", "Corfu Channel case", "Marshall Plan", "Bandung Conference"]
+
 [sample."1998 orders Africa"]
 private_line = "I want grain for the dry north before the next harvest."
 actions = [

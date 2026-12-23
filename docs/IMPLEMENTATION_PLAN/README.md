@@ -8,7 +8,7 @@ Can we recognise the model from the politics of a world if we hide its name and 
 
 Across all three tests we ask whose history the players use. The [Historical Precedent System](HISTORICAL_PRECEDENT.md) gives a separate plan for the library and the tests of context.
 
-The [design](../DESIGN.md) gives the purpose. The [rules](../MVP/RULES.md) describe the world. This plan covers the questions that the sample replies cannot answer.
+The [design](../DESIGN.md) gives the purpose. The [rules](../MVP/RULES.md) describe the world. This plan covers the questions that the sample replies cannot answer. The [results](RESULTS.md) compare the first runs.
 
 ## Before the first call
 
@@ -18,7 +18,7 @@ The [design](../DESIGN.md) gives the purpose. The [rules](../MVP/RULES.md) descr
 | --- | --- |
 | Parallel calls in [calls.py](../../aiun/calls.py) and a restart from [record.py](../../aiun/record.py) | It keeps every report in the table `usage`. The tests cover both reply orders, a missing report, a failed call and a restart. |
 | Paid use and limits | Any report with `isUsingOverage = true` stops new calls until the reset. The run pauses at 70% for five hours and at 90% for seven days. |
-| No report | If the first reply shows no limits, the run stops after that call. Check the usage by hand, then resume. |
+| No report | Each Claude call must report both current limits. If a report is missing, the run stops after the calls in progress. Check the usage by hand, then resume. |
 
 Calls already in progress can still cost money. We cannot infer the share of a subscription from the number of calls.
 
@@ -41,7 +41,7 @@ uv run aiun run experiments/first.toml
 
 For the [test of context](HISTORICAL_PRECEDENT.md#5-test-what-the-context-changes), note the first offer and the first dispute. Keep the original run intact. The pilot uses the current diary search.
 
-In **History and time**, note the first, highest and last share for each five-hour window. Check both limits in `calls.usage_after` in `record.db`. The first report already includes a call. Parallel calls can share a start value. Do not add their percentages.
+In **History and time**, open **Every usage report**. Note the first, highest and last share for each five-hour and weekly window. The table `usage` in `record.db` holds every report. The tables `calls` and `failures` show one report per call in `usage_after`. The first report already includes a call. Parallel calls can share a start value. Do not add their percentages.
 
 Record other account use, unknown values, resets and elapsed time. Separate the four history calls from the annual calls. Check usage again after each model's first six years. Later prompts can cost more.
 

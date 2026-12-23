@@ -19,23 +19,29 @@ def needs_ruling(form) -> bool:
             return isinstance(form, Invest | Aid | Force | Other)
 
 
+def readers_of(order, ruling):
+    """A public order has no reader list. The receiver of secret aid always sees it."""
+    if not getattr(order.form, "secret", False):
+        return None
+    receiver = [order.form.to] if isinstance(order.form, Aid) else []
+    return tuple(dict.fromkeys([order.player, *receiver, *(ruling.seen_by or []), "referee"]))
+
+
 def record_rulings(world: World, turn: Turn):
     """One event per order: the player's words, then what took place or why it failed."""
     rulings = {ruling.order: ruling for ruling in turn.decision.rulings}
     for label, order in turn.orders.items():
         if label not in rulings:
             continue
-        ruling, readers = rulings[label], None
-        if getattr(order.form, "secret", False):
-            receiver = [order.form.to] if isinstance(order.form, Aid) else []
-            readers = dict.fromkeys([order.player, *receiver, *(ruling.seen_by or []), "referee"])
+        ruling = rulings[label]
+        readers = readers_of(order, ruling)
         cited = [world.record.public[number] for number in ruling.cites]
         text = f"{order}{'' if ruling.happens else ' It fails.'} {ruling.account}"
         data = {"order": label, "player": order.player, "verb": order.form.verb, "happens": ruling.happens}
         event = world.tell("ruling", text, readers, [order.event, *cited], "referee", **data)
         turn.rulings[label] = ruling, event
         if ruling.not_covered:
-            world.tell("not covered", ruling.not_covered, ["referee"], [event], "referee", order=label)
+            world.tell("not covered", ruling.not_covered, (), [event], "referee", order=label)
 
 
 def _enter(world: World, register: str, label: str, event, name: str, members: list, words: str, kind: str):
@@ -45,7 +51,12 @@ def _enter(world: World, register: str, label: str, event, name: str, members: l
     told = world.tell("entry", text, readers, [event], player=members[0])
     item = {"kind": kind, "name": name, "members": members, "words": words, "since": world.year, "status": "active",
             "readers": readers and list(readers), "log": []}  # fmt: skip
-    world.set(f"{register}/{told.public or label}", item, "a new entry", [told])
+    key = str(told.public or label)
+    suffix = 1
+    while key in world.state[register]:
+        suffix += 1
+        key = f"{label} ({suffix})"
+    world.set(f"{register}/{key}", item, "a new entry", [told])
 
 
 def record_entries(world: World, turn: Turn):
@@ -152,7 +163,7 @@ def _apply_effect(world: World, turn: Turn, me: str, effect, event):
             p, stock = world.players[player], "warheads" if event.public else "secret_warheads"
             world.set(f"players/{player}/{stock}", p[stock] + size["warheads"], what, [event])
             if not event.public:
-                known = list(dict.fromkeys([*p["secret_known_by"], *event.readers]))
-                world.set(f"players/{player}/secret_known_by", known, what, [event])
+                batch = {"count": size["warheads"], "readers": list(event.readers)}
+                world.set(f"players/{player}/secret_known_by", [*p["secret_known_by"], batch], what, [event])
         case "growth" | "efficiency" | "clean energy":
             add_effect(world, player, effect.kind, effect.size, world.rules["effect_years"], what, event, effect.loss)

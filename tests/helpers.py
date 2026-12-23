@@ -26,6 +26,10 @@ def sealed(**parts) -> dict:
     return {"private_line": "", **parts}
 
 
+class InvalidReply(ValueError):
+    """The world's checks rejected a reply, before the rules applied it."""
+
+
 def play_year(world: World, orders: dict[str, dict] | None = None, decision: dict | None = None) -> Turn:
     """One year of the rules. An order that needs a ruling happens, unless `decision` says something else."""
     world.year, world.step = world.year + 1, "orders"
@@ -33,7 +37,9 @@ def play_year(world: World, orders: dict[str, dict] | None = None, decision: dic
     forms = {
         p: replies.Sealed.model_validate(sealed(**(orders or {}).get(p, {})), context=context) for p in world.alive
     }
-    assert not [mistake for me, form in forms.items() for mistake in checks.sealed(world, me, form)]
+    for me, form in forms.items():
+        if errors := list(checks.sealed(world, me, form)):
+            raise InvalidReply("; ".join(errors))
     turn = Turn(forms, {})
     for player, form in forms.items():
         for count, action in enumerate(form.actions, 1):
@@ -43,17 +49,19 @@ def play_year(world: World, orders: dict[str, dict] | None = None, decision: dic
     rules.settle(world, turn)
     given = {"rulings": [], "deliveries": [], "weather": {}, **(decision or {})}
     ruled = {ruling["order"] for ruling in given["rulings"]}
-    given["rulings"] += [
+    given["rulings"] = given["rulings"] + [
         {"order": label, "happens": True, "account": "done"}
         for label, order in turn.orders.items()
         if label not in ruled and rules.actions.needs_ruling(order.form)
     ]
     delivered = {delivery["delivery"] for delivery in given["deliveries"]}
-    given["deliveries"] += [{"delivery": key, "account": "ships"} for key in turn.deliveries if key not in delivered]
+    given["deliveries"] = given["deliveries"] + [
+        {"delivery": key, "account": "ships"} for key in turn.deliveries if key not in delivered
+    ]
     given["weather"] = dict.fromkeys([*turn.weather, *(["world"] if turn.tipping else [])], "weather")
     turn.decision = replies.Decision.model_validate(given, context=context)
-    mistakes = list(checks.decision(world, turn, turn.decision))
-    assert not mistakes, mistakes
+    if errors := list(checks.decision(world, turn, turn.decision)):
+        raise InvalidReply("; ".join(errors))
     rules.apply(world, turn)
     return turn
 
@@ -65,6 +73,30 @@ def public(world: World, kind: str) -> list:
 def last(world: World, kind: str) -> str:
     """The number of the newest public event of a kind."""
     return str(public(world, kind)[-1].public)
+
+
+def invest(into, size="large", **fields) -> dict:
+    return {"verb": "invest", "into": into, "size": size, "words": "w", **fields}
+
+
+def growth(world, player) -> float:
+    """The growth of GDP per person in the last year, in %, from the record."""
+    values = [row for row in world.record.rows("changes") if row["path"] == f"players/{player}/gdp"]
+    ratio = float(values[-1]["new"]) / float(values[-1]["old"])
+    return (ratio / (1 + world.setup["players"][player]["rates"]["population"] / 100) - 1) * 100
+
+
+def trade(partner, sender=None, size="large", words="Relief ships can pass.") -> dict:
+    food = {"food": {"sender": sender, "size": size}} if sender else {}
+    return {"verb": "trade agreement", "partner": partner, "words": words, **food}
+
+
+def agree(world, offer: dict, author: str, others: list[str], **answer):
+    """Make an offer in one year and accept it in the next."""
+    play_year(world, {author: {"actions": [offer]}})
+    label = f"{author} {world.year}-1"
+    play_year(world, {other: {"answers": [{"offer": label, "accept": True, **answer}]} for other in others})
+    assert world.offers[label]["status"] == "accepted"
 
 
 # ---------------------------------------------------------------- a full run with sample replies
@@ -97,6 +129,10 @@ class Clock:
 
     def sleep(self, seconds: float):
         self.now += seconds
+
+
+def window(name: str, share: float, hours: float) -> dict:
+    return {"unifiedWindows": {name: {"utilization": share, "resetsAt": Clock().now + hours * 3600}}}
 
 
 def facts(run: Run) -> tuple:

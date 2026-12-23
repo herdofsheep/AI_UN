@@ -6,6 +6,7 @@ A run folder holds a copy of every input, so that a replay needs nothing else:
         setup.json      the settings, and the versions of the code and the tools
         prompts/        the prompt texts
         history/        the history folder of each player, and its source texts
+        code/           the program at that time
         record.db       what happened
 """
 
@@ -31,7 +32,21 @@ def read(path: Path) -> dict:
             setup[name] = str((path.parent / setup[name]).resolve())
     if base := setup.pop("base", None):
         setup = _merge(read(path.parent / base), setup)
+    chosen = setup["models"]["player"]
+    if isinstance(chosen, dict) and set(chosen) != set(setup["players"]):
+        raise KeyError(f"models.player must name each player: {', '.join(setup['players'])}")
     return setup
+
+
+def model_of(setup: dict, actor: str) -> str:
+    """The model of the referee or of a player. A run file gives one model for all players, or one for each."""
+    chosen = setup["models"]["referee" if actor == "referee" else "player"]
+    return chosen[actor] if isinstance(chosen, dict) else chosen
+
+
+def models_of(setup: dict) -> list[str]:
+    """Every model of a run, one time."""
+    return sorted({model_of(setup, actor) for actor in (*setup["players"], "referee")})
 
 
 def _merge(base: dict, changes: dict) -> dict:
@@ -43,7 +58,8 @@ def _merge(base: dict, changes: dict) -> dict:
         elif name not in base:
             raise KeyError(f"the base file has no setting {name!r}")
         else:
-            merged[name] = _merge(base[name], value) if isinstance(value, dict) else value
+            single = isinstance(value, dict) and isinstance(base[name], dict)
+            merged[name] = _merge(base[name], value) if single else value
     return merged
 
 
@@ -55,11 +71,11 @@ def make_folder(setup: dict, runs: Path = ROOT / "runs") -> Path:
     shutil.copytree(setup["prompts"], folder / "prompts")
     if setup["history"]:
         shutil.copytree(setup["history"], folder / "history")
-    versions = {
-        "code": _output("git", "describe", "--always", "--dirty"),
-        "claude": _output("claude", "--version"),
-        "python": platform.python_version(),
-    }
+    shutil.copytree(ROOT / "aiun", folder / "code", ignore=shutil.ignore_patterns("__pycache__"))
+    versions = {"code": _output("git", "describe", "--always", "--dirty"), "python": platform.python_version()}
+    for tool, start in {"claude": "claude-", "codex": "gpt-"}.items():
+        is_used = any(model.startswith(start) for model in models_of(setup))
+        versions[tool] = _output(tool, "--version") if is_used else "not used"
     saved = {**setup, "made": f"{time:%Y-%m-%d %H:%M %Z}", "versions": versions}
     (folder / "setup.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2))
     return folder

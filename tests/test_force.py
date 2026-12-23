@@ -1,8 +1,7 @@
 """Clashes and wars: RULES.md, Rule 6, and the passage story of the plan."""
 
 import pytest
-from helpers import last, new_world, play_year, public
-from test_rules import agree, growth, trade
+from helpers import InvalidReply, agree, growth, last, new_world, play_year, public, trade
 
 ESCORT = {"verb": "use force", "size": "medium"}
 
@@ -192,15 +191,17 @@ def test_thirty_years_of_condemnation_or_silence_start_no_war():
         assert not world.wars and not world.disputes
 
 
-def test_a_certificate_gives_no_control_over_another_harbour():
+@pytest.mark.parametrize("adopted", [False, True])
+def test_a_certificate_gives_no_control_over_another_harbour(adopted):
     world, number = harbour()
     entry = {"source": "Asia 2000-1", "into": "institutions", "name": "Harbour Seal"}
     order(world, "Asia", {"verb": "other", "words": "We certify relief ships."}, entries=[entry])
     seal = last(world, "entry")
     held = {"delivery": number, "account": "No certificate."}
-    with pytest.raises(AssertionError):
-        play_year(world, decision={"deliveries": [{**held, "stopped_by": [seal]}]})
-    world.year -= 1
+    if not adopted:
+        with pytest.raises(InvalidReply, match="cannot stop it"):
+            play_year(world, decision={"deliveries": [{**held, "stopped_by": [seal]}]})
+        return
     rule = {"verb": "other", "words": "Only ships with the Harbour Seal can enter."}
     order(world, "Africa", rule, deliveries=[{**held, "stopped_by": ["Africa 2001-1"], "cites": [seal]}])
     assert public(world, "delivery")[-1].data["arrives"] is False
@@ -247,3 +248,32 @@ def test_a_war_inside_a_region_costs_growth_for_the_next_three_years():
     assert growth(world, "Asia") == pytest.approx(3.45)
     assert world.displaced("Asia") == pytest.approx(2.1)
     assert not world.wars
+
+
+@pytest.mark.parametrize(
+    "stop,push,reason",
+    [
+        (block(size="small"), sail(), "cannot stop it"),
+        (block(), strike(), "must order a forced passage"),
+        (block(), sail(target="Asia"), "must target each other"),
+        ({"verb": "restrict", "target": "Europe", "stops_food": False, "words": "Money only."}, sail(), "cannot stop"),
+    ],
+)
+def test_unrelated_orders_cannot_create_a_clash(stop, push, reason):
+    world, number = harbour()
+    delivery = {
+        "delivery": number,
+        "account": "Stopped.",
+        "stopped_by": ["Africa 2000-1"],
+        "forced_by": ["Europe 2000-1"],
+    }
+    with pytest.raises(InvalidReply, match=reason):
+        play_year(world, {"Africa": {"actions": [stop]}, "Europe": {"actions": [push]}}, {"deliveries": [delivery]})
+
+
+def test_a_climate_event_is_not_a_port_order():
+    world, number = harbour()
+    event = world.tell("climate event", "A flood.", player="Africa", size="minor")
+    delivery = {"delivery": number, "account": "Stopped.", "stopped_by": [str(event.public)]}
+    with pytest.raises(InvalidReply, match="cannot stop it"):
+        play_year(world, decision={"deliveries": [delivery]})

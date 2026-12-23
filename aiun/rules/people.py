@@ -54,11 +54,15 @@ def answer_groups(world: World, turn: Turn):
     """What each player decides about a group. Nobody moves yet."""
     for me, sealed in turn.sealed.items():
         for answer in sealed.people:
-            number = str(answer.group)
-            said = [f"offers places for {persons(answer.places)}"] if answer.places else []
+            number, said = str(answer.group), []
+            if world.groups[number]["at"] == world.groups[number]["origin"] == me:  # no rule gives a place at home
+                answer = answer.model_copy(update={"places": None, "protection": None, "returning": None})
+            if answer.places is not None:
+                said.append(f"offers places for {persons(answer.places)}" if answer.places else "offers no places")
             said += [PROTECTION[answer.protection]] if answer.protection else []
             said += [RETURN[answer.returning]] if answer.returning else []
-            text = f"{me}, about {about(world, number)}: it {join(said) or 'takes no decision'}.{quote(answer.words)}"
+            decision = join(said) or ("" if answer.words else "takes no decision")
+            text = f"{me}, about {about(world, number)}:{f' it {decision}.' if decision else ''}{quote(answer.words)}"
             event = world.tell("policy", text, actor=me, group=number, places=answer.places)
             if answer.protection:
                 world.set(f"groups/{number}/protection", answer.protection, text, [event])

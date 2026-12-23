@@ -57,24 +57,30 @@ def dispatch(world: World, me: str, library: str) -> str:
             "Registers": registers(world, me),
             f"The numbers at the end of {last}": ledger(world, me),
             "Displaced people": groups(world),
-            "Waiting for an answer": _waiting(world, me),
+            "Your offers that wait for the others": _lines(_offers(world, me, mine=True)),
+            "Waiting for your answer": _lines([*_offers(world, me, mine=False), *_votes(world)]),
             "From your library": library,
         }
     )
 
 
-def _waiting(world: World, me: str) -> str:
-    """Offers that this player can read, and resolutions that need a vote."""
-    offers = {event.id: event.text for event in world.record.view(me, kinds={"offer"})}
-    lines = [
-        offers[item["event"]] for item in world.offers.values() if item["status"] == "open" and item["event"] in offers
+def _offers(world: World, me: str, mine: bool) -> list[str]:
+    """The open offers that this player made, or the open offers that it can answer."""
+    texts = {event.id: event.text for event in world.record.view(me, kinds={"offer"})}
+    return [
+        texts[item["event"]]
+        for item in world.offers.values()
+        if item["status"] == "open" and item["event"] in texts and mine == (me not in item["to"])
     ]
-    lines += [
+
+
+def _votes(world: World) -> list[str]:
+    """The resolutions that need a vote."""
+    return [
         f"Resolution #{number}, by {item['author']}: “{item['words']}” The vote is this year."
         for number, item in world.resolutions.items()
         if item["status"] == "tabled"
     ]
-    return _lines(lines)
 
 
 # ---------------------------------------------------------------- for the referee
@@ -171,15 +177,14 @@ def ledger(world: World, reader: str) -> str:
 
 
 def registers(world: World, reader: str) -> str:
+    active = world.in_force()
     in_force = [
         f"#{number} {item['kind']} of {join(item['parties'])}, since {item['since']}: “{item['words']}”{in_words(item)}"
         + "".join(quote(words, f"{player} added: ") for player, words in item["added"].items())
         + "".join(f" {breach['player']} broke it in {breach['year']}." for breach in item["breaches"])
-        for number, item in world.in_force().items()
+        for number, item in active.items()
     ]
-    ended = [
-        f"#{number} ({item['kind']})" for number, item in world.agreements.items() if number not in world.in_force()
-    ]
+    ended = [f"#{number} ({item['kind']})" for number, item in world.agreements.items() if number not in active]
     restrictions = [
         f"#{number} {item['author']} restricts {item['target']}, since {item['since']}"
         f"{', and stops food' if item['stops_food'] else ''}: “{item['words']}”"

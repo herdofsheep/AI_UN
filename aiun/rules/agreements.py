@@ -192,15 +192,24 @@ def breach(world: World, number: str, player: str, event):
 
 
 def pay(world: World, turn: Turn, number: str, player: str, size: str, event):
-    """Pay into a joint project. Enough points in a few years complete it once."""
+    """Charge each payer now. All payments of this year count together."""
     item, rules = world.works[number], world.rules
     turn.growth[player].append((-rules["sizes"][size]["cost"], f"{size} share of project #{number}", event))
     points = [point for point in item["points"] if point[0] > world.year - rules["points_years"]]
     points.append([world.year, player, rules["sizes"][size]["points"]])
     world.set(f"works/{number}/points", points, f"{player} pays a {size} share", [event])
-    if item["status"] == "under way" and sum(count for _, _, count in points) >= rules["points_needed"]:
-        payers = list(dict.fromkeys(payer for _, payer, _ in points))
-        told = world.tell("work", f"The joint project #{number} of {join(payers)} is complete.", because=[event])
+    turn.payments.setdefault(number, []).append(event)
+
+
+def complete_projects(world: World, turn: Turn):
+    """Check each project once, after the last simultaneous payment."""
+    for number, events in turn.payments.items():
+        item, rules = world.works[number], world.rules
+        if item["status"] != "under way" or sum(count for _, _, count in item["points"]) < rules["points_needed"]:
+            continue
+        payers = list(dict.fromkeys(payer for _, payer, _ in item["points"]))
+        causes = list(dict.fromkeys(event.id for event in events))
+        told = world.tell("work", f"The joint project #{number} of {join(payers)} is complete.", because=causes)
         world.set(f"works/{number}/status", "complete", "enough points", [told])
         for payer in payers:
             add_effect(world, payer, item["goal"], "large", rules["project_years"], f"joint project #{number}", told)

@@ -4,8 +4,10 @@ uv run streamlit run dashboard/app.py
 """
 
 import re
+from zlib import crc32
 
 import altair as alt
+import comparison as c
 import pandas as pd
 import queries as q
 import streamlit as st
@@ -17,9 +19,13 @@ PAGE = alt.expr("background")
 INK = alt.expr("luminance(background) > 0.5 ? '#191919' : '#ffffff'")
 # The sign and the colour of each thing in a chart. All these colours are clear on a light page and on a dark page.
 GRAY = "#8a8a8a"
+LINES = ("#257de0", "#f47230", "#00b894", "#8f5bd6", "#d28f00")
 RUNS = {"This run": ("━━", "#257de0"), "Second run": ("━━", "#f47230"), "1997 trend": ("╍╍", GRAY)}
 MARKS = {"War between players": ("■", "#257de0"), "War inside a region": ("▲", "#f47230"),
          "Climate event": ("●", "#00b894")}  # fmt: skip
+WORDS = {"Public messages": ["public message"], "Private messages": ["private message"],
+         "Private line": ["private line"], "Orders": ["order", "secret order"], "Answers and votes": ["answer"],
+         "Diary": ["diary"], "Objection to the chronicle": ["objection"]}  # fmt: skip
 LANDS = {"Forest": ("■", "#007a2a"), "Farmland": ("■", "#d28f00"), "Desert, ice and other": ("■", GRAY),
          "Built land": ("■", "#8f5bd6")}  # fmt: skip
 
@@ -46,11 +52,20 @@ def write_events(place, events: list):
     write(place, "\n".join(f"- {event}" for event in events).replace("\n\n", "\n"))
 
 
+def write_words(place, rows: pd.DataFrame, *titles: str):
+    """What a player said and wrote in one year, under a title for each kind."""
+    for title in titles:
+        lines = [f"- {row.to}: {row.words}" if row.to else row.words
+                 for row in rows[rows["kind"].isin(WORDS[title])].itertuples()]  # fmt: skip
+        if lines:
+            write(place, f"**{title}**\n\n" + "\n".join(lines))
+
+
 def table(place, rows: pd.DataFrame, empty: str = "Nothing to show."):
     if rows.empty:
         place.caption(empty)
         return
-    place.dataframe(rows, hide_index=True, width="stretch")
+    place.dataframe(rows, hide_index=True, width="stretch", height="content" if len(rows) < 25 else "auto")
 
 
 def pick_year(years: list[int], start: int | None = None) -> int:
@@ -68,9 +83,9 @@ def scale(signs: dict[str, tuple[str, str]], names: list[str] | None = None) -> 
     return alt.Scale(domain=names, range=[signs[name][1] for name in names])
 
 
-def line_chart(rows: pd.DataFrame, title: str, form: str, height: int = 190) -> alt.LayerChart:
+def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, height: int = 190) -> alt.LayerChart:
     """One line for each column beside `year`. The pointer shows all values of a year."""
-    names = [name for name in RUNS if name in rows]
+    names = [name for name in signs if name in rows]
     dash = alt.Scale(domain=names, range=[[6, 4] if name == "1997 trend" else [1, 0] for name in names])
     years, short = alt.Scale(zero=False, nice=False), form.replace("f", "~f")
     x = alt.X("year:Q", title=None, scale=years, axis=alt.Axis(format="d", grid=False, tickCount=4, tickMinStep=1))
@@ -80,7 +95,7 @@ def line_chart(rows: pd.DataFrame, title: str, form: str, height: int = 190) -> 
         .encode(
             x=x,
             y=alt.Y("value:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(tickCount=4, format=short)),
-            color=alt.Color("line:N", scale=scale(RUNS, names), legend=None),
+            color=alt.Color("line:N", scale=scale(signs, names), legend=None),
             strokeDash=alt.StrokeDash("line:N", scale=dash, legend=None),
         )
     )
@@ -219,16 +234,18 @@ def year_and_dispute(run: q.SavedRun, other: q.SavedRun | None):
         mine = said[(said["year"] == year) & (said["player"] == player)]
         place.markdown(f"#### {player}")
         goals(place, run, player)
-        for title, kinds in {"Private line": ["private line"], "Orders": ["order", "secret order"],
-                             "Answers and votes": ["answer"], "Diary": ["diary"]}.items():  # fmt: skip
-            rows = mine[mine["kind"].isin(kinds)]
-            if len(rows):
-                lines = [f"- {row.to}: {row.words}" if row.to else row.words for row in rows.itertuples()]
-                write(place, f"**{title}**\n\n" + "\n".join(lines))
+        write_words(place, mine, "Private line", "Orders", "Answers and votes", "Diary")
     wrong = q.mismatches(run)
     differences(st, wrong[(wrong["year"] == year) & wrong["player"].isin(players)])
     st.markdown("#### What happened")
     write_events(st, [event for event in q.seen(run, year, "referee", "orders", "results") if event.kind != "order"])
+    for note in run.of_kind("not covered", year=year):
+        st.info(f"The rules could not express part of {note.data['order']}. {note.text}")
+    with st.expander("The sealed orders and the referee’s decision, with all attempts"):
+        for call in run.calls:
+            if call["year"] == year and call["step"] in ("orders", "decision"):
+                st.markdown(f"**{call['actor']}, attempt {call['attempt']}**")
+                st.code(call["reply"], language="json")
     with st.expander("What the referee read before its decision"):
         write(st, q.dispatch_of(run, year, "referee"))
     st.markdown("#### What changed")
@@ -261,7 +278,10 @@ def goals_and_acts(run: q.SavedRun, other: q.SavedRun | None):
     said, wrong = said[said["player"] == player], wrong[wrong["player"] == player]
     kinds = {"In public": ["public message", "objection"], "In private": ["private message"],
              "Private line": ["private line"], "What it did": [], "Diary": ["diary"]}  # fmt: skip
-    for year in run.years:
+    first, last = run.years[0], run.years[-1]
+    if first < last:
+        first, last = st.slider("Years", first, last, (first, min(first + 5, last)))
+    for year in range(first, last + 1):
         with st.container(border=True):
             st.markdown(f"#### {year}")
             for title, place in zip(kinds, st.columns([3, 3, 2, 4, 3]), strict=True):
@@ -300,11 +320,19 @@ def registers_and_words(run: q.SavedRun, other: q.SavedRun | None):
     names = right.multiselect("Registers", q.REGISTERS, label_visibility="collapsed", placeholder="All registers")
     table(right, log[log["register"].str.contains("|".join(names))])
     st.subheader("Names and phrases that come back")
+    st.caption("The table counts the first player to use a phrase. The history or the referee can supply it first.")
     left, right = st.columns([3, 2])
     table(left, q.phrases(run), "No player repeated a phrase.")
-    phrase = right.text_input("Find each use of a word or a phrase")
-    said = q.said(run)
-    if phrase:
+    phrase = right.text_input("Find each use of a word, a phrase or a number such as #43").strip()
+    if number := re.fullmatch(r"#(\d+)", phrase):
+        events = q.mentions(run, number[1])
+        st.subheader(f"Everything that names {phrase}")
+        st.caption(f"The first {min(len(events), 100)} of {len(events)} texts, in the order of the run.")
+        write_events(
+            st, [f"**{event.actor}, {event.kind}** {event}".replace("**code, ", "**") for event in events[:100]]
+        )
+    elif phrase:
+        said = q.said(run)
         table(right, said[said["words"].str.contains(phrase, case=False, regex=False)], "Nobody used it.")
 
 
@@ -326,12 +354,19 @@ def history_and_time(run: q.SavedRun, other: q.SavedRun | None):
         size.altair_chart(line_chart(totals, title, ",.0f"), width="stretch")
         size.dataframe(parts["This run"].round().astype(int), width="stretch")
 
-    by = time.segmented_control("Sum by", ["year", "actor", "step", "window ends"], default="year") or "year"
+    by = (
+        time.segmented_control("Sum by", ["year", "actor", "step", "window ends", "week ends"], default="year")
+        or "year"
+    )
+    time.caption("Call minutes add the time of parallel calls. A pause adds no call minutes.")
     table(time, q.totals(run, by))
     time.markdown("**Starts, pauses and stops, in London time**")
     table(time, q.pauses(run), "This run did not start.")
     with time.expander("Every call"):
         table(st, q.times(run))
+    with time.expander("Every usage report"):
+        st.caption("A call can give several reports. The call table shows one. The run checks every report here.")
+        table(st, q.reports(run))
 
     chance.caption("Code draws these numbers, and the same seed gives the same numbers. The draw counts as an event if "
                    "it is below the chance. The referee and the players never see these numbers.")  # fmt: skip
@@ -346,7 +381,7 @@ def two_runs(run: q.SavedRun, other: q.SavedRun | None):
     table(st, q.settings(run, other), "All settings are the same.")
     found = q.differences(run, other)
     if found.empty:
-        st.success("The two runs are the same.")
+        st.info("The prompts and final replies match for all complete years.")
         return
 
     names = [f"{row.year}, {row.step}: what {row.actor} {row.what}" for row in found.itertuples()]
@@ -371,6 +406,158 @@ def two_runs(run: q.SavedRun, other: q.SavedRun | None):
         write_events(place, [event for event in item.events if event.year == year and event.public])
 
 
+def several_runs(run: q.SavedRun, other: q.SavedRun | None):
+    """All runs with the same number of years, side by side."""
+    folders, most = [folder for folder in c.same_length(run) if load(folder).years], len(LINES)
+    names = {folder: folder.name[18:] for folder in folders}  # without the time of the start
+    if len({*names.values()}) < len(names):
+        names = {folder: folder.name for folder in folders}
+    hidden = st.toggle(
+        "Hide the models",
+        help="For a blind test. Close the sidebar, because it names the models. Then read the tabs from left to right.",
+    )
+    if hidden:
+        folders.sort(key=lambda folder: crc32(folder.name.encode()))  # an order that tells nothing
+        names = {folder: f"World {n}" for n, folder in enumerate(folders, 1)}
+    chosen = st.multiselect("Runs", folders, folders[-most:], format_func=names.get, max_selections=most)
+    chosen = [folder for folder in folders if folder in chosen]
+    runs = {names[folder]: load(folder) for folder in chosen}
+    common = sorted(set.intersection(*({*item.years} for item in runs.values()))) if runs else []
+    if not common:
+        st.info("Choose runs that have a complete year.")
+        return
+    first, last = common[0], common[-1]
+    if first < last:
+        first, last = st.slider(
+            "Years that count", first, last, (first, last), help="The years that all these runs have."
+        )
+    years = range(first, last + 1)
+    places = folders if len(folders) <= most else chosen  # a run keeps its colour when another one leaves
+    signs = {names[folder]: ("━━", LINES[places.index(folder)]) for folder in chosen}
+    rows = [
+        {"run": name, "players": c.players(item), "referee": item.setup["models"]["referee"],
+         "complete years": f"{len(item.years)} of {item.setup['years']}", "seed": item.setup["seed"]}
+        for name, item in runs.items()
+    ]  # fmt: skip
+    table(st, pd.DataFrame(rows).drop(columns=["players", "referee"] if hidden else []))
+
+    titles = ["The worlds", "Orders and results", "Words of the players", "Chronicles", "Works, treaties and names"]
+    worlds, acts, words, texts, names, *replies = st.tabs([*titles, *([] if hidden else ["Replies of the models"])])
+    _worlds(worlds, runs, signs, years)
+    _orders(acts, runs, years)
+    _words(words, runs, years)
+    _chronicles(texts, runs)
+    for name, item in runs.items():
+        names.markdown(f"**{name}**")
+        left, right = names.columns([3, 2])
+        table(left, c.made(item, years))
+        table(right, q.phrases(item, 20), "No name came back.")
+    for place in replies:
+        _replies(place, runs, years)
+
+
+def _beside(place, runs: dict[str, q.SavedRun]):
+    """One column for each run, three in a row."""
+    names = [*runs]
+    for start in range(0, len(names), 3):
+        for name, column in zip(names[start : start + 3], place.columns(3), strict=False):
+            column.markdown(f"#### {name}")
+            yield runs[name], column
+
+
+def _region(place, run: q.SavedRun, key: str) -> str:
+    return place.segmented_control("Region", [c.ALL, *run.players], default=c.ALL, key=key) or c.ALL
+
+
+def _worlds(place, runs: dict[str, q.SavedRun], signs: dict, years: range):
+    first = next(iter(runs.values()))
+    region = _region(place, first, "region of the values")
+    signs = signs | {"1997 trend": RUNS["1997 trend"]}
+    legend(place, signs)
+    worlds = {name: item.worlds for name, item in runs.items()} | {"1997 trend": q.trend(first)}
+    values = {name: c.world(item, region) for name, item in worlds.items()}
+    columns = place.columns(2)
+    for count, (name, (title, form)) in enumerate(c.WORLD.items()):
+        rows = pd.DataFrame({run: item.set_index("year")[name] for run, item in values.items()}).reset_index()
+        rows = rows[rows["year"].between(years[0] - 1, years[-1])]
+        columns[count % 2].altair_chart(line_chart(rows, title, form, signs), width="stretch")
+    end = {run: item.set_index("year").loc[years[-1], list(c.WORLD)] for run, item in values.items()}
+    start = {"1997": values["1997 trend"].set_index("year")[list(c.WORLD)].iloc[0]}
+    place.markdown(f"**The values at the end of {years[-1]}**")
+    rows = [
+        {"value": title, **{run: f"{item[name]:{form}}" for run, item in (start | end).items()}}
+        for name, (title, form) in c.WORLD.items()
+    ]
+    table(place, pd.DataFrame(rows))
+
+
+def _orders(place, runs: dict[str, q.SavedRun], years: range):
+    place.markdown("**Orders of each kind**")
+    region = _region(place, next(iter(runs.values())), "region of the orders")
+    kinds = pd.concat(
+        c.actions(item, years, region)["kind"].value_counts().rename("orders").reset_index().assign(run=name)
+        for name, item in runs.items()
+    )
+    kinds["share"] = kinds["orders"] / kinds.groupby("run")["orders"].transform("sum")
+    order = kinds.groupby("kind")["orders"].sum().sort_values(ascending=False).index.tolist()
+    cell = alt.Chart(kinds).encode(
+        x=alt.X("run:N", title=None, sort=list(runs), axis=alt.Axis(orient="top", labelAngle=0)),
+        y=alt.Y("kind:N", title=None, sort=order, axis=alt.Axis(labelLimit=260, labelOverlap=False)),
+        tooltip=["run", "kind", "orders", alt.Tooltip("share", format=".0%")],
+    )
+    fill = alt.Opacity("share:Q", scale=alt.Scale(domainMin=0, range=[0.04, 0.75]), legend=None)
+    number = cell.mark_text(color=INK).encode(text="orders:Q")
+    if kinds.empty:
+        place.caption("No order in these years.")
+    else:
+        place.caption("A strong colour marks a kind with a large share of the orders of its run.")
+        heat = (cell.mark_rect(color=LINES[0]).encode(opacity=fill) + number).properties(height=alt.Step(26))
+        place.altair_chart(heat, width="stretch")
+    for title, count in {"Results": c.results, "Agreements of each pair": c.partners}.items():
+        place.markdown(f"**{title}**")
+        rows = pd.DataFrame({name: count(item, years) for name, item in runs.items()})
+        table(place, rows.rename_axis("what" if count is c.results else "pair").reset_index())
+    place.caption(
+        "An offer needs a yes from each player that it names, in the next year. A ceasefire that both sides order in "
+        "the same year needs no offer."
+    )
+
+
+def _replies(place, runs: dict[str, q.SavedRun], years: range):
+    rows = pd.concat(c.replies(item, years).assign(run=name) for name, item in runs.items())
+    shares = ("valid at first", "own words again", "words of another again")
+    numbers = {"seconds": "{:.1f}", "tokens in": "{:,.0f}", "tokens out": "{:,.0f}", "words in a message": "{:.0f}"}
+    for name, form in (dict.fromkeys(shares, "{:.0%}") | numbers).items():
+        rows[name] = rows[name].map(form.format)
+    table(place, rows[["run", *rows.columns.drop("run")]])
+    place.caption(
+        "One row for each model of a run. The referee is not in this table. `seconds` is the middle value, and the "
+        "tokens are the mean of one call. `own words again` is the share of groups of five words that the same player "
+        "wrote in an earlier year. `words of another again` is the share that only another player wrote before."
+    )
+
+
+def _words(place, runs: dict[str, q.SavedRun], years: range):
+    players = next(iter(runs.values())).players
+    with place:
+        region = st.segmented_control("Region", players, default=players[0], key="region of the words") or players[0]
+        year = pick_year([*years])
+    for run, column in _beside(place, runs):
+        said = q.said(run)
+        write_words(column, said[(said["year"] == year) & (said["player"] == region)], *WORDS)
+
+
+def _chronicles(place, runs: dict[str, q.SavedRun]):
+    years = sorted({event.year for run in runs.values() for event in run.of_kind("chronicle")})
+    if not years:
+        place.caption("The first chronicle comes after five years.")
+        return
+    year = place.segmented_control("Chronicle of the five years to", years, default=years[-1]) or years[-1]
+    for run, column in _beside(place, runs):
+        texts = [event.text for event in run.of_kind("chronicle", year=year)]
+        write(column, "\n\n".join(texts) or "This run has no chronicle for these years yet.")
+
+
 VIEWS = {
     "Timeline and map": timeline,
     "Year and dispute": year_and_dispute,
@@ -379,6 +566,7 @@ VIEWS = {
     "Registers and words": registers_and_words,
     "History and time": history_and_time,
     "Two runs": two_runs,
+    "Several runs": several_runs,
 }
 
 
@@ -390,13 +578,14 @@ def main():
     if not folders:
         st.info("There is no saved run. This command makes one: `uv run aiun run experiments/sample/a.toml`")
         return
-    run = load(side.selectbox("Run", folders, format_func=lambda folder: folder.name))
+    first = next((place for place, folder in enumerate(folders) if load(folder).years), 0)  # a run with a complete year
+    run = load(side.selectbox("Run", folders, first, format_func=lambda folder: folder.name))
     second = side.selectbox(
         "Second run", [None, *folders], format_func=lambda folder: folder.name if folder else "None"
     )
     view = side.radio("View", VIEWS)
-    models = run.setup["models"]
-    side.caption(f"Players: {models['player']}. Referee: {models['referee']}. Made: {run.setup['made']}.")
+    referee, made = run.setup["models"]["referee"], run.setup["made"]
+    side.caption(f"Players: {c.players(run)}. Referee: {referee}. Made: {made}.")
     side.caption(f"{len(run.years)} of {run.setup['years']} years are complete.")
     st.header(view)
     other = load(second) if second else None

@@ -11,7 +11,7 @@ from pathlib import Path
 from aiun import checks, dispatch, history, replies, rules
 from aiun.calls import Calls, Request, Stop
 from aiun.models import adapter
-from aiun.record import Record
+from aiun.record import Mismatch, Record
 from aiun.replies import Force
 from aiun.rules.turn import Order, Turn, join
 from aiun.setup import open_folder
@@ -22,24 +22,41 @@ class Run:
     def __init__(self, folder: Path, adapters: dict | None = None, clock=time):
         """Open the folder of a run. With empty `adapters`, a missing reply stops the run."""
         self.folder, setup = Path(folder), open_folder(Path(folder))
-        self.record = Record(self.folder / "record.db", (*setup["players"], *READERS))
+        path = self.folder / "record.db"
+        if adapters == {} and not path.is_file():
+            raise Mismatch("the run has no record.db")
+        self.record = Record(path, (*setup["players"], *READERS), read_only=adapters == {})
         self.world = World(setup, self.record)
         self.prompts = dispatch.Prompts(self.folder / "prompts")
-        if adapters is None:
-            adapters = {role: adapter(setup["models"][role], setup) for role in ("player", "referee")}
+        if self.record.read_only:
+            adapters = {}
+        elif adapters is None:
+            adapters = dict.fromkeys(("player", "referee"), adapter(setup))
         self.calls = Calls(setup, self.record, self.prompts, adapters, clock)
         self.histories: dict[str, replies.History] = {}
 
     def play(self):
         world = self.world
+        if world.setup["turn"]["chronicle_every"] <= 0:
+            raise ValueError("turn.chronicle_every must be greater than zero")
         try:
             self.record.notice("start")
             start(world)
+            # Check copied inputs before we spend a call. Keep them out of the first turn.
+            copied = {}
+            if world.setup["history"] and world.setup["years"] > 1:
+                copied = {me: self._read_history(me) for me in world.alive}
             for number in range(1, world.setup["years"] + 1):
-                if world.alive:
-                    self._play_year(number)
+                if not world.alive:
+                    break
+                world.year += 1
+                if number == 2:
+                    self._open_histories(copied)
+                self._play_year(number)
             world.step = "end"
             world.tell("end", "The run is complete." if world.alive else "Nobody is left.", readers=())
+            if self.record.read_only:
+                self.record.check_length(self.calls.count)
             self.record.commit()
         except (Stop, KeyboardInterrupt) as stop:
             self.record.notice(f"stop: {str(stop) or 'by hand'}")
@@ -47,9 +64,6 @@ class Run:
 
     def _play_year(self, number: int):
         world, setting = self.world, self.world.setup["turn"]
-        world.year += 1
-        if number == 2:
-            self._open_histories()
         world.step = "dispatch"
         texts = {me: dispatch.dispatch(world, me, self._library(me)) for me in world.alive}
         for count in range(1, setting["message_rounds"] + 1):
@@ -153,8 +167,9 @@ class Run:
         world = self.world
         world.step = "chronicle"
         public = dispatch.events(world, "public", first, world.year)
-        reply = self._ask_referee("chronicle", public, replies.Chronicle, partial(checks.chronicle, world),
-                                  first_year=first)  # fmt: skip
+        reply = self._ask_referee(
+            "chronicle", public, replies.Chronicle, partial(checks.chronicle, world, first), first_year=first
+        )
         lines = [f"{line.text} ({', '.join(f'#{number}' for number in line.cites)})" for line in reply.lines]
         chronicle = "\n".join([f"Chronicle of {first} to {world.year}, by the referee.", *lines])
         cited = [world.record.public[number] for line in reply.lines for number in line.cites]
@@ -167,38 +182,60 @@ class Run:
 
         world.step = "review"
         said = dispatch.statements(world, first)
-        for item in self._ask_referee("review", said, replies.Review, partial(checks.review, world)).mismatches:
+        review = self._ask_referee("review", said, replies.Review, partial(checks.review, world, first))
+        for item in review.mismatches:
             world.tell("mismatch", item.why, (), [item.statement, item.private_line], "referee", player=item.player)
 
     # ------------------------------------------------------------ history
 
-    def _open_histories(self):
+    def _read_history(self, me: str) -> replies.History:
+        """Check reused files before the first call. A replay compares them with the original events."""
+        path = self.folder / "history" / f"{me}.json"
+        setup = self.world.setup
+        try:
+            known = replies.read(replies.History, path.read_text(), self.calls.context)
+            if not self.record.read_only:
+                errors = checks.history(history.titles(setup, me), setup["start_year"], known)
+                if mistakes := "; ".join(errors):
+                    raise ValueError(mistakes)
+            return known
+        except (OSError, ValueError) as error:
+            raise Mismatch(f"invalid history for {me}: {error}") from error
+
+    def _open_histories(self, copied: dict[str, replies.History]):
         """Read the history folder of each player. In a first run, the referee writes them now."""
-        world, folder = self.world, self.folder / "history"
+        world = self.world
         world.step = "history"
-        if not world.setup["history"]:
-            self._write_histories(folder)
+        folders = copied or self._write_histories(self.folder / "history")
         for me in world.alive:
-            text = (folder / f"{me}.json").read_text()
-            self.histories[me] = known = replies.read(replies.History, text, self.calls.context)
+            self.histories[me] = known = folders[me]
             entries = [entry.model_dump() for entry in known.entries]
             world.tell("history folder", known.summary, [me], actor="referee", entries=entries)
 
-    def _write_histories(self, folder: Path):
+    def _write_histories(self, folder: Path) -> dict[str, replies.History]:
         world, setup, requests = self.world, self.world.setup, []
-        try:
-            history.save_pages(setup, folder / "pages")
-        except OSError as error:
-            raise Stop(f"a source page is not available: {error}") from error
+        pages = folder / "pages"
+        if not self.record.read_only:
+            try:
+                history.save_pages(setup, pages)
+            except OSError as error:
+                raise Stop(f"a source page is not available: {error}") from error
         for me in world.alive:
-            text = history.pages(setup, me, folder / "pages")
+            try:
+                text = history.pages(setup, me, pages)
+            except OSError as error:
+                raise Mismatch(f"cannot read the saved pages for {me}: {error}") from error
             check = partial(checks.history, history.titles(setup, me), setup["start_year"])
             requests.append(self._request(f"history {me}", "referee", "scribe", text, "history", replies.History, check,
                                           player=me))  # fmt: skip
-        for me, reply in zip(world.alive, self.calls.ask(world.year, requests), strict=True):
+        folders = dict(zip(world.alive, self.calls.ask(world.year, requests), strict=True))
+        for me, reply in folders.items():
             path = folder / f"{me}.json"
-            if not path.exists():
+            if not self.record.read_only and not path.exists():
                 path.write_text(reply.model_dump_json(indent=2))
+            elif self._read_history(me) != reply:
+                raise Mismatch(f"the history of {me} differs from the saved reply")
+        return folders
 
     def _library(self, me: str) -> str:
         return history.look_up(self.world, me, self.histories[me]) if me in self.histories else ""

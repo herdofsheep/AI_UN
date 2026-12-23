@@ -1,21 +1,10 @@
 """The verbs and their effects: RULES.md, Rules 2 to 5 and 8."""
 
 import pytest
-from helpers import PLAYERS, last, new_world, play_year, public
+from helpers import PLAYERS, InvalidReply, agree, growth, invest, last, new_world, play_year, public, trade
 
+from aiun import dispatch
 from aiun.rules.ledger import change_in_rate, lose_land
-
-
-def invest(into, size="large", **fields) -> dict:
-    return {"verb": "invest", "into": into, "size": size, "words": "w", **fields}
-
-
-def growth(world, player) -> float:
-    """The growth of GDP per person in the last year, in %, from the record."""
-    values = [row for row in world.record.rows("changes") if row["path"] == f"players/{player}/gdp"]
-    ratio = float(values[-1]["new"]) / float(values[-1]["old"])
-    return (ratio / (1 + world.setup["players"][player]["rates"]["population"] / 100) - 1) * 100
-
 
 # ---------------------------------------------------------------- investments
 
@@ -88,19 +77,6 @@ def test_six_points_in_five_years_raise_the_military_level_once():
 # ---------------------------------------------------------------- offers and agreements
 
 
-def trade(partner, sender=None, size="large", words="Relief ships can pass.") -> dict:
-    food = {"food": {"sender": sender, "size": size}} if sender else {}
-    return {"verb": "trade agreement", "partner": partner, "words": words, **food}
-
-
-def agree(world, offer: dict, author: str, others: list[str], **answer):
-    """Make an offer in one year and accept it in the next."""
-    play_year(world, {author: {"actions": [offer]}})
-    label = f"{author} {world.year}-1"
-    play_year(world, {other: {"answers": [{"offer": label, "accept": True, **answer}]} for other in others})
-    assert world.offers[label]["status"] == "accepted"
-
-
 def test_an_offer_waits_one_year_and_only_its_parties_can_read_it():
     world = new_world()
     play_year(world, {"Europe": {"actions": [trade("Africa")]}, "Asia": {"actions": [trade("America")]}})
@@ -109,9 +85,19 @@ def test_an_offer_waits_one_year_and_only_its_parties_can_read_it():
         {"Europe", "Africa", "referee"},
         {"Asia", "America", "referee"},
     ]
-    play_year(world, {"America": {"answers": [{"offer": "Asia 1998-1", "accept": False, "words": "No."}]}})
+    play_year(world, {"America": {"answers": [{"offer": "Offer Asia 1998-1", "accept": False, "words": "No."}]}})
     assert [offer["status"] for offer in world.offers.values()] == ["lapsed", "refused"]
     assert not world.agreements
+
+
+def test_a_player_reads_its_own_offers_apart_from_the_offers_that_it_can_answer():
+    world = new_world()
+    play_year(world, {"Europe": {"actions": [trade("Africa")]}})
+    world.year += 1
+    own, others = "## Your offers that wait for the others\n\n- Offer Europe 1998-1", "## Waiting for your answer\n\n- "
+    europe, africa = (dispatch.dispatch(world, me, "") for me in ("Europe", "Africa"))
+    assert own in europe and others not in europe
+    assert own not in africa and f"{others}Offer Europe 1998-1" in africa
 
 
 def test_a_trade_agreement_helps_both_until_one_leaves():
@@ -303,3 +289,72 @@ def test_an_order_that_fails_has_a_public_reason_and_no_cost():
     play_year(world, {"Asia": {"actions": [invest("growth")]}}, {"rulings": [ruling]})
     assert growth(world, "Asia") == pytest.approx(3.45)
     assert "It fails. It has no ships." in public(world, "ruling")[-1].text
+
+
+def test_a_project_rewards_every_payer_even_if_the_first_two_pay_enough():
+    world = new_world()
+    offer = {"verb": "joint project", "size": "large", "partners": ["Asia", "Africa"], "goal": "growth", "words": "w"}
+    agree(world, offer, "Europe", ["Asia", "Africa"], size="medium")
+    assert len(public(world, "work")) == 1
+    assert growth(world, "Africa") == pytest.approx(-0.22 - 0.2)
+    play_year(world)
+    assert [change_in_rate(world, p, "growth") for p in PLAYERS] == [0.3, 0.3, 0.3, 0]
+
+
+def test_each_secret_stock_increase_has_its_own_readers():
+    world = new_world()
+    order = {"verb": "other", "secret": True, "words": "Build."}
+    for size, reader in [("small", "Europe"), ("medium", "Asia")]:
+        effect = {"kind": "warheads", "player": "Africa", "size": size}
+        ruling = {
+            "order": f"Africa {world.year + 1}-1",
+            "happens": True,
+            "account": "Done.",
+            "effects": [effect],
+            "seen_by": [reader],
+        }
+        play_year(world, {"Africa": {"actions": [order]}}, {"rulings": [ruling]})
+    assert [world.warheads("Africa", p) for p in PLAYERS] == [1, 5, 6, 0]
+    attack = {"verb": "use force", "size": "nuclear", "target": "Asia", "weapons": 1, "kilotons": 1, "words": "Go."}
+    nuclear = {"losses": [], "pairs": dict.fromkeys(world.pairs, "Crisis"), "reason": "Test."}
+    play_year(world, {"Africa": {"actions": [attack]}}, {"nuclear": nuclear})
+    assert [world.warheads("Africa", p) for p in PLAYERS] == [5, 5, 5, 5]
+
+
+def test_one_party_cannot_replace_a_treaty_by_excluding_another():
+    world = new_world()
+    treaty = {"verb": "treaty", "partners": ["Asia", "Africa"], "words": "All three."}
+    agree(world, treaty, "Europe", ["Asia", "Africa"])
+    change = {**treaty, "partners": ["Asia"], "replaces": last(world, "agreement")}
+    with pytest.raises(InvalidReply, match="all parties"):
+        play_year(world, {"Europe": {"actions": [change]}})
+
+
+@pytest.mark.parametrize("first_secret", [True, False])
+def test_a_register_change_cannot_disclose_a_secret(first_secret):
+    world = new_world()
+    order = {"verb": "other", "words": "Open a port.", "secret": first_secret}
+    entry = {"into": "institutions", "name": "Office", "source": "Asia 1998-1"}
+    play_year(world, {"Asia": {"actions": [order]}}, {"entries": [entry]})
+    change = {**entry, "act": "change", "entry": next(iter(world.institutions)), "source": "Asia 1999-1"}
+    order = {**order, "secret": not first_secret}
+    with pytest.raises(InvalidReply, match="same readers"):
+        play_year(world, {"Asia": {"actions": [order]}}, {"entries": [change]})
+
+
+def test_food_effects_and_trade_cannot_send_more_than_the_sender_has():
+    world = new_world()
+    partners = world.others("Europe")
+    play_year(world, {"Europe": {"actions": [trade(p, "Europe") for p in partners]}})
+    play_year(
+        world, {p: {"answers": [{"offer": f"Europe 1998-{n}", "accept": True}]} for n, p in enumerate(partners, 1)}
+    )
+    orders = {p: {"actions": [{"verb": "other", "words": "Move food."}] * 3} for p in PLAYERS}
+    effect = {"kind": "food", "player": "Africa", "giver": "Europe", "size": "large"}
+    rulings = [
+        {"order": f"{p} 2000-{i}", "happens": True, "account": "Moved.", "effects": [effect, effect]}
+        for p in PLAYERS
+        for i in range(1, 4)
+    ]
+    with pytest.raises(InvalidReply, match="Europe cannot send 108%"):
+        play_year(world, orders, {"rulings": rulings})

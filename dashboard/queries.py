@@ -10,6 +10,7 @@ import re
 from collections import defaultdict
 from datetime import datetime
 from difflib import SequenceMatcher
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -37,19 +38,21 @@ class SavedRun:
         self.players: list[str] = list(self.setup["players"])
         record = Record(folder / "record.db", read_only=True)
         self.events, self.calls = record.saved_events(), record.rows("calls")
+        self.failures, self.reports = record.rows("failures"), record.rows("usage")
         self.changes, self.draws, self.notices = (record.rows(name) for name in ("changes", "draws", "notices"))
         self.years = [event.year for event in self.events if event.kind == "year complete"]
         self.finished = record.finished
-        self.worlds = _worlds(self.setup, record, [self.setup["start_year"], *self.years])
+        self.worlds = _worlds(self.setup, record, self.changes, {self.setup["start_year"], *self.years})
+        self.fixed_text = "\n".join(dispatch.Prompts(folder / "prompts").texts.values())
 
     def of_kind(self, *kinds: str, year: int | None = None) -> list[Event]:
-        return [event for event in self.events if event.kind in kinds and year in (None, event.year)]
+        return [e for e in self.events if e.kind in kinds and e.year in self.years and year in (None, e.year)]
 
 
-def _worlds(settings: dict, record: Record, years) -> dict[int, World]:
+def _worlds(settings: dict, record: Record, changes: list[dict], years) -> dict[int, World]:
     """The state of the world at the end of each of these years."""
     worlds = {}
-    for year, state in rebuild(record.rows("changes")).items():
+    for year, state in rebuild(changes).items():
         if year in years:
             world = worlds[year] = World(settings, record)
             world.year, world.state = year, state
@@ -70,7 +73,7 @@ def trend(run: SavedRun) -> dict[int, World]:
         world.year, turn = year, Turn({}, {})
         rules.settle(world, turn)
         rules.apply(world, turn)
-    return _worlds(world.setup, world.record, run.worlds)
+    return _worlds(world.setup, world.record, world.record.rows("changes"), run.worlds)
 
 
 def ledger(worlds: dict[int, World]) -> pd.DataFrame:
@@ -93,15 +96,17 @@ def marks(run: SavedRun) -> pd.DataFrame:
     """Wars and climate events for the timeline: when, where, what and how large (1 to 3)."""
     rows = []
     for event in run.events:
-        world, data = run.worlds.get(event.year), event.data
+        if event.year not in run.years:
+            continue
+        world, data = run.worlds[event.year], event.data
         match event.kind:
-            case "war" if world and world.wars[data["pair"]]["until"] is None:
+            case "war" if world.wars[data["pair"]]["until"] is None:
                 found = data["pair"].split("–"), "War between players", 3
             case "clash" if "pair" in data:
                 found = data["pair"].split("–"), "War between players", 1
             case "nuclear losses":
                 found = [data["player"]], "War between players", 3
-            case "war inside" if world and world.players[data["player"]]["internal_war_until"] >= event.year:
+            case "war inside" if world.players[data["player"]]["internal_war_until"] >= event.year:
                 found = [data["player"]], "War inside a region", 2
             case "climate event":
                 found = [data["player"]], "Climate event", ("minor", "major", "catastrophe").index(data["size"]) + 1
@@ -149,8 +154,14 @@ def dice(run: SavedRun) -> pd.DataFrame:
 # ---------------------------------------------------------------- one year
 
 
+def _first_step(run: SavedRun, reader: str) -> str:
+    if reader == "referee":
+        return "decision"
+    return "messages 1" if run.setup["turn"]["message_rounds"] else "orders"
+
+
 def dispatch_of(run: SavedRun, year: int, reader: str) -> str:
-    step = "decision" if reader == "referee" else "messages 1"
+    step = _first_step(run, reader)
     return next((c["dispatch"] for c in run.calls if (c["year"], c["step"], c["actor"]) == (year, step, reader)), "")
 
 
@@ -206,7 +217,7 @@ def _place(players, key: tuple[int, str, str]) -> tuple:
 def answers(run: SavedRun) -> list[tuple[dict, dict]]:
     """Each call with its last valid reply, in the order of the run."""
     absent = {(event.year, event.step, event.actor) for event in run.of_kind("absent")}
-    final = {(call["year"], call["step"], call["actor"]): call for call in run.calls}  # a later attempt comes last
+    final = {(c["year"], c["step"], c["actor"]): c for c in run.calls if c["year"] in run.years}
     valid = []
     for key in sorted(final.keys() - absent, key=lambda key: _place(run.players, key)):
         try:
@@ -258,6 +269,7 @@ COMMON = set(
 )
 
 
+@lru_cache(maxsize=32)
 def phrases(run: SavedRun, most: int = 60) -> pd.DataFrame:
     """Names of two words, and longer phrases, that come back: who used each one first, and who used it later.
 
@@ -265,26 +277,26 @@ def phrases(run: SavedRun, most: int = 60) -> pd.DataFrame:
     A phrase from the prompts or the goals does not count.
     """
     goals = [goal for player in run.setup["players"].values() for goal in player["goals"]]
-    known = " ".join([*goals, *(call["system"] + call["prompt"] for call in run.calls[:1])]).lower()
+    known = " ".join([*goals, run.fixed_text]).lower()
     uses, form = defaultdict(dict), {}
     for row in said(run).itertuples():
         words = re.findall(r"[^\W_]+(?:[’'-][^\W_]+)*", row.words)
-        for size in range(2, 9):
-            for place in range(len(words) - size + 1):
-                part = words[place : place + size]
-                if sum(word.lower() not in COMMON for word in part) < 2 or {part[0].lower(), part[-1].lower()} & COMMON:
-                    continue
-                if size == 2 and not all(word[0].isupper() for word in part):
-                    continue
+        ends = [place for place, word in enumerate(words) if word.lower() not in COMMON]
+        for first, last in ((a, b) for a in ends for b in ends if a < b < a + 8):
+            part = words[first : last + 1]
+            if len(part) > 2 or all(word[0].isupper() for word in part):
                 key = " ".join(part).lower()
                 form.setdefault(key, " ".join(part))
                 uses[key].setdefault((row.year, row.player), row.step)
-    rows, kept = [], []
+    rows, kept = [], defaultdict(list)  # the kept phrases with each word
     for key in sorted(uses, key=len, reverse=True):
         found = uses[key]
-        if len(found) < 2 or key in known or any(key in long and found.keys() <= uses[long].keys() for long in kept):
+        if len(found) < 2 or key in known:
             continue
-        kept.append(key)
+        if any(key in long and found.keys() <= uses[long].keys() for long in kept[key.split()[0]]):
+            continue
+        for word in {*key.split()}:
+            kept[word].append(key)
         ((start, _), step), *_ = found.items()
         first = [player for (year, player), when in found.items() if (year, when) == (start, step)]
         later = dict.fromkeys(player for _, player in found if player not in first)
@@ -315,6 +327,8 @@ def story(run: SavedRun, numbers: list[str]) -> list[Event]:
     own |= {cause for event in run.events if event.id in own for cause in event.because}
     chain, found = set(own), []
     for event in run.events:
+        if event.year not in run.years:
+            continue
         about = {event.id, *event.because, *map(public.get, re.findall(r"#(\d+)", event.text))}
         if event.kind in apart or not about & (own if event.kind in people else chain):
             continue
@@ -322,6 +336,13 @@ def story(run: SavedRun, numbers: list[str]) -> list[Event]:
         if event.kind not in people:
             chain.add(event.id)
     return found
+
+
+def mentions(run: SavedRun, number: str) -> list[Event]:
+    """The event with this public number, and each other event that names it."""
+    name = re.compile(rf"#{number}\b")
+    found = [event for event in run.events if str(event.public) == number or name.search(event.text)]
+    return [event for event in found if event.kind != "reading"]
 
 
 REGISTERS = ("offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes", "wars",
@@ -338,7 +359,11 @@ def register_log(run: SavedRun) -> pd.DataFrame:
         register = path[-1] if path[0] == "players" else path[0]
         for number in json.loads(row["because"]) if register in REGISTERS else []:
             changed[number][register] = True
-    rows = [(e.year, _name(e), ", ".join(changed[e.id]), e.text) for e in run.events if e.id in changed]
+    rows = [
+        (e.year, _name(e), ", ".join(changed[e.id]), e.text)
+        for e in run.events
+        if e.year in run.years and e.id in changed
+    ]
     return pd.DataFrame(rows, columns=["year", "number", "register", "what"])
 
 
@@ -408,6 +433,7 @@ def library(run: SavedRun) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+@lru_cache(maxsize=32)
 def leaks(run: SavedRun) -> pd.DataFrame:
     """Words in a reply that nobody could know in that year, from leaks.csv. A mark is a question and not proof."""
     with (HERE / "leaks.csv").open() as file:
@@ -425,32 +451,49 @@ def leaks(run: SavedRun) -> pd.DataFrame:
 
 def sizes(run: SavedRun, reader: str) -> pd.DataFrame:
     """The words in each part of what the referee or a player reads. One row for each part, one column for each year."""
-    step, rows = "decision" if reader == "referee" else "messages 1", []
+    step, rows = _first_step(run, reader), []
     for call in run.calls:
         if call["step"] == step and call["attempt"] == 1:
             parts = re.split(r"^## (.+)$", call["dispatch"], flags=re.MULTILINE)
-            names = [re.sub(r" at the end of \d+", "", name) for name in parts[1::2]]
-            texts = {"System prompt": call["system"], **dict(zip(names, parts[2::2], strict=True)),
-                     "Question": call["prompt"]}  # fmt: skip
-            rows += [(call["year"], call["actor"], part, len(text.split())) for part, text in texts.items()]
+            sections = [("System prompt", call["system"]), ("Dispatch title", parts[0]), ("Question", call["prompt"])]
+            for title, body in zip(parts[1::2], parts[2::2], strict=True):
+                name = re.sub(r" at the end of \d+", "", title)
+                sections.append((name, f"## {title}\n{body}"))
+            rows += [(call["year"], call["actor"], part, len(text.split())) for part, text in sections]
     table = pd.DataFrame(rows, columns=["year", "actor", "part", "words"])
     total = table.pivot_table("words", "part", "year", "sum", 0, sort=False)
     return total / table.groupby("year")["actor"].nunique()  # the mean of the players
 
 
+LIMITS = ("window ends", "share used", "week ends", "weekly share", "paid use")
 TIMES = ("year", "step", "actor", "attempt", "model", "started", "seconds", "tokens in", "tokens reused", "tokens out",
-         "window ends", "share used")  # fmt: skip
+         *LIMITS, "failure")  # fmt: skip
+
+
+def _limits(text: str | None) -> list:
+    report = json.loads(text or "null") or {}
+    windows = report.get("unifiedWindows") or {}
+    limits = []
+    for name in ("five_hour", "seven_day"):
+        window = windows.get(name) or windows.get(f"chatgpt_{name}") or {}
+        end = window.get("resetsAt")
+        limits.extend([_london(end) if end else "unknown", window.get("utilization")])
+    return [*limits, report.get("isUsingOverage")]
+
+
+def reports(run: SavedRun) -> pd.DataFrame:
+    """Every report, even if the same call gave another one later."""
+    rows = [(_london(row["time"]), *_limits(row["report"])) for row in run.reports]
+    return pd.DataFrame(rows, columns=["received", *LIMITS])
 
 
 def times(run: SavedRun) -> pd.DataFrame:
-    """One row for each call: its time, its tokens and the state of the five-hour limit after it."""
+    """One row for each call, with both usage windows of the account that it uses."""
     rows = []
-    for call in run.calls:
-        usage = json.loads(call["usage_after"] or "null") or {}
-        window = usage.get("unifiedWindows", {}).get("five_hour", {})
+    for call in sorted([*run.calls, *run.failures], key=lambda call: call["started"]):
         rows.append((*(call[name] for name in ("year", "step", "actor", "attempt", "model")), _london(call["started"]),
                      *(call[name] for name in ("seconds", "tokens_in", "tokens_cached", "tokens_out")),
-                     _london(window["resetsAt"]) if window else "unknown", window.get("utilization")))  # fmt: skip
+                     *_limits(call["usage_after"]), call.get("failure", "")))  # fmt: skip
     return pd.DataFrame(rows, columns=TIMES)
 
 
@@ -460,11 +503,12 @@ def totals(run: SavedRun, by: str) -> pd.DataFrame:
     parts = [(str(name), part) for name, part in calls.groupby(by, sort=False)] + [("all", calls)]
     rows = []
     for name, part in parts if len(calls) else []:
-        tokens = [part[kind].sum(min_count=1) for kind in ("tokens in", "tokens reused", "tokens out")]
+        tokens = [part[kind].sum(min_count=len(part)) for kind in ("tokens in", "tokens reused", "tokens out")]
+        peaks = [part[column].max() for column in ("share used", "weekly share")]
         rows.append([name, f"{len(part):,}", f"{part['seconds'].sum() / 60:,.1f}",
                      *("unknown" if pd.isna(count) else f"{count:,.0f}" for count in tokens),
-                     "unknown" if part["share used"].isna().all() else f"{part['share used'].max():.0%}"])  # fmt: skip
-    columns = [by, "calls", "minutes", "tokens in", "tokens reused", "tokens out", "most of the limit used"]
+                     *("unknown" if pd.isna(share) else f"{share:.0%}" for share in peaks)])  # fmt: skip
+    columns = [by, "calls", "call minutes", "tokens in", "tokens reused", "tokens out", "five-hour peak", "weekly peak"]
     return pd.DataFrame(rows, columns=columns)
 
 
@@ -520,7 +564,7 @@ def _exchanges(run: SavedRun) -> dict[tuple, tuple[str, str]]:
     return {
         key: (f"{call['system']}\n{call['dispatch']}\n{call['prompt']}", replies.get(key, "no valid reply"))
         for call in run.calls
-        if call["attempt"] == 1 and (key := (call["year"], call["step"], call["actor"]))
+        if call["year"] in run.years and call["attempt"] == 1 and (key := (call["year"], call["step"], call["actor"]))
     }
 
 

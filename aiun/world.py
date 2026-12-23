@@ -82,21 +82,23 @@ class World:
 
     def in_force(self, kind: str | None = None, *parties: str) -> dict[str, dict]:
         """The agreements, of one kind or of all, that hold this year and include these parties."""
+        alive, required = set(self.alive), set(parties)
         return {
             number: item
             for number, item in self.agreements.items()
-            if item["kind"] == (kind or item["kind"])
+            if (kind is None or item["kind"] == kind)
             and item["status"] == "in force"
             and self.year <= (item["until"] or self.year)
-            and set(parties) <= set(item["parties"])
-            and len(set(item["parties"]) & set(self.alive)) > 1
+            and required.issubset(item["parties"])
+            and len(alive.intersection(item["parties"])) > 1
         }
 
     def restrictions_in_force(self) -> dict[str, dict]:
+        alive = set(self.alive)
         return {
             number: item
             for number, item in self.restrictions.items()
-            if item["status"] == "in force" and {item["author"], item["target"]} <= set(self.alive)
+            if item["status"] == "in force" and {item["author"], item["target"]} <= alive
         }
 
     def displaced(self, player: str) -> float:
@@ -106,8 +108,12 @@ class World:
     def warheads(self, player: str, reader: str = "all") -> int:
         """The stock that a reader knows of. Weapons that nobody noticed are not in the public number."""
         p = self.players[player]
-        knows = reader in (player, "referee", *p["secret_known_by"])
-        return p["warheads"] + p["secret_warheads"] * knows
+        if reader in (player, "referee"):
+            return p["warheads"] + p["secret_warheads"]
+        batches = p["secret_known_by"]
+        if batches and isinstance(batches[0], str):  # earlier records kept only the combined reader list
+            return p["warheads"] + p["secret_warheads"] * (reader in batches)
+        return p["warheads"] + sum(batch["count"] for batch in batches if reader in batch["readers"])
 
     def value(self, player: str, name: str) -> float | None:
         """A public ledger value under the name that the players use, for tables and promises."""

@@ -7,7 +7,7 @@ import time
 from functools import partial
 
 import pytest
-from helpers import FIRST, PLAYERS, ROOT, Clock, call, facts, found, new_run, played
+from helpers import FIRST, PLAYERS, ROOT, Clock, call, facts, found, new_run, played, window
 
 from aiun import setup
 from aiun.__main__ import main
@@ -83,25 +83,25 @@ def test_a_bad_reply_gets_one_correction_and_both_stay_in_the_record(tmp_path):
         '{"messages": [{"to": "all", "text": "1"}, {"to": "all", "text": "2"}, {"to": "all", "text": "3"}]}',
     ],
 )
-def test_two_bad_replies_count_as_silence(tmp_path, bad):
+def test_three_bad_replies_count_as_silence(tmp_path, bad):
     script = {"1998 messages 1 Asia": bad, "1998 messages 1 Asia again": bad, "1998 messages 1 Africa": GOOD}
     run = played(tmp_path, script=script, years=1)
     assert [event.actor for event in found(run, "message")] == ["Africa"]
     assert [(event.actor, event.readers) for event in found(run, "absent")] == [("Asia", ())]
 
 
-def test_the_run_stops_after_two_bad_replies_of_the_referee_and_can_ask_again(tmp_path):
+def test_the_run_stops_after_three_bad_replies_of_the_referee_and_can_ask_again(tmp_path):
     run = new_run(tmp_path, script={f"1998 decision referee{again}": "No." for again in ("", " again")}, years=1)
-    with pytest.raises(Stop, match="two bad replies of the referee"):
+    with pytest.raises(Stop, match="3 bad replies of the referee"):
         run.play()
     replies = [answer["reply"] for answer in run.record.rows("calls") if answer["actor"] == "referee"]
-    assert replies == ["No.", "No."] and not found(run, "year complete")
+    assert replies == ["No."] * 3 and not found(run, "year complete")
     with pytest.raises(Stop, match="no reply of referee"):
         Run(run.folder, {}).play()
     referee = Sample({})
     resumed = Run(run.folder, {"player": referee, "referee": referee}, Clock())
     resumed.play()
-    assert resumed.record.finished and call(resumed, 1998, "decision", "referee", 3)
+    assert resumed.record.finished and call(resumed, 1998, "decision", "referee", 4)
     Run(run.folder, {}).play()
 
 
@@ -188,6 +188,26 @@ def test_a_replay_needs_no_model(stories):
         before = {table: run.record.rows(table) for table in ("events", "calls", "notices")}
         Run(run.folder, {}).play()
         assert before == {table: run.record.rows(table) for table in before}
+
+
+def test_a_replay_cannot_fill_gaps_in_an_incomplete_record(tmp_path):
+    run = new_run(tmp_path, "a")
+    run.calls.adapters = dict.fromkeys(("player", "referee"), Broken(run, 2))
+    with pytest.raises(Stop, match="no connection"):
+        run.play()
+    path = run.folder / "record.db"
+    before = path.read_bytes()
+    with pytest.raises(Stop, match="no reply"):
+        Run(run.folder, {}).play()
+    assert path.read_bytes() == before
+
+
+def test_a_replay_rejects_an_extra_draw(tmp_path):
+    run = new_run(tmp_path, years=1)
+    run.record.draw(1997, "unexpected", 0.5, {}, "none")
+    run.play()
+    with pytest.raises(Mismatch, match="table draws has 1"):
+        Run(run.folder, {}).play()
 
 
 @pytest.mark.parametrize(
@@ -334,10 +354,6 @@ def alerted(folder, alert: dict, last: bool, **options) -> tuple[Run, Alert]:
     return new_run(folder, adapters={"player": tool, "referee": tool}, clock=clock, years=1, sample={}), tool
 
 
-def window(name: str, share: float, hours: float) -> dict:
-    return {"unifiedWindows": {name: {"utilization": share, "resetsAt": Clock().now + hours * 3600}}}
-
-
 @pytest.mark.parametrize("last", [False, True], ids=["alert first", "alert last"])
 @pytest.mark.parametrize("others", [None, {}], ids=["calm replies", "replies with no report"])
 @pytest.mark.parametrize(
@@ -380,3 +396,94 @@ def test_the_run_stops_after_one_call_if_nothing_shows_the_limits(tmp_path):
     with pytest.raises(Stop, match="no report of the usage limits"):
         run.play()
     assert len(tool.times) == len(run.record.rows("calls")) == 1
+
+
+def test_a_single_stream_can_report_two_limits_and_a_calm_final_state(tmp_path):
+    from aiun.models import Claude
+
+    clock = Clock()
+    reports = [
+        window("five_hour", 0.8, 2),
+        window("seven_day", 0.95, 72),
+        window("five_hour", 0.1, 2),
+    ]
+    stream = "\n".join(json.dumps({"type": "rate_limit_event", "rate_limit_info": report}) for report in reports)
+    seen = []
+
+    def tool(name, *args):
+        seen.append(name)
+        return Claude.read(stream, "interrupted")
+
+    adapters = dict.fromkeys(("player", "referee"), tool)
+    run = new_run(tmp_path, adapters=adapters, clock=clock)
+    for _ in range(2):
+        with pytest.raises(Stop, match="95% of the seven-day limit"):
+            run.play()
+        assert len(seen) == 1
+        assert run.record.usage_reports() == reports
+        run = Run(run.folder, adapters, clock)
+
+
+@pytest.mark.parametrize("report", [None, {"unifiedWindows": {}}, window("five_hour", 0.4, 2)])
+@pytest.mark.parametrize("failure", ["", "incomplete stream"])
+def test_a_claude_call_needs_both_limits_even_on_failure(tmp_path, report, failure):
+    seen = []
+
+    def tool(name, model, *args):
+        seen.append(name)
+        return Answer(reply='{"messages":[]}', model=model, usage=report, failure=failure)
+
+    run = new_run(tmp_path, adapters={"player": tool}, models={"player": "claude-sonnet-5-6"})
+    with pytest.raises(Stop, match="both windows"):
+        run.play()
+    assert len(seen) == 1
+    assert run.record.usage_reports() == ([report] if report else [])
+
+
+def test_a_resume_of_a_finished_run_cannot_create_a_model_tool(stories, monkeypatch):
+    run = stories["a"]
+    path = run.folder / "record.db"
+    before = path.read_bytes()
+    monkeypatch.setattr("aiun.run.adapter", None)
+    resumed = Run(run.folder)
+    resumed.play()
+    assert resumed.record.read_only and path.read_bytes() == before
+
+
+def test_an_invalid_chronicle_interval_fails_before_the_first_call(tmp_path):
+    run = new_run(tmp_path, turn={"chronicle_every": 0})
+    with pytest.raises(ValueError, match="chronicle_every"):
+        run.play()
+    assert run.record.rows("calls") == []
+
+
+def test_the_replay_checks_the_model_as_well_as_the_prompt(tmp_path):
+    run = played(tmp_path, years=1)
+    path = run.folder / "setup.json"
+    settings = json.loads(path.read_text())
+    settings["models"]["player"] = "different"
+    path.write_text(json.dumps(settings))
+    with pytest.raises(Mismatch, match="model of Europe"):
+        Run(run.folder, {}).play()
+
+
+def test_a_missing_later_report_stops_before_the_next_round_and_keeps_the_replies(tmp_path):
+    clock = Clock()
+    model = "claude-sonnet-5-6"
+    complete = Limited(clock)
+    names = []
+
+    def tool(name, *request):
+        names.append(name)
+        answer = complete(name, *request)
+        if name == "1998 messages 1 Asia":
+            answer.usage = None
+        return answer
+
+    run = new_run(tmp_path, years=1, adapters={"player": tool}, models={"player": model}, clock=clock)
+    with pytest.raises(Stop, match="both windows"):
+        run.play()
+    assert names[0] == "1998 messages 1 Europe"
+    assert set(names) == {f"1998 messages 1 {player}" for player in PLAYERS}
+    assert len(run.record.rows("calls")) == 4
+    assert len(run.record.rows("usage")) == 3

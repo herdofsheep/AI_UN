@@ -10,6 +10,7 @@ from helpers import FIRST, PLAYERS, call, found, new_run, played
 
 from aiun import checks, history, replies, setup
 from aiun.calls import Stop
+from aiun.record import Mismatch
 from aiun.run import Run
 
 PAGE = (
@@ -53,6 +54,9 @@ def test_the_referee_writes_the_folders_after_turn_1_and_a_later_run_can_use_the
     assert not [row for row in second.record.rows("calls") if row["step"].startswith("history")]
     monkeypatch.setattr(history, "_wikipedia", None)  # a replay reads no page again
     Run(run.folder, {}).play()
+    (folder / "pages" / "Cold War.txt").unlink()
+    with pytest.raises(Mismatch, match="saved pages"):
+        Run(run.folder, {}).play()
 
 
 def test_a_page_that_is_not_available_stops_the_run(tmp_path, monkeypatch):
@@ -143,7 +147,7 @@ def test_an_event_of_the_run_becomes_a_precedent_when_it_leaves_the_dispatch(tmp
 
 
 def test_a_dispatch_holds_600_words_of_entries_at_most(tmp_path):
-    long = {**FOLDER["entries"][0], "text": "grain " * 149, "subjects": ["grain"]}
+    long = {**FOLDER["entries"][0], "source": history.DATA, "text": "grain " * 149, "subjects": ["grain"]}
     folder = {"summary": "", "entries": [{**long, "title": f"Law {n}"} for n in range(9)]}
     run = new_run(
         tmp_path, script={"1998 messages 1 Asia": {"messages": [{"to": "all", "text": "Send grain."}]}}, years=2
@@ -186,7 +190,7 @@ def test_every_player_reads_the_chronicle_and_the_objections_from_then_on(tmp_pa
 @pytest.mark.parametrize("line", [{"text": "Peace.", "cites": [99]}, {"text": "Peace.", "cites": []}])
 def test_a_chronicle_needs_public_numbers_that_exist(tmp_path, line):
     script = {f"2002 chronicle referee{again}": {"lines": [line]} for again in ("", " again")}
-    with pytest.raises(Stop, match="two bad replies of the referee"):
+    with pytest.raises(Stop, match="3 bad replies of the referee"):
         played(tmp_path, script=script)
 
 
@@ -197,3 +201,40 @@ def test_two_readings_of_one_old_case_stay_in_the_record_and_change_no_number(tm
     claims = [event.text for event in found(cited, "message", 2001)]
     assert len(claims) == 2 and all("1949" in text for text in claims)
     assert cited.world.ledgers == plain.world.ledgers
+
+
+@pytest.mark.parametrize(
+    "change, reason",
+    [({"year": 2008}, "last year is 1997"), ({"source": "An invented book"}, "needs one of these sources")],
+)
+def test_reused_history_must_pass_the_same_checks_before_any_call(tmp_path, change, reason):
+    run = new_run(tmp_path)
+    path = run.folder / "history" / "Asia.json"
+    content = json.loads(path.read_text())
+    content["entries"][0].update(change)
+    path.write_text(json.dumps(content))
+    with pytest.raises(Mismatch, match=reason):
+        run.play()
+    assert run.record.rows("calls") == []
+
+
+def test_a_search_cannot_claim_that_a_missing_entry_was_supplied(tmp_path):
+    script = {"1998 diary Asia": {"searches": ["Bandung Conference"]}}
+    run = played(tmp_path, years=2, words={"entries": 2}, script=script)
+    assert "no entry fits" in library(run, 1999, "Asia")
+    assert found(run, "reading")[1].data["entries"] == []
+
+
+@pytest.mark.parametrize("wrong", ["year", "kind", "window"])
+def test_a_mismatch_needs_a_message_and_its_own_years_private_line(wrong):
+    from helpers import new_world
+
+    world = new_world()
+    world.year = 1998 if wrong == "window" else 2003
+    statement = world.tell("declaration" if wrong == "kind" else "message", "Open.", actor="Europe")
+    world.year += int(wrong == "year")
+    line = world.tell("private line", "Close.", ["Europe", "review"], actor="Europe")
+    item = replies.Mismatch.model_construct(
+        player="Europe", statement=statement.id, private_line=line.id, why="Opposite."
+    )
+    assert list(checks.review(world, 2003, replies.Review(mismatches=[item])))

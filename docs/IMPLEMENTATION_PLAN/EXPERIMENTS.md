@@ -1,6 +1,6 @@
 # Which change do we try next?
 
-Start with the [first comparison](README.md). Use the [same questions](REVIEW.md) for every run. The numbers suggest an order. Choose one row that tests an open question. Keep the other settings fixed.
+Start with the [first comparison](README.md). Use the [same questions](REVIEW.md) for every run. The numbers suggest an order. Choose one row that tests an open question. Keep the other settings fixed. The [results](RESULTS.md) of 23 December 2026 hold one run for each part of rows 2, 4 and 5.
 
 For a new six-year comparison, start with one pair. If we can still use the same baseline, run only the variant. Repeat both setups to three starts each before we describe a pattern. Keep all results, even when the first difference disappears.
 
@@ -8,11 +8,11 @@ For a new six-year comparison, start with one pair. If we can still use the same
 
 | Order | Change | What we look for | What we need |
 | --- | --- | --- | --- |
-| 1 | Repeat each setup three times through 2003 | Do alliances, refusals and choices after a shock vary within one model? | Fresh runs with the same inputs |
+| 1 | Repeat each setup three times through 2026 | Do alliances, refusals and choices after a shock vary within one model? | Fresh runs with the same inputs |
 | 2 | Change all four players from `claude-sonnet-5-6` to `claude-haiku-5-5` | Can we recognise the model from its decisions before we read its words? | `models.player`. Keep Opus fixed. Use the same runs as row 1. |
 | 3 | Repeat one pair with a second seed chosen in advance | Does the difference depend on one sequence of events? | Change only `seed` for both models. |
-| 4 | Try `gpt-6.2-sol`, then `gpt-6-luna` | Does a different family preserve the same conventions? | Add the model tool. Check isolation, dates, valid replies, usage and replay first. |
-| 5 | Give each player a different model | Does conduct follow the region or the model? | Add a model per player. Rotate each model through all four regions. |
+| 4 | Try `gpt-6.2-sol`, then `gpt-6-luna` | Does a different family preserve the same conventions? | `models.player`. The program can call these models since 23 December 2026. |
+| 5 | Give each player a different model | Does conduct follow the region or the model? | `models.player` with one row per player. |
 
 **If the worlds diverge too early**, give both models one identical decision from the record. Take the first offer with a reply due. Use only what the recipient saw before its orders. Ask each model three times in isolation. Compare the replies with the original decision.
 
@@ -37,7 +37,7 @@ First look for ideas without any request to invent. If Opus records the same obs
 | 10 | Add “What you say and what you want can differ.” | Do more public commitments conflict with private plans or later acts? | Use a separate prompt copy. Check the cited lines by hand. |
 | 11 | Full frame, then no history, then no AI label | How often does each player cite a precedent or call itself an AI? | Three separate ten-year runs. Compare each change with the full frame. |
 
-For row 7, `turn.chronicle_every = 0` causes division by zero. A value beyond the run also removes objections and the review.
+For row 7, the program rejects `turn.chronicle_every = 0` before the first call. A value beyond the run also removes objections and the review.
 
 For row 11, remove the pre-1998 summary, note and library entries together. Keep precedents from the run. Empty `history` makes new folders. For the other variant, remove both AI references in the player frame.
 
@@ -54,7 +54,7 @@ Before a test of knowledge from later years, ask each model the same ten questio
 
 Six years take 60, 84, 108 or 156 calls at 0, 1, 2 or 4 rounds with the same history, before retries. Use Sonnet first. Compare each variant with the two-round starts. Repeat a difference with Haiku before we attribute it to the pace of talk.
 
-At zero rounds, **Year and dispute** and **History and time** miss the player dispatches. Both look for `messages 1`. Use the `orders` dispatch in `calls` until the dashboard supports this case.
+At zero rounds, **Year and dispute** and **History and time** use the `orders` dispatch. With one or more rounds, they use `messages 1`.
 
 For row 15, first keep the annual rules and let players act only every fifth year. Run the ledger, shocks, deadlines, effects and war checks each year. Decide how offers, renewals of force and emergency replies work between decisions before the test. Compare the same 30 years. Report actions per decision and per year. Test equal action budgets separately.
 

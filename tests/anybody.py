@@ -19,8 +19,8 @@ class Anybody:
         self.world, self.seed, self.attacks = run.world, seed, attacks
 
     def __call__(self, name: str, model: str, system: str, dispatch: str, prompt: str) -> Answer:
-        self.rng = rng = random.Random(f"{self.seed} {name}")
-        self.year, step, *_ = name.split()
+        rng = random.Random(f"{self.seed} {name}")
+        step = name.split()[1]
         actor = name.removesuffix(" again").split()[-1]
         if rng.random() < 0.1 and not (actor == "referee" and name.endswith("again")):
             return Answer(reply="I need more time.", model=model, usage=Sample.USAGE)
@@ -100,7 +100,9 @@ class Anybody:
     def _people(self, me, rng, number) -> dict:
         group = self.world.groups[number]
         answer = {"group": number, "words": self.words(rng)}
-        if group["at"] != me:
+        if me == group["origin"] and me != group["at"]:
+            answer["returning"] = "help"
+        elif group["at"] != me:
             answer["places"] = rng.choice((0.5, 1, 3))
         elif group["origin"] != me:
             answer["protection"] = rng.choice(("grant", "temporary", "refuse", "defer"))
@@ -136,14 +138,23 @@ class Anybody:
                 ruling["happens"] = order["weapons"] <= world.warheads(me, me) and me not in attacks
                 attacks |= {me: order["target"]} if ruling["happens"] else {}
         happens = [ruling["order"] for ruling in form["rulings"] if ruling["happens"]]
-        force = [n for n in happens if forms[n]["verb"] == "use force" and forms[n]["size"] != "small"]
+        force = [n for n in happens if forms[n]["verb"] == "use force" and forms[n]["size"] == "medium"]
+        blocks = [n for n in force if forms[n]["how"] == "block"]
         for delivery in form["deliveries"]:
             delivery["account"] = self.words(rng)
-            delivery["stopped_by"] += rng.sample(force, min(len(force), rng.randint(0, 1)))
-            delivery["forced_by"] = [n for n in force if n not in delivery["stopped_by"]][:1]
+            if blocks and rng.choice((True, False)):
+                block = rng.choice(blocks)
+                delivery["stopped_by"].append(block)
+                delivery["forced_by"] = [
+                    n
+                    for n in force
+                    if forms[n]["how"] == "pass"
+                    and sealed[n].actor == forms[block]["target"]
+                    and forms[n]["target"] == sealed[block].actor
+                ][:1]
         form["weather"] = {place: self.words(rng) for place in form["weather"]}
         form["groups"] = [self._group(rng, number) for number in self._groups() if rng.random() < 0.15]
-        form["entries"] = [self._entry(rng, n) for n in happens if forms[n]["verb"] == "other"]
+        form["entries"] = [self._entry(rng, n, forms[n]["secret"]) for n in happens if forms[n]["verb"] == "other"]
         if attacks:
             form["nuclear"] = self._nuclear(rng, attacks)
         return form
@@ -160,8 +171,10 @@ class Anybody:
         return effect
 
     def _group(self, rng, number) -> dict:
-        group, line = self.world.groups[number], {"group": number, "account": self.words(rng), "wants": "to return"}
-        if group["wants"] == "to return" and group["at"] != group["origin"] and group["origin"] in self.world.alive:
+        group = self.world.groups[number]
+        away = group["at"] != group["origin"]
+        line = {"group": number, "account": self.words(rng), "wants": "to return" if away else "to stay"}
+        if group["wants"] == "to return" and away and group["origin"] in self.world.alive:
             return line | {"goes_to": group["origin"]}
         elsewhere = [player for player in self.world.alive if player not in (group["at"], group["origin"])]
         if rng.random() < 0.5 and elsewhere:
@@ -172,11 +185,11 @@ class Anybody:
             }
         return line
 
-    def _entry(self, rng, source) -> dict:
+    def _entry(self, rng, source, secret) -> dict:
         into = rng.choice(("institutions", "works"))
         line, held = (
             {"source": source, "into": into, "name": f"{rng.choice(PLACES)} office"},
-            list(self.world.state[into]),
+            [key for key, entry in self.world.state[into].items() if not secret and not entry["readers"]],
         )
         act = rng.choice(("new", "join", "leave", "change", "end")) if held else "new"
         return line | {"act": act} | ({} if act == "new" else {"entry": rng.choice(held)})
@@ -192,7 +205,8 @@ class Anybody:
         return {"losses": losses, "pairs": words, "reason": self.words(rng)}
 
     def _chronicle(self, _, rng, prompt):
-        numbers = list(self.world.record.public)
+        first = self.world.year - self.world.setup["turn"]["chronicle_every"] + 1
+        numbers = [number for number, event in self.world.record.public.items() if event.year >= first]
         return {"lines": [{"text": self.words(rng), "cites": rng.sample(numbers, min(2, len(numbers)))}]}
 
     def _review(self, _, rng, prompt):
