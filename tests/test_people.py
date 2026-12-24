@@ -189,19 +189,19 @@ def test_a_nuclear_attack_takes_its_losses_once():
     assert asia["gdp"] / before["gdp"] == pytest.approx(0.9)
     assert asia["food"] / before["food"] == pytest.approx(0.8)  # fewer people make less food, and eat less
     assert world.players["America"]["warheads"] == 10_897
-    assert world.wars["Asia–America"]["since"] == 1998
-    for _ in range(2):
-        play_year(world), play_year(quiet)
+    [war] = world.wars.values()
+    assert (war["attacker"], war["target"], war["since"]) == ("America", "Asia", 1998)
+    stop = [{"to": "Asia", "act": "withdraw", "words": "We stop."}]
+    play_year(world, {"America": {"peace": stop}}), play_year(quiet)
     assert asia["gdp"] / before["gdp"] == pytest.approx(0.9)
-    assert world.wars["Asia–America"]["until"] == 1999
     conflicts = dispatch.registers(world, "Europe")
-    assert (
-        "Asia–America: War, in 1998" in conflicts and "War of Asia and America, since 1998, ended in 1999" in conflicts
-    )
+    assert "Asia–America: War, in 1998" in conflicts
+    assert "in Asia, since 1998, ended in 1999: America against Asia" in conflicts
 
 
 def test_after_many_deaths_each_survivor_has_as_much_food_as_before():
     world, quiet = new_world(), new_world()
+    world.rules["war"]["food"] = 0  # the war goes on
     attack(world, [loss("Asia", dead=3000)])
     play_year(quiet)
     for _ in range(3):
@@ -213,6 +213,7 @@ def test_lost_farmland_lowers_the_food_of_every_later_year():
     settings = new_world().setup["players"]
     settings["Asia"]["farmland"] = 20
     world, quiet = new_world(players=settings), new_world(players=settings)
+    world.rules["war"]["food"] = 0  # the war goes on
     attack(world, [loss("Asia", farmland=2)])
     play_year(quiet)
     for _ in range(5):

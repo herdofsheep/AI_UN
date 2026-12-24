@@ -20,6 +20,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent.parent
+VERSION = 2  # of the rules. A run file names it, and a run folder of another version uses its own copy of the code
 LONDON = ZoneInfo("Europe/London")
 
 
@@ -32,6 +33,10 @@ def read(path: Path) -> dict:
             setup[name] = str((path.parent / setup[name]).resolve())
     if base := setup.pop("base", None):
         setup = _merge(read(path.parent / base), setup)
+    if setup["version"] != VERSION:
+        raise ValueError(
+            f"this program plays version {VERSION} of the rules, and the run file asks for {setup['version']}"
+        )
     chosen = setup["models"]["player"]
     if isinstance(chosen, dict) and set(chosen) != set(setup["players"]):
         raise KeyError(f"models.player must name each player: {', '.join(setup['players'])}")

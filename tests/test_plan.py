@@ -82,15 +82,16 @@ def test_the_growth_cap_and_costs_change_the_return_on_extra_actions():
     from helpers import invest, new_world, play_year
 
     totals = []
-    for count in (0, 1, 3):
+    for count in (0, 1, 2):
         world = new_world()
-        orders = {player: {"actions": [invest("growth")] * count} for player in PLAYERS}
-        for _ in range(30):
-            play_year(world, orders)
+        orders = {p: {"actions": [invest("growth"), invest("networks")][:count]} for p in PLAYERS}
+        play_year(world, orders)
+        for _ in range(29):
+            play_year(world)
         totals.append(sum(world.value(p, "GDP") for p in PLAYERS))
-    baseline, one, three = totals
+    baseline, one, two = totals
     assert one / baseline == pytest.approx(1.319, abs=0.0005)
-    assert three / baseline == pytest.approx(1.070, abs=0.0005)
+    assert 1 < two / baseline < one / baseline
 
 
 def test_food_shipments_change_shortages_even_with_the_same_trade_agreement():

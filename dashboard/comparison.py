@@ -122,6 +122,9 @@ RESULTS = {  # the title of a count: the kind of its events, and a test of the e
     "clashes": ("clash", lambda data: "pair" in data),
     "wars inside a region": ("war inside", None),
     "nuclear attacks": ("nuclear attack", None),
+    "victories of an attacker": ("war", lambda data: data.get("result") == "attackers"),
+    "demands accepted": ("demand", None),
+    "new rules of the referee": ("rule", lambda data: data["act"] == "new"),
     "moves of displaced people": ("move", None),
     "moves by force": ("move", lambda data: data["how"] == "by force"),
     "orders that failed": ("ruling", lambda data: not data["happens"]),
@@ -146,8 +149,10 @@ def results(run: q.SavedRun, years) -> dict[str, int]:
     for title, (kind, test) in RESULTS.items():
         events = [event for event in run.of_kind(kind) if event.year in years]
         counts[title] = sum(test is None or test(event.data) for event in events)
-    wars = [event for event in run.of_kind("war") if event.year in years]  # a start or an end
-    counts["wars between players"] = sum(run.worlds[e.year].wars[e.data["pair"]]["since"] == e.year for e in wars)
+    wars = {(q.war_of(e), run.worlds[e.year].wars[q.war_of(e)]["since"]) for e in run.of_kind("war")}
+    counts["wars between players"] = sum(since in years for _, since in wars)
+    dead = sum(p.get("deaths", 0) for year in years if year in run.worlds for p in run.worlds[year].players.values())
+    counts["deaths from war, hunger, disasters and lost homes (million)"] = round(dead)
     return {name: int(count) for name, count in counts.items()}
 
 

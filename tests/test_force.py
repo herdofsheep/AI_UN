@@ -3,6 +3,8 @@
 import pytest
 from helpers import InvalidReply, agree, growth, last, new_world, play_year, public, trade
 
+from aiun.rules.war import between
+
 ESCORT = {"verb": "use force", "size": "medium"}
 
 
@@ -19,7 +21,8 @@ def strike(target="Africa", **fields) -> dict:
 
 
 def large(target="Africa", **fields) -> dict:
-    return {"verb": "use force", "target": target, "size": "large", "words": "War.", **fields}
+    order = {"verb": "use force", "target": target, "size": "large", "words": "War."}
+    return order | {"aims": [{"aim": "tribute"}]} | fields
 
 
 def harbour(**changes):
@@ -77,7 +80,7 @@ def test_medium_force_over_the_same_matter_in_the_next_year_starts_a_war():
     world, number = harbour()
     meet(world, number)
     order(world, "Europe", sail(matter=number))
-    assert world.wars["Europe–Africa"]["since"] == 2001
+    assert [(w["attacker"], w["target"], w["since"]) for w in world.wars.values()] == [("Europe", "Africa", 2001)]
     war = public(world, "war")[0]
     assert [world.record.events[n - 1].data["order"] for n in war.because] == ["Europe 2001-1"]
 
@@ -87,7 +90,7 @@ def test_a_later_order_can_name_any_event_of_the_same_dispute(matter):
     world, number = harbour()
     meet(world, number)
     order(world, "Africa", block(matter=last(world, matter)))
-    assert "Europe–Africa" in world.wars
+    assert between(world, "Europe", "Africa")
 
 
 def test_a_quiet_year_a_new_matter_or_a_show_of_force_starts_no_war():
@@ -113,18 +116,20 @@ def test_a_strike_is_a_clash_even_if_the_other_side_gave_no_order():
     world = new_world()
     order(world, "America", strike("Asia"))
     order(world, "Asia", strike("America", matter=last(world, "clash")))
-    assert world.wars["Asia–America"]["since"] == 1999
+    [war] = world.wars.values()  # America used force first, so it is the attacker
+    assert (war["attacker"], war["since"]) == ("America", 1999)
 
 
-def test_large_force_starts_a_war_at_once():
+def test_large_force_starts_a_war_that_costs_most_where_it_happens():
     world = new_world()
     order(world, "Asia", large("America"))
-    assert world.wars["Asia–America"]["since"] == 1998
-    assert growth(world, "America") == pytest.approx(1.42 - 3)  # Very high
-    assert growth(world, "Asia") == pytest.approx(3.45 - 5)  # High, so the weaker side
-    lost = {(group["origin"], group["cause"]): group["size"] for group in world.groups.values()}
-    assert lost["Asia", "war with America"] == lost["America", "war with Asia"] == 2
-    assert lost["Asia", "hunger"] == pytest.approx(2.6, abs=0.01)  # 5% less food puts Asia below 2,500 kcal
+    [war] = world.wars.values()
+    assert (war["attacker"], war["target"], war["place"], war["since"]) == ("Asia", "America", "America", 1998)
+    assert growth(world, "America") == pytest.approx(1.42 - 3)
+    assert growth(world, "Asia") == pytest.approx(3.45 - 3)  # a weak attacker pays more, 3 points at most
+    assert growth(world, "Europe") == pytest.approx(2.00 - 0.3)  # lost trade
+    lost = {(group["origin"], group["cause"]) for group in world.groups.values()}
+    assert ("America", "war of Asia against America") in lost
 
 
 def test_two_wars_in_one_year_are_a_world_war():
@@ -136,22 +141,24 @@ def test_two_wars_in_one_year_are_a_world_war():
 # ---------------------------------------------------------------- the end of a war
 
 
-def test_war_damage_starts_in_the_first_year_and_stops_in_the_first_quiet_year():
+def test_a_war_goes_on_with_no_order_until_the_attacker_stops():
     world = new_world()
     order(world, "Europe", large())
-    order(world, "Europe", strike())
-    assert growth(world, "Africa") == pytest.approx(-0.22 - 5)
-    order(world, "Africa", {"verb": "use force", "target": "Europe", "size": "small", "words": "A parade."})
+    for _ in range(3):
+        play_year(world)
+        assert growth(world, "Africa") == pytest.approx(-0.22 - 3)
+        assert growth(world, "Europe") > 2.00 - 1  # the enemy is weak
+    play_year(world, {"Europe": {"peace": [{"to": "Africa", "act": "withdraw", "words": "We go home."}]}})
     assert growth(world, "Africa") == pytest.approx(-0.22)
-    assert world.wars["Europe–Africa"] == {"since": 1998, "until": 2000, "earlier": []}
+    [war] = world.wars.values()
+    assert (war["until"], war["result"]) == (2002, None) and not world.spoils
 
 
 def test_a_withdrawal_does_not_stop_the_other_side():
     world = new_world()
     order(world, "Europe", large())
-    retreat = {"peace": [{"to": "Europe", "act": "withdraw", "words": "We go home."}]}
-    play_year(world, {"Africa": retreat, "Europe": {"actions": [strike()]}})
-    assert public(world, "withdrawal") and world.wars["Europe–Africa"]["until"] is None
+    play_year(world, {"Africa": {"peace": [{"to": "Europe", "act": "withdraw", "words": "We stop."}]}})
+    assert public(world, "withdrawal") and between(world, "Europe", "Africa")
 
 
 def test_a_ceasefire_needs_both_sides_and_a_strike_breaks_it():
@@ -174,7 +181,7 @@ def test_one_side_can_offer_a_ceasefire_and_the_other_can_accept_it_a_year_later
     play_year(world, {"Africa": {"peace": [{"to": "Europe", "act": "ceasefire", "until": 2005, "words": "Stop."}]}})
     [label] = world.offers
     play_year(world, {"Europe": {"answers": [{"offer": label, "accept": True}]}})
-    assert world.in_force("ceasefire", "Europe", "Africa")
+    assert world.in_force("ceasefire", "Europe", "Africa") and not between(world, "Europe", "Africa")
     world.year = 2006
     assert not world.in_force("ceasefire")
 

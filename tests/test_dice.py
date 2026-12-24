@@ -14,8 +14,20 @@ def draws(world) -> dict:
 
 
 def test_an_action_can_change_a_chance_and_never_a_draw():
-    clean = {p: {"actions": [invest("clean energy")] * 3} for p in PLAYERS}
-    war = {"Asia": {"actions": [{"verb": "use force", "target": "America", "size": "large", "words": "War."}]}}
+    clean = {p: {"actions": [invest("clean energy")]} for p in PLAYERS}
+    war = {
+        "Asia": {
+            "actions": [
+                {
+                    "verb": "use force",
+                    "target": "America",
+                    "size": "large",
+                    "aims": [{"aim": "tribute"}],
+                    "words": "War.",
+                }
+            ]
+        }
+    }
     worlds = [new_world(chance=True) for _ in range(3)]
     for _ in range(30):
         for world, orders in zip(worlds, (None, clean, war), strict=True):
@@ -42,7 +54,9 @@ def test_the_world_can_have_a_catastrophe_with_the_effects_of_the_table():
     world.rules["internal_war"]["chance_per_stress"] = 0
     world.rules["food"]["enough"] = 0
     play_year(world)
-    assert growth(world, "Europe") == pytest.approx(2.00 - 6)
+    dead = 0.5 / (730 * 1.002)
+    assert growth(world, "Europe") == pytest.approx((1 + (2.00 - 6) / 100) * (1 - dead) * 100 - 100)
+    assert world.players["Europe"]["deaths"] == pytest.approx(0.5)
     assert world.displaced("Europe") == 12
     assert world.players["Europe"]["farmland"] == 21
     assert world.players["Europe"]["food"] == pytest.approx(3170 * 0.9992 * 21 / 22 * 0.88)

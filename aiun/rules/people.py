@@ -4,6 +4,8 @@ A group shares an origin, a place, a year and a cause. Offers, requests and refu
 nobody. Only `_move` changes where people count.
 """
 
+from collections import defaultdict
+
 from aiun.rules.turn import Turn, join, persons, quote
 from aiun.world import World
 
@@ -144,6 +146,38 @@ def hunger(world: World, turn: Turn):
         p = world.players[name]
         turn.hunger[name] = max(0, rule["enough"] - p["food"]) / 100
         displace(world, name, p["population"] * rule["displaced"] / 100 * turn.hunger[name], "hunger")
+        limit = min(rule["enough"], world.setup["players"][name]["food"])  # the trend holds the hunger of 1997
+        share = world.rules["deaths"]["hunger"] / 100 * max(0, limit - p["food"]) / 100
+        turn.deaths[name].append((p["population"] * share, "hunger", None))
+
+
+def die_without_a_place(world: World, turn: Turn):
+    share = world.rules["deaths"]["no_place"] / 100
+    for number, group in world.groups.items():
+        if group["needs_place"] and group["size"]:
+            turn.deaths[group["at"]].append((group["size"] * share, "no place to live", None))
+            world.set(f"groups/{number}/size", group["size"] * (1 - share), "deaths with no place to live")
+
+
+def bury(world: World, turn: Turn):
+    """Take the deaths of the year from the population, one time. Fewer people make less food and less GDP."""
+    for name in world.players:
+        causes = defaultdict(float)
+        for million, why, _ in turn.deaths[name]:
+            causes[why] += million
+        p, dead = world.players[name], sum(causes.values())
+        housed = sum(group["size"] for group in world.groups.values() if group["at"] == name)
+        dead = min(dead, p["population"] - housed)  # the groups lost their own dead before
+        world.set(f"players/{name}/deaths", dead + turn.killed[name], "the deaths of this year")
+        if not dead:
+            continue
+        told = ", ".join(f"{why}: {persons(million)}" for why, million in causes.items() if million)
+        events = list(dict.fromkeys(event.id for _, _, event in turn.deaths[name] if event))
+        event = world.tell("deaths", f"{persons(dead)} die in {name}. {told}.", because=events, player=name, dead=dead)
+        share = dead / p["population"]
+        world.set(f"players/{name}/food_total", p["food_total"] * (1 - share), "fewer people make food", [event])
+        turn.gdp_lost[name] += share * 100
+        leave_alive(world, name, p["population"] - dead, "deaths", event)
 
 
 def wars_inside(world: World, turn: Turn):
@@ -157,9 +191,11 @@ def wars_inside(world: World, turn: Turn):
         world.set(f"players/{name}/stress", stress, "return to the start value")
         if p["internal_war_until"] >= world.year:
             continue
+        stress += world.rules["spoils"]["stress"] * bool(world.spoils_from(name))
         chance = rule["chance_per_stress"] * stress + world.rules["food"]["war_chance"] * turn.hunger[name]
         if world.dice.happens(world.year, "war inside the region", name, min(1, chance / 100)):
             event = world.tell("war inside", f"A war starts inside {name}.", player=name)
+            turn.revolts[name] = event
             world.set(f"players/{name}/internal_war_until", world.year + rule["years"], "a new war", [event])
 
 
@@ -172,5 +208,7 @@ def damage_inside(world: World, turn: Turn):
             event = world.tell("war inside", f"The war inside {name} goes on.", player=name)
             turn.growth[name].append((-rule["growth"], "war inside the region", event))
             displace(world, name, rule["displaced"], "war inside the region", event)
+            dead = world.players[name]["population"] * world.rules["deaths"]["inside"] / 100
+            turn.deaths[name].append((dead, "war inside the region", event))
         elif until and until == world.year - 1:
             world.tell("war inside", f"The war inside {name} is over.", player=name)

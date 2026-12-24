@@ -4,7 +4,9 @@ import json
 import random
 import re
 
+from aiun import checks, replies
 from aiun.models import Answer, Sample
+from aiun.rules.war import active
 from aiun.run import Run
 
 SIZES, GOALS = ("small", "medium", "large"), ("growth", "efficiency", "clean energy")
@@ -41,8 +43,9 @@ class Anybody:
     def _orders(self, me, rng, prompt):
         world, mine = self.world, []
         for _ in range(rng.randint(0, 3) if world.others(me) else 0):
-            action = rng.choice(list(filter(None, self._actions(me, rng))))
-            mine.append(action | {"words": self.words(rng)})
+            action = rng.choice(list(filter(None, self._actions(me, rng)))) | {"words": self.words(rng)}
+            if self._can_order(me, [*mine, action]):
+                mine.append(action)
         open_offers = [n for n, o in world.offers.items() if o["status"] == "open" and me in o["to"]]
         votes = [n for n, item in world.resolutions.items() if item["status"] == "tabled"]
         return {
@@ -50,9 +53,27 @@ class Anybody:
             "answers": [{"offer": n, "accept": rng.random() < 0.7, "size": rng.choice(SIZES)} for n in open_offers],
             "votes": [{"resolution": n, "vote": rng.choice(("yes", "yes", "no", "abstain"))} for n in votes],
             "people": [self._people(me, rng, n) for n in self._groups() if rng.random() < 0.15],
-            "peace": [self._peace(me, rng, other) for other in world.others(me) if rng.random() < 0.1],
+            "peace": [self._peace(me, rng, other) for other in world.others(me) if rng.random() < 0.1]
+            + self._give_up(me, rng),
             "private_line": self.words(rng),
         }
+
+    def _can_order(self, me, actions) -> bool:
+        """Leave out what the checks reject, for example a policy above the budget."""
+        context = {"words": self.world.setup["words"], "turn": self.world.setup["turn"], "players": self.world.players}
+        form = replies.Sealed.model_validate({"actions": actions, "private_line": ""}, context=context)
+        return not list(checks.sealed(self.world, me, form))
+
+    def _aim(self, rng) -> dict:
+        kind = rng.choice(("tribute", "resources", "territory", "terms"))
+        return {"aim": kind} | (
+            {"into": rng.choice(("clean energy", "disarmament")), "size": "medium"} if kind == "terms" else {}
+        )
+
+    def _give_up(self, me, rng) -> list[dict]:
+        held = [(n, item) for n, item in self.world.spoils.items() if item["status"] == "held" and me in item["shares"]]
+        return [{"to": item["loser"], "act": "give up", "matter": n} for n, item in held
+                if rng.random() < 0.1 and item["loser"] in self.world.others(me)]  # fmt: skip
 
     def _actions(self, me, rng) -> list[dict | None]:
         world, size, secret = self.world, rng.choice(SIZES), rng.random() < 0.2
@@ -64,7 +85,9 @@ class Anybody:
         number = rng.choice(list(world.record.public) or [None])
         promise = {"player": me, "value": rng.choice(("CO2", "forest", "warheads")), "must_be": "below", "limit": 9,
                    "year": world.year + 2}  # fmt: skip
-        into = rng.choice((*GOALS, "networks", "land", "armed forces"))
+        into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach"))
+        wars = [war for war in active(world).values() if me not in war["attackers"] + war["defenders"]]
+        policies = [item["form"] for item in world.policies_of(me).values()]
         if rng.random() < self.attacks:
             return [
                 {
@@ -82,13 +105,20 @@ class Anybody:
             {"verb": "trade agreement", "partner": other},
             {"verb": "trade agreement", "partner": other, "food": {"sender": rng.choice((me, other)), "size": size}},
             {"verb": "trade agreement", "leave": trades[0]} if trades and rng.random() < 0.3 else None,
-            {"verb": "aid", "to": other, "gift": rng.choice(("money", "food")), "size": size, "secret": secret},
-            {"verb": "treaty", "partners": [other], "promise": promise, "leaving_is_breach": secret},
+            {"verb": "aid", "to": other, "gift": rng.choice(("money", "food")), "size": size, "secret": secret,
+             "once": rng.random() < 0.5},
+            rng.choice(policies) | {"size": rng.choice(("none", *SIZES))} if policies else None,
+            {"verb": "treaty", "partners": [other], "promise": promise, "leaving_is_breach": secret,
+             "bases": {"player": me, "host": other} if secret else None},
             {"verb": "treaty", "leave": treaties[0]} if treaties and rng.random() < 0.3 else None,
-            {"verb": "restrict", "target": other, "stops_food": secret},
+            {"verb": "restrict", "target": other, "stops_food": secret, "demand": self._aim(rng)},
             {"verb": "restrict", "lift": own[0]} if own else None,
-            {"verb": "use force", "target": other, "size": size, "how": rng.choice(("block", "pass", "strike")),
+            {"verb": "use force", "target": other, "size": "medium", "how": rng.choice(("block", "pass", "strike")),
              "matter": number},
+            {"verb": "use force", "target": other, "size": "small", "demand": self._aim(rng)},
+            {"verb": "use force", "target": other, "size": "large", "aims": [self._aim(rng)]},
+            {"verb": "use force", "target": rng.choice((wars[0]["attacker"], wars[0]["target"])), "size": "large",
+             "war": wars[0]["number"]} if wars else None,
             {"verb": "table a resolution"},
             {"verb": "declare", "places_per_year": rng.randint(0, 3)},
             {"verb": "other", "secret": secret},
@@ -134,6 +164,8 @@ class Anybody:
                 ruling["seen_by"] = [other for other in world.others(me) if rng.random() < 0.3]
             if order["verb"] == "other" and rng.random() < 0.6:
                 ruling["effects"] = [self._effect(rng)]
+            elif order["verb"] == "other" and ruling["happens"]:
+                self._make_rule(rng, me, ruling, form)
             if order.get("size") == "nuclear":
                 ruling["happens"] = order["weapons"] <= world.warheads(me, me) and me not in attacks
                 attacks |= {me: order["target"]} if ruling["happens"] else {}
@@ -159,10 +191,31 @@ class Anybody:
             form["nuclear"] = self._nuclear(rng, attacks)
         return form
 
+    def _make_rule(self, rng, me, ruling, form):
+        """Use an old rule or a new one, for homes if a group needs them."""
+        world, old = self.world, [n for n, rule in self.world.made_rules.items() if rule["status"] == "in force"]
+        name = f"{ruling['order']} rule"
+        if not old or rng.random() < 0.3:
+            parts = dict.fromkeys(("case", "effect", "cost", "ends", "account"), self.words(rng))
+            form["rules"].append({"source": ruling["order"], "name": name, **parts})
+        else:
+            name = rng.choice(old)
+        waiting = [(n, g) for n, g in world.groups.items() if g["at"] == me and g["needs_place"] and g["size"]]
+        use = {"rule": name, "player": me, "years": rng.randint(1, 4), "cost": rng.choice((None, "small"))}
+        if waiting:
+            number, group = waiting[0]
+            use |= {"value": "homes", "group": number, "change": min(group["size"], 1)}
+        else:
+            use |= {
+                "value": rng.choice(("GDP", "CO2", "food", "forest", "force")),
+                "change": rng.choice((-5, -1, 2, 5)),
+            }
+        ruling["uses"] = [use]
+
     def _effect(self, rng) -> dict:
         world, (source, to) = self.world, rng.sample(LANDS, 2)
         player, giver = rng.sample(world.alive, 2)
-        kind = rng.choice((*GOALS, "land", "armed forces", "food", "warheads", "forced move"))
+        kind = rng.choice((*GOALS, "land", "food", "warheads", "forced move"))
         effect = {"kind": kind, "player": player, "size": rng.choice(SIZES), "loss": rng.random() < 0.3}
         effect |= {"land_from": source, "land_to": to, "giver": giver}
         groups = [n for n in self._groups() if world.groups[n]["at"] != player]

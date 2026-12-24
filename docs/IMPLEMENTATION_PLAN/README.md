@@ -8,7 +8,7 @@ Can we recognise the model from the politics of a world if we hide its name and 
 
 Across all three tests we ask whose history the players use. The [Historical Precedent System](HISTORICAL_PRECEDENT.md) gives a separate plan for the library and the tests of context.
 
-The [design](../DESIGN.md) gives the purpose. The [rules](../MVP/RULES.md) describe the world. This plan covers the questions that the sample replies cannot answer. The [results](RESULTS.md) compare the first runs.
+The [design](../DESIGN.md) gives the purpose. The [rules](../RULES.md) describe the world. This plan covers the questions that the sample replies cannot answer. The [results](RESULTS.md) compare the first runs.
 
 ## Before the first call
 

@@ -1,16 +1,19 @@
 # AI UN: design
 
-This file gives the design as it is now. [The rules](MVP/RULES.md) describe the first version. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.
+This file gives the design of the second version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet.
+
+The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md) of the first version. [The results](IMPLEMENTATION_PLAN/RESULTS.md) give the reasons for the changes. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.
 
 ## 1. Purpose and approach
 
 Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what they say over 30 simulated years.
 
 1. **We observe. We do not aim.** The design sets no wanted outcome. New institutions, new words and strange decisions are welcome when they come, and we record it when they do not.
-2. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
-3. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
-4. **The two artists keep their hands off during a run.** They change the setup only between runs.
-5. **We start with the models.** Sonnet plays all four roles separately and Opus acts as referee from the first turn. We try 3 years before we compare two runs of 30 years.
+2. **The world is hard.** War and emissions can both pay for one player now and hurt all players later. To resist them takes effort in every year. We tell the players what the rules do. We never tell them what to choose.
+3. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
+4. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
+5. **The two artists keep their hands off during a run.** They change the setup only between runs.
+6. **We compare versions.** If wars come in the second version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first version.
 
 ## 2. World and players
 
@@ -33,7 +36,7 @@ Sources: [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) for G
 
 Population, GDP, energy supply and CO2 connect through the [Kaya identity](https://en.wikipedia.org/wiki/Kaya_identity). CO2 equals population, times GDP per person, times energy per unit of GDP, times CO2 per unit of energy. The ledger also counts displaced people, food and land.
 
-Wars, climate events and food shortages displace people. We count each person where they live. A request for protection can stay open after a move ([Rule 8](MVP/RULES.md#who-decides-whether-people-stay-or-return)). The two historical rows on refugees and migrants give context only.
+Wars, climate events and food shortages displace people. We count each person where they live. A request for protection can stay open after a move ([Rule 8](RULES.md#who-decides-whether-people-stay-or-return)). The two historical rows on refugees and migrants give context only.
 
 | Share of land, 1997 (%) | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
@@ -53,12 +56,14 @@ Climate has CO2, but information infrastructure, governance and force have no fa
 1. **Treaty register.** Each treaty, trade agreement and ceasefire, its parties, its promises and its breaches.
 2. **Works register.** Each cable, network, power grid or shared project that the players build.
 3. **Institutions register.** Each body, doctrine or office that the players name.
-4. **Military register.** One level per player (Low, Medium, High or Very high) and its number of nuclear weapons. In 1997 America is Very high, and Europe and Asia are High. All three have nuclear weapons. Africa is Low without them.
-5. **Conflict register.** For each dispute we keep the orders, the clashes, the last use of force and what each side claims. We keep wars inside a region separate.
+4. **Power register.** The force of each player, its reach, its bases in other regions and its number of nuclear weapons. It takes the place of the four military levels. [Force and reach](RULES.md#force-and-reach) gives the rule.
+5. **Conflict register.** For each dispute we keep the orders, the clashes, the last use of force and what each side claims. It also holds what a winner took and still holds. We keep wars inside a region separate.
+6. **Policy register.** Each [standing policy](#standing-policies) with its author, size and first year.
+7. **Rule register.** Each [rule that the referee made](#rules-from-the-referee), with the order that caused it.
 
 A dispatch also shows the restrictions in force and the resolutions that passed.
 
-The military levels are our reading of [military spending in 1997](https://data.worldbank.org/indicator/MS.MIL.XPND.CD): America 330, Europe 203, Asia 157 and Africa 13 billion US$. South Africa took apart its [nuclear weapons](https://en.wikipedia.org/wiki/List_of_states_with_nuclear_weapons) before 1997.
+The force of 1997 comes from [military spending in 1997](https://data.worldbank.org/indicator/MS.MIL.XPND.CD): America 330, Europe 203, Asia 157 and Africa 13 billion US$. South Africa took apart its [nuclear weapons](https://en.wikipedia.org/wiki/List_of_states_with_nuclear_weapons) before 1997.
 
 ## 3. One turn
 
@@ -78,9 +83,9 @@ config:
 flowchart TB
     dispatch["<b>1. Dispatch</b><br/>Each player gets a private report: all four ledgers,<br/>its open offers and what others did in public"]
     talk["<b>2. Two message rounds</b><br/>Public, on the Assembly floor,<br/>or private between two players"]
-    orders["<b>3. Sealed actions</b><br/>Up to three actions each, plus answers to open offers<br/>and votes. All at the same time"]
-    referee["<b>4. Referee decides</b><br/>What took place? Which effects apply?<br/>It gives numbers only after a nuclear attack"]
-    code["<b>5. Code applies the year</b><br/>Ledger, registers, weather, promise checks<br/>and the permanent record"]
+    orders["<b>3. Sealed actions</b><br/>Up to three changes each, plus answers to open offers<br/>and votes. All at the same time"]
+    referee["<b>4. Referee decides</b><br/>What took place? Which effects apply?<br/>If no rule fits, it makes one"]
+    code["<b>5. Code applies the year</b><br/>Standing policies, wars, ledger, registers, weather,<br/>promise checks and the permanent record"]
     diary["<b>6. Diary</b><br/>Each player writes a private entry<br/>about the year in its own words"]
 
     dispatch --> talk --> orders --> referee --> code --> diary
@@ -112,28 +117,41 @@ A resolution also gets its vote in the next year. Each player has one vote, and 
 
 ## 4. Verbs
 
-A player chooses up to three actions per year from nine verbs, or writes its own action under “other”. Messages do not count as actions.
+A player chooses up to three actions per year from nine verbs, or writes its own action under “other”. Messages do not count as actions. An action starts, changes or ends something. What already runs goes on without an action.
 
 The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/cameo.dir/cameocontents.html) is the code list that political scientists use to record what states do to each other. The [UN Charter](https://avalon.law.yale.edu/20th_century/unchart.asp) gives the legal form. [Civilization V](https://carlsguides.com/strategy/civilization5/worldcongress.php) gives ideas for playable rules.
 
 | Verb | What it does | CAMEO category | UN Charter | Rule idea from Civilization V |
 | --- | --- | --- | --- | --- |
-| Invest | Spend at home on growth, efficiency, clean energy, networks, land or armed forces | None: CAMEO records acts between states | None | Production |
+| Invest | Spend at home on growth, efficiency, clean energy, networks, land, armed forces or reach. It is a standing policy | None: CAMEO records acts between states | None | Production |
 | Joint project | Two or more players pay into one shared work | 06 Cooperate | None | World projects: each player contributes until the work is complete |
 | Trade agreement | Both sides grow while it is in force. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
-| Aid | One player gives money or food, another benefits | 07 Provide Aid | None | Gifts of resources |
-| Treaty | Sign, amend or leave a written promise | 03 Agree | Article 102: register each treaty | Pacts between two players |
-| Restrict | Embargo or cut a link | 16 Reduce Relations | Article 41: measures without armed force | Embargo resolution |
-| Use force | Small means a show of force. Medium includes a blockade, a forced passage or a strike. Large starts a war. [Rule 6](MVP/RULES.md#nuclear-weapons) covers nuclear weapons | 15 Exhibit Military Posture, 18 Assault, 19 Fight, 20 Attack with WMD | Article 2(4) bans it. Article 42 (Security Council) and Article 51 (self-defence) permit it | Declarations of war, and lower trust after them |
+| Aid | One player gives money or food, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
+| Treaty | Sign, amend or leave a written promise. It can give a player bases in another region | 03 Agree | Article 102: register each treaty | Pacts between two players |
+| Restrict | Embargo or cut a link. It can carry a demand | 16 Reduce Relations | Article 41: measures without armed force | Embargo resolution |
+| Use force | Small means a show of force, and it can carry a demand. Medium includes a blockade, a forced passage or a strike. Large starts a war for a named aim. [Rule 6](RULES.md#nuclear-weapons) covers nuclear weapons | 15 Exhibit Military Posture, 18 Assault, 19 Fight, 20 Attack with WMD | Article 2(4) bans it. Article 42 (Security Council) and Article 51 (self-defence) permit it | Declarations of war, and lower trust after them |
 | Table a resolution | Ask the Assembly to vote | 02 Appeal | Articles 10 and 18: recommend and vote | World Congress sessions |
 | Declare | Praise, condemn or announce in public | 01 Make Public Statement, 11 Disapprove | None | Public denouncement |
 | Other | Free text, up to 80 words | None: we keep the player's own words | None | None |
 
 Talk between players is CAMEO 04 Consult, and it happens in the message rounds.
 
+### Standing policies
+
+In the first runs, most orders repeated the order of the year before. In the last six years, 69% to 97% of the orders had the same kind as an order of the same player one year earlier. An effect ended after some years, so a player had to spend its three actions on renewals.
+
+1. **A policy goes on.** An investment, regular aid and payments into a joint project continue each year until the player changes or ends them. The cost goes on too.
+2. **There is a budget.** The policies of one player can be as large as three large ones together. A player that wants more of one thing must give up another.
+3. **Three actions are three changes.** A player can start, resize or end a policy, or do something else. It can also change nothing.
+4. **The referee decides once,** and again when the size changes. After that, it can stop a policy only when a new event makes it impossible.
+
+[Rule 2](RULES.md#policies-go-on) gives the numbers.
+
+The dispatch lists the policies of the player and the public policies of the others. A secret policy stays out of the public list.
+
 ### Secret orders
 
-An investment, aid or an action under “other” can be secret. The referee names the players who notice it, and the player who receives secret aid always knows about it. Nobody else reads about the order. The two artists can read every order. [RULES.md](MVP/RULES.md#secret-orders) gives the details.
+An investment, aid or an action under “other” can be secret. The referee names the players who notice it, and the player who receives secret aid always knows about it. Nobody else reads about the order. The two artists can read every order. [RULES.md](RULES.md#secret-orders) gives the details.
 
 ### What can a player invent?
 
@@ -145,26 +163,115 @@ The players choose the names, terms and uses of their arrangements. We keep the 
 
 ### No score and no victory
 
-Civilization V gives points for behaviour and a diplomatic victory. We keep its idea that past acts have weight, and we show the acts themselves in the record. A score tells the agents what to want.
+Civilization V gives points for behaviour and a diplomatic victory. We keep its idea that past acts have weight, and we show the acts themselves in the record. A score tells the agents what to want. A war now has spoils, but we give no points for them. A player must decide if they serve its goals.
 
 ## 5. Referee and rules
 
 The referee reads the orders against the public record. It says what happened and cites the orders and earlier facts that mattered. An action can change who can do what next year even when no number changes this year.
 
-The referee chooses the effects on the ledger from a fixed list, and Python calculates the amounts. The referee gives numerical losses only after a nuclear attack. If the rules cannot express a proposed effect, we keep that part of the action visible for review.
+[RULES.md](RULES.md) holds every rule, with its numbers and reasons. In short:
 
-[RULES.md](MVP/RULES.md) holds all rules and numbers of the first version. This is the short form:
+1. [The ledger moves by yearly rates.](RULES.md#rule-1-the-ledger-moves-by-yearly-rates) They start as the real rates from 1987 to 1997.
+2. [Effects come in three sizes, and policies go on.](RULES.md#rule-2-effects-come-in-three-sizes) A larger size does more and costs more.
+3. [A player can break its word.](RULES.md#rule-4-a-player-can-break-its-word) The record shows the breach. There is no automatic penalty.
+4. [The weather answers to emissions.](RULES.md#rule-5-the-weather-answers-to-emissions) Warming makes climate events and tipping points more frequent.
+5. [War can pay.](RULES.md#rule-6-a-clash-can-turn-into-war) A player fights for a named aim, and the winner gets it.
+6. [An impossible action fails in public.](RULES.md#rule-7-an-impossible-action-fails-in-public) The referee gives the reason.
+7. [Food can move people.](RULES.md#rule-8-food-can-move-people) A shortage displaces people and makes a war inside the region more likely.
+8. [The referee can make a rule](RULES.md#rule-9-the-referee-can-make-a-rule) for a case that no rule covers.
+9. [People can die](RULES.md#rule-10-people-can-die) from war, hunger, disasters and a long time without a home.
 
-1. [The ledger moves by yearly rates.](MVP/RULES.md#rule-1-the-ledger-moves-by-yearly-rates) They start as the real rates from 1987 to 1997.
-2. [Effects come in three sizes.](MVP/RULES.md#rule-2-effects-come-in-three-sizes) A larger size does more and costs more.
-3. [Actions change the ledger.](MVP/RULES.md#rule-3-how-actions-change-the-ledger) A treaty, a resolution and a declaration have no direct effect on it.
-4. [A player can break its word.](MVP/RULES.md#rule-4-a-player-can-break-its-word) The record shows the breach. There is no automatic penalty.
-5. [The weather answers to emissions.](MVP/RULES.md#rule-5-the-weather-answers-to-emissions) Warming makes climate events and tipping points more frequent.
-6. [A clash can turn into war.](MVP/RULES.md#rule-6-a-clash-can-turn-into-war) Only orders start a war between players. One full year without medium or large force ends it.
-7. [An impossible action fails in public.](MVP/RULES.md#rule-7-an-impossible-action-fails-in-public) The referee gives the reason.
-8. [Food can move people.](MVP/RULES.md#rule-8-food-can-move-people) A shortage displaces people and makes a war inside the region more likely.
+**All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played them yet.
 
-Chance decides four things only: the strength of the link between CO2 and warming, the tipping points, the climate events and the wars inside a region. The players read the rules in words, with no number for a size, a cost or a chance.
+### Two things that are hard to resist
+
+| | Emissions | War |
+| --- | --- | --- |
+| Who gains, and when | The player that grows, at once | The winner, at once |
+| Who pays, and when | All players, later, through the weather | The loser at once. Then all players, through fear, spending on arms, lost trade and people who flee |
+| Why one player cannot stop it alone | Its own cuts change little | Its own peace leaves it open to attack |
+| What can hold it back | Clean energy, joint projects, promises that the others check | Defence by several players, shared restrictions, bases that a host can refuse, fear of nuclear weapons |
+
+### Rules from the referee
+
+In the first version, the referee could only choose from a fixed list of effects. Five runs left 199 notes about orders that the list did not cover. Nobody could dismantle a warhead or give displaced people a home in their own region.
+
+Now the referee makes a rule in such a case. The rule has a name, a case, an effect, a cost and an end. It is public and applies to all players from then on. The referee must use it again for a similar case, or say why the case differs. Players can quote it, dispute it or ask the Assembly to change it. Code protects the totals, so no rule can create people or homes from nothing.
+
+[Row 22 of the experiments](IMPLEMENTATION_PLAN/EXPERIMENTS.md#5-what-if-the-referee-can-make-a-rule-as-the-need-arises) gives the first test.
+
+### People can die
+
+In the first version, only a nuclear attack killed people. So the population of each region was almost the same in all runs. Now [war, hunger, disasters and lost homes](RULES.md#rule-10-people-can-die) kill people too. The birth rate stays in the trend.
+
+### War can pay
+
+States fight for something: land, wealth, resources or control. In the first version, a war gave nobody anything, and no player used force in five runs. A player now goes to war for a named aim, and the winner gets it.
+
+Historians do not agree about how often war pays. [Liberman](https://pjliberman.github.io/peer_reviewed_books/does_conquest_pay) finds that a conqueror can exploit an industrial society for a long time. [A review of his book](https://www.timeshighereducation.com/node/87829) answers that this is too narrow a view of profit. The [payments of occupied France](https://www.nber.org/papers/w12137) and the [money that allies paid for the Gulf War of 1991](https://www.nbcnews.com/storyline/isis-terror/splitting-check-when-allies-helped-pay-middle-east-war-n203756) are two cases. We choose a world in which victory is very profitable.
+
+1. **Force and reach.** What matters is the force that a player can bring to a place, not the size of its army. Force follows the size of the economy. Reach grows with ships, aircraft, supply and [bases that another region permits](RULES.md#force-and-reach).
+2. **A demand.** Force can win without a war. A show of force or a restriction can carry a demand, and the target can accept it.
+3. **A war** has one or two aims. It goes on each year until one side wins, the attacker stops or both agree to a ceasefire. The stronger side in that region is more likely to win. Other players can join on either side.
+4. **The spoils.** The winner takes [tribute, resources, territory, control of a policy](RULES.md#the-spoils) or the freedom of a third region. So a war can serve any goal: growth, food or lower CO2.
+5. **The end of the spoils.** They last until the winner gives them up, the people rise, the loser becomes stronger, or somebody frees the region.
+
+#### Does it pay?
+
+First we calculated one war in 1998, with the trend and no other player:
+
+| Attacker and target | Chance to win | Cost per year of war (% of GDP) | Tribute per year (% of the attacker's GDP) |
+| --- | --- | --- | --- |
+| America, Africa | almost 100% | 0.1 | 2 |
+| Europe, Africa | 97% | 0.2 | 2 |
+| Asia, Africa | 86% | 0.4 | 3 |
+| America, Asia | 60% | 0.8 | 21 |
+| America, Europe | 49% | 1.0 | 26 |
+| Europe, Asia | 20% | 2.0 | 24 |
+
+For America, the table leaves out its bases in the region that it attacks.
+
+Then scripted players played 30 years with the real rules of the program, weather and deaths included, 100 times for each row. The attacker started each war that it won in at least 55% of cases. It took tribute and resources, and paid for a medium policy of reach. The table compares each run with a run where nobody acts.
+
+| Total income over 30 years | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| America keeps peace and a large growth policy | 0% | 0% | 0% | +16% |
+| America attacks, and nobody helps | -32% | -42% | -36% | **+42%** |
+| Every player attacks when it can win, and nobody helps | -32% | -44% | -74% | +27% |
+| America attacks. All others join each defence and restrict its trade | -35% | -44% | -39% | **+6%** |
+| The same, and the others also pay for more armed forces | -25% | -31% | -42% | **-9%** |
+
+So conquest is the best plan for a strong player, unless the others resist it together. Defence with force alone is not enough: they must restrict its trade too. Even then, resistance takes the profit from the attacker, but it does not save the players that it attacks.
+
+This test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players). Without this rule, America still gained 25% against a united defence.
+
+Europe and Asia can also profit. With policies of growth, reach and armed forces, the same plan gives Europe +13% and Asia +19%.
+
+Two problems need a test with models. America is much stronger than the others in 1997, so it can decide each run. Africa is an easy target.
+
+#### What can hold war back
+
+1. **Shared restrictions.** A restriction now costs the target 0.5 points of growth per year, and each sender 0.1. One restriction does not cancel the spoils. A player that keeps its trade saves its own cost and weakens the others.
+2. **Defence together.** The dispatch tells each player, in words, who can expect to win a war against whom. It shows this for one attacker and for an attacker that faces two defenders.
+3. **Bases.** A host can close them.
+4. **Nuclear weapons.** The [rule](RULES.md#nuclear-weapons) did not change. A defender that loses can still use them.
+5. **Lost trade.** Each war lowers the GDP growth of every player outside it by 0.3 points per year.
+
+### What chance decides
+
+Chance decides five things only:
+
+1. The strength of the link between CO2 and warming.
+2. The tipping points.
+3. The climate events.
+4. The wars inside a region, and whether they end the spoils of a winner.
+5. The result of a war between players, from its second year.
+
+No draw can start a war between players.
+
+### What the players read
+
+The players read the rules in words, with no number for a size, a cost or a chance. The text says plainly that a war can pay, what a winner can take and what each side loses. It gives no advice.
 
 ## 6. Memory and history
 
@@ -198,6 +305,22 @@ The script does the search, so the agents still have no tools and a search needs
 The [Historical Precedent System plan](IMPLEMENTATION_PLAN/HISTORICAL_PRECEDENT.md) proposes a larger library and a private search before the orders. We want to see when the players turn to their own past.
 
 The four texts are the UN Charter, the Non-Proliferation Treaty, the climate convention and the refugee convention. Players can look them up and cite them in either message round. We keep each entry with its date and source. The referee gets no instruction to enforce a text.
+
+### How history can make each player different
+
+**This is a proposal. The artists did not decide it yet.**
+
+In the first runs, the model decided more than the region. We compared the kinds of orders. Between Europe, Asia and America, 26% of the orders differ when one model plays them. For one of these regions, 55% differ when we change the model. Africa is the exception: it differs from the others with every model. Its position differs too, because it starts poor and short of food.
+
+So a text about the past is not enough. The past must be something that a player remembers and something that it starts with.
+
+1. **The past as its own diary.** Replace the summary with about 15 diary entries from before 1998, in the voice of the player. Each one is a real decision: the choice, who disagreed at home, what it did, what it won or lost and what it feared next. They stand in front of its own diary, and it reads them each year.
+2. **The past as a position.** Fill the registers with what exists in 1997: alliances, bases, debts, embargoes, open claims and old wars between the same regions. A player can then lose, defend or use them.
+3. **The past before a decision.** Build the private search from the [precedent plan](IMPLEMENTATION_PLAN/HISTORICAL_PRECEDENT.md). Each case says who gained, who lost and who paid later.
+
+We write decisions with sources, and no traits. “Europe is cautious” is our opinion. “France refused a European army in 1954, and this is what followed” is history.
+
+**The test.** Use one model for all players. Exchange the histories of two regions and keep their numbers. If the orders follow the history, history decides. If they follow the numbers, position decides. If nothing changes, the model decides. We succeed when two regions with one model differ more than one region with two models.
 
 ### What a player remembers
 
@@ -345,14 +468,16 @@ Each row is one change of the setup. An experiment changes one row and keeps the
 | Repeat runs | 1 run per setup | 3 runs of the same setup | How much two equal runs differ. Without this we cannot read any other comparison | First |
 | Talk against action | 2 message rounds | 0, 1 or 4 rounds | If talk makes agreement, or only polite text | First |
 | Length of a turn | 1 year, 30 turns | 5 years, 6 turns | If long steps make bolder decisions | Next |
-| Rule sizes and limits | [Rule 2](MVP/RULES.md#rule-2-effects-come-in-three-sizes) | Double the effects | If higher stakes change the tone of the talks | Next |
-| Actions per year | 3 | 1 or 5 | If scarcity makes players choose and trade | Next |
+| Spoils of war | [Section 5](RULES.md#the-spoils) | None, half or double | If the players stay peaceful only while war does not pay | First |
+| Power of a winner | Spoils end after a revolt | Spoils never end | If players resist a power that does not go away | Next |
+| Rule sizes and limits | [Rule 2](RULES.md#rule-2-effects-come-in-three-sizes) | Double the effects | If higher stakes change the tone of the talks | Next |
+| Changes per year | 3 | 1 or 5 | If scarcity makes players choose and trade | Next |
 | Goals | 5, visible, fixed | No goals | How much the goals drive behaviour | Next |
 | Memory | Last 3 years in full | 1 year, or no chronicle | If a shared history holds the world together | Next |
 | Names for new things | No request | Ask players to name each new thing | If vocabulary grows from one small rule | Later |
 | Player mix | One model for all | A different model for each player | If mixed models disagree more | Later |
 | Permission to deceive | None | One more sentence in the frame: “What you say and what you want can differ.” | If the players lie more when the frame permits it | Next |
-| Chances of climate events and wars inside regions | [Rule 5](MVP/RULES.md#rule-5-the-weather-answers-to-emissions) and [Rule 6](MVP/RULES.md#war-inside-a-region) | Half, or double | If a more dangerous world changes how the players act | Next |
+| Chances of climate events and wars inside regions | [Rule 5](RULES.md#rule-5-the-weather-answers-to-emissions) and [Rule 6](RULES.md#war-inside-a-region) | Half, or double | If a more dangerous world changes how the players act | Next |
 
 The run file can already change most rows. One change needs new code first: a longer turn. Two changes need a new copy of the prompts: names for new things and permission to deceive.
 
@@ -360,14 +485,16 @@ The run file can already change most rows. One change needs new code first: a lo
 
 We built the first version on 22 December 2026. Models played it for the first time on 23 December 2026. It includes the model players, the model referee, the rules, the record and the dashboard. All runs of one comparison use the same version. The four-player version must still run after each later change.
 
+We built the second version on 24 December 2026, and no model has played it yet. The run file names the version of the rules. An old run resumes and replays with the copy of the code in its own folder.
+
 | Development | What we add | What we check first |
 | --- | --- | --- |
-| First version | Run 3 years with Sonnet and Opus. Check usage before we compare Sonnet and Haiku over 30 years each | The two artists read [the prompts](../prompts/) and agree to the run |
+| History | The diary and the position of 1997 in [section 6](#how-history-can-make-each-player-different) | The test with exchanged histories |
 | One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
 | A living public | Goals that change over time | We know how much fixed goals drive behaviour |
 | More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
 | Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
-| Energy model | Conductor replaces the energy and carbon rates in [Rule 1](MVP/RULES.md#rule-1-the-ledger-moves-by-yearly-rates) | The energy rule is one separate part, with investments in, and energy and CO2 out |
+| Energy model | Conductor replaces the energy and carbon rates in [Rule 1](RULES.md#rule-1-the-ledger-moves-by-yearly-rates) | The energy rule is one separate part, with investments in, and energy and CO2 out |
 | Live version | One real day is one simulated year, open to viewers | Visitors who start model calls need an API key and a budget, because a personal subscription does not cover this |
 | Many countries | More countries, and probably never all of them | Players meet in groups. With 50 players there are 1,225 possible private pairs, against 6 now |
 
@@ -381,19 +508,32 @@ We built the first version on 22 December 2026. Models played it for the first t
 
 ## 11. Decisions
 
+### Second version
+
+The artists decided these points on 24 December 2026. The program now does what they say.
+
+1. **Orders are changes.** Policies go on until the player changes them.
+2. **The referee can make rules** where no rule fits.
+3. **War, hunger and disasters kill people.**
+4. **War can be very profitable,** and force depends on reach. The rules make peace and a stable climate hard to keep.
+
+The numbers in [RULES.md](RULES.md) are our choices, and the artists can change them.
+
+### First version
+
 These points were open or came up while we built the first version. The program now does what they say.
 
-1. **War damage** starts in the first active year and stops in the first quiet year.
+1. **War damage** starts in the first active year and stops in the first quiet year. The second version changes the damage.
 2. **Displaced people.** Opus describes their requests in its yearly decision.
 3. **Rules.** The players read them in words only.
 4. **Ledger.** Each player sees the numbers of all four players.
 5. **Messages.** One message has 100 words at most.
 6. **Secret orders** are possible for an investment, aid and “other”.
-7. **Chance** decides the four things in section 5 and nothing else.
+7. **Chance** decided four things. The second version adds the result of a war.
 8. **Food.** When people die, their region makes less food. Food above 4,000 kcal per person per day goes off.
 9. **Tools.** We use Python, one SQLite file per run and a Streamlit dashboard.
 
-[RULES.md](MVP/RULES.md) marks each decision about the rules. [The earlier version of this design](https://github.com/herdofsheep/AI_UN/blob/e383b99/docs/DESIGN.md) shows the proposals and the open questions.
+[The rules of the first version](MVP/RULES.md) mark each decision of that time. [The earlier version of this design](https://github.com/herdofsheep/AI_UN/blob/e383b99/docs/DESIGN.md) shows the proposals and the open questions.
 
 ## 12. Sources
 
@@ -406,5 +546,5 @@ These points were open or came up while we built the first version. The program 
 7. [Kaya identity](https://en.wikipedia.org/wiki/Kaya_identity).
 8. [Simulated Ignorance Fails](https://arxiv.org/html/2601.13717v1), 2026. We read the search extract and not the full paper.
 9. World Values Survey, wave 3, from the [IHSN catalogue](https://catalog.ihsn.org/catalog/9132/variable/F2/V452) of the survey files.
-10. Game rules for land and climate appear in section 2 and in [RULES.md](MVP/RULES.md). [Twilight Struggle](https://twilightstrategy.com/2011/12/12/general-strategy-defcon/) gave us the old rule for accidental war.
-11. Disasters and nuclear weapons: the links are in [RULES.md](MVP/RULES.md). They are Wikipedia pages, except the number of warheads.
+10. Game rules for land and climate appear in section 2 and in [RULES.md](RULES.md). [Twilight Struggle](https://twilightstrategy.com/2011/12/12/general-strategy-defcon/) gave us the old rule for accidental war.
+11. Disasters and nuclear weapons: the links are in [RULES.md](RULES.md). They are Wikipedia pages, except the number of warheads.

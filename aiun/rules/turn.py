@@ -25,6 +25,7 @@ class Delivery:
     receiver: str
     size: str
     words: str
+    policy: str | None = None  # the standing policy that it belongs to
 
 
 @dataclass
@@ -36,8 +37,8 @@ class Turn:
     deliveries: dict[str, Delivery] = field(default_factory=dict)  # by agreement number or order label
     decision: replies.Decision = field(default_factory=replies.Decision)
     rulings: dict[str, tuple[replies.Ruling, Event]] = field(default_factory=dict)  # by order label
-    military: dict[str, str] = field(default_factory=dict)  # levels at the start of the year
-    wars: dict[str, Event] = field(default_factory=dict)  # pairs at war this year, with the event that shows it
+    wars: dict[str, Event] = field(default_factory=dict)  # wars of this year, with the event that shows each one
+    revolts: dict[str, Event] = field(default_factory=dict)  # regions where a war inside starts this year
     payments: dict[str, list[Event]] = field(default_factory=dict)  # payments by project in this year
 
     # What the year adds to the ledger. Each part is (points or %, reason, event).
@@ -45,6 +46,10 @@ class Turn:
     food_lost: defaultdict = field(default_factory=lambda: defaultdict(list))
     gdp_lost: defaultdict = field(default_factory=lambda: defaultdict(float))  # %, nuclear attacks only
     transfers: list[tuple[str, str, float, Event]] = field(default_factory=list)  # sender, receiver, % of its food
+
+    deaths: defaultdict = field(default_factory=lambda: defaultdict(list))  # (million, reason, event)
+
+    killed: defaultdict = field(default_factory=lambda: defaultdict(float))  # million, by nuclear attacks
 
     # Displaced people.
     places: defaultdict = field(default_factory=lambda: defaultdict(dict))  # group: {player: million places}

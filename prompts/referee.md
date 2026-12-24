@@ -6,7 +6,7 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 
 ## `rulings`: one for each order
 
-{"order": "Europe 1998-1", "happens": true or false, "account": "...", "cites": [12], "seen_by": [names], "matter": "12", "effects": [...], "not_covered": "..."}
+{"order": "Europe 1998-1", "happens": true or false, "account": "...", "cites": [12], "seen_by": [names], "matter": "12", "effects": [...], "uses": [...], "not_covered": "..."}
 
 1. `happens`: can the player carry out this order with its means, in one year, in the conditions that the record shows? If not, `account` gives the reason.
 2. A treaty, a promise, a vote, a law or a protest does not stop an order. A destroyed bridge can stop a convoy. A treaty that forbids passage cannot.
@@ -14,22 +14,49 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 4. An order can matter with no change in the numbers. Say who can now do something that was not possible before, and record it under `entries`.
 5. `cites`: the earlier facts that mattered.
 6. `seen_by`: only for a secret order. List the players who notice it, or give an empty list. Do not mention a secret order anywhere else.
-7. `not_covered`: a part of the order that this form cannot express. Only the makers of the simulation read it.
+7. `not_covered`: a part of the order that neither this form nor a new rule can express. Only the makers of the simulation read it.
+8. An investment, a payment into a project and regular aid are policies. You decide on them in the first year and when their size changes. Then they go on.
 
 ### Force
 
 1. `matter`: the route, delivery, work or earlier incident that an order of force is about. Give its public number. Use the same number for two orders about the same thing, even if their words differ. If the thing has no number, give the label of the order that names it first.
 2. An order can block a part of a delivery. An order that stops an escort leaves ships with no escort free to pass.
-3. The program finds clashes and wars from the orders. Do not announce one.
+3. The program finds clashes and wars from the orders, and it decides who wins and what the winner takes. Do not announce any of this.
 
 ### `effects`: only for an order with the verb `other`, two at most
 
 - {"kind": "growth", "efficiency" or "clean energy", "player": who gets the effect, "size": SIZE, "loss": true if it hurts that player}
 - {"kind": "land", "player": name, "size": SIZE, "land_from": LAND, "land_to": LAND}
-- {"kind": "armed forces", "player": name, "size": SIZE}
 - {"kind": "food", "giver": name, "player": who receives it, "size": SIZE}
 - {"kind": "warheads", "player": who builds nuclear weapons, "size": SIZE}
 - {"kind": "forced move", "group": 12, "player": where the group must go}
+
+## `rules`: when no rule covers what an order does
+
+{"source": "Europe 1998-1", "act": "new", "name": "...", "case": "...", "effect": "...", "cost": "...", "ends": "...", "account": "...", "cites": [12]}
+
+1. If an order can happen and neither the effects above nor a rule in the register cover it, make a rule. Take its terms from the order and from the facts of the case.
+2. `case`: when the rule applies. `effect`: what it does. `cost`: what it costs and who pays. `ends`: when it stops. Each has {{rule_words}} words at most. `account`: why the rule is like this.
+3. A rule is public and holds for all players from now on. If the order is secret, do not name the order, its author or its content.
+4. Read “Rules that the referee made” first. Use the same rule for a similar case. If a case differs, say why in the `account` of the ruling.
+5. A rule fills a gap. It cannot change what the program calculates, a chance or an earlier year.
+6. You can keep, change or end a rule only after the Assembly passed a resolution about it. Then you must answer: {"source": number of the resolution, "act": "keep", "change" or "end", "rule": 12, "account": "..."}, with the parts that change.
+
+### `uses`: in the ruling of an order with the verb `other`, three at most
+
+{"rule": "12" or the name of a new rule, "value": VALUE, "player": name, "change": number, "giver": name, "group": 12, "years": 1, "cost": SIZE}
+
+1. VALUE is "GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "warheads" or "homes".
+2. `change`: a percentage of the value now, with a minus sign for a loss. For "warheads" it is a number of weapons. For "homes" it is the million people of `group` who get a home in the region where they are.
+3. One use changes a value by {{most_change}}% at most. A player can scrap more of its own force, weapons or built land.
+4. `giver`: the player who loses what `player` gets. If nobody loses it, the rule says where it comes from.
+5. `years`: in how many years the change happens. `cost`: what the author of the order pays in each of them.
+
+## `stopped`: policies that a new event makes impossible
+
+{"policy": "Europe: clean energy", "account": "...", "cites": [12]}
+
+Give the name in “Policies that go on”. `cites` names the new event. Leave this list empty in a normal year.
 
 ## `deliveries`: one for each delivery of food
 

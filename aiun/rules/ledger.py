@@ -33,8 +33,8 @@ def change_in_rate(world: World, player: str, rate: str) -> float:
     if rate == "growth":
         points += sizes["small"]["change"] * len(world.in_force("trade agreement", player))
         for item in world.restrictions_in_force().values():
-            points -= sizes["medium"]["change"] * (item["target"] == player)
-            points -= sizes["small"]["change"] * (item["author"] == player)
+            points -= world.rules["restriction"]["target"] * (item["target"] == player)
+            points -= world.rules["restriction"]["sender"] * (item["author"] == player)
     low, high = world.rules["limits"][rate]
     return max(low, min(high, points))
 
@@ -121,7 +121,7 @@ def close(world: World, turn: Turn):
             gdp = p["gdp"] * (1 + rate["population"] / 100) * (1 + growth / 100) * (1 - turn.gdp_lost[name] / 100)
             parts = [f"trend {rate['growth']:+g}", f"agreements and investments {change:+.2f}"]
             parts += [f"{why} {points:+g}" for points, why, _ in turn.growth[name]]
-            parts += [f"nuclear attack −{turn.gdp_lost[name]:g}% of GDP"] * (turn.gdp_lost[name] > 0)
+            parts += [f"deaths and attacks −{turn.gdp_lost[name]:.2g}% of GDP"] * (turn.gdp_lost[name] > 0)
             reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name]]
             energy, co2 = energy_and_co2(world, name, gdp)
         else:

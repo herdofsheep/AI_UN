@@ -1,4 +1,4 @@
-"""Deliveries, clashes, wars between players and nuclear attacks. RULES.md, Rule 6.
+"""Deliveries, clashes, the orders that start a war, and nuclear attacks. RULES.md, Rule 6.
 
 Only orders start a clash or a war. Words, refusals and broken promises stay in the record.
 """
@@ -6,14 +6,11 @@ Only orders start a clash or a war. Words, refusals and broken promises stay in 
 from collections import defaultdict
 
 from aiun.replies import Aid, Force
-from aiun.rules import people
+from aiun.rules import people, policies, war
 from aiun.rules.agreements import breach
 from aiun.rules.ledger import move_land
 from aiun.rules.turn import Delivery, Turn, join, persons
 from aiun.world import World
-
-LEVELS = ("Low", "Medium", "High", "Very high")
-
 
 # ---------------------------------------------------------------- deliveries of food
 
@@ -25,8 +22,15 @@ def list_deliveries(world: World, turn: Turn):
             sender = item["food"]["sender"]
             receiver = next(p for p in item["parties"] if p != sender)
             turn.deliveries[number] = Delivery(sender, receiver, item["food"]["size"], item["words"])
+    ordered = {policies.name(order.player, order.form) for order in turn.orders.values()
+               if isinstance(order.form, Aid) and policies.is_policy(order.form)}  # fmt: skip
+    for key, item in world.policies.items():
+        form, me = item["form"], item["author"]
+        if item["status"] == "active" and form.get("gift") == "food" and key not in ordered:
+            if {me, form["to"]} <= set(world.alive):
+                turn.deliveries[key] = Delivery(me, form["to"], item["size"], item["words"], key)
     for label, order in turn.orders.items():
-        if isinstance(order.form, Aid) and order.form.gift == "food":
+        if isinstance(order.form, Aid) and order.form.gift == "food" and order.form.size != "none":
             turn.deliveries[label] = Delivery(order.player, order.form.to, order.form.size, order.form.words)
 
 
@@ -38,6 +42,11 @@ def deliver(world: World, turn: Turn):
             readers = None if sent.public else sent.readers
             if not order.happens:
                 continue
+        if delivery.policy:
+            policy = world.policies[delivery.policy]
+            if policy["status"] != "active":  # the referee stopped it
+                continue
+            readers, because = policy["readers"], [policy["event"], *because]
         arrives = not ruling.stopped_by
         result = "arrives" if arrives else f"stays with {delivery.sender}"
         text = f"The food from {delivery.sender} to {delivery.receiver} {result}. {ruling.account}"
@@ -66,13 +75,18 @@ def resolve(world: World, turn: Turn):
             pair = world.pair(order.player, order.form.target)
             force[label] = pair, _use_force(world, turn, pair, label)
 
-    used = {pair for pair, _ in force.values()}
-    new_wars, clashes = {}, defaultdict(list)  # pair: event / pair and dispute: events
+    war.go_on(world, turn)
+    clashes = defaultdict(list)  # pair and dispute: events
     for label, (pair, dispute) in force.items():
-        form, event = turn.orders[label].form, turn.rulings[label][1]
-        renewed = world.year - 1 in world.disputes[dispute]["clashes"]
-        if form.size == "large" or (form.size == "medium" and renewed):
-            new_wars.setdefault(pair, ("an open war" if form.size == "large" else "force again over a clash", event))
+        me, form, event = turn.orders[label].player, turn.orders[label].form, turn.rulings[label][1]
+        item = world.disputes[dispute]
+        if form.size == "large" and form.war:
+            war.join_war(world, turn, me, form.target, form.war, event)
+        elif form.size == "large":
+            war.start(world, turn, me, form.target, form.aims, "an open war", event)
+        elif form.size == "medium" and world.year - 1 in item["clashes"] and not war.between(world, *pair.split("–")):
+            first = item["orders"][0].rsplit(" ", 1)[0]  # the player that used force first is the attacker
+            war.start(world, turn, first, world.other_of(pair, first), [], "force again over a clash", event)
         elif form.size == "medium" and form.how == "strike":
             clashes[pair, dispute].append(event)
     for ruling in turn.decision.deliveries:
@@ -84,9 +98,10 @@ def resolve(world: World, turn: Turn):
                     pair = world.pair(turn.orders[stop].player, turn.orders[push].player)
                     clashes[pair, _dispute(world, turn, pair, stop)] += [turn.rulings[stop][1], turn.rulings[push][1]]
 
-    _wars(world, turn, used, new_wars)
+    if len(turn.wars) > 1:
+        world.tell("world war", f"{len(turn.wars)} wars between players at the same time: a world war.")
     for (pair, dispute), events in clashes.items():
-        if pair not in turn.wars:
+        if not war.between(world, *pair.split("–")):
             over = world.disputes[dispute]["matter"]
             event = world.tell("clash", f"{join(pair.split('–'))} clash over #{over}.", because=events, pair=pair)
             _add(world, dispute, event, clashes=world.year, numbers=str(event.public))
@@ -126,31 +141,10 @@ def _use_force(world: World, turn: Turn, pair: str, label: str) -> str:
     return dispute
 
 
-def _wars(world: World, turn: Turn, used: set[str], new_wars: dict):
-    """Start, continue and end wars. One quiet year ends a war."""
-    for pair, war in world.wars.items():
-        if war["until"] is None and pair in used:
-            turn.wars[pair] = world.tell("war", f"The war between {join(pair.split('–'))} goes on.", pair=pair)
-        elif war["until"] is None:
-            text = f"{join(pair.split('–'))} did not use force this year. Their war is over. Their claims stay open."
-            world.set(f"wars/{pair}/until", world.year, "a quiet year", [world.tell("war", text, pair=pair)])
-    for pair, (why, event) in new_wars.items():
-        if pair not in turn.wars:
-            turn.wars[pair] = world.tell("war", f"{join(pair.split('–'))} are at war: {why}.", None, [event], pair=pair)
-            _start_war(world, pair, turn.wars[pair])
-    if len(turn.wars) > 1:
-        world.tell("world war", f"{len(turn.wars)} wars between players at the same time: a world war.")
-
-
-def _start_war(world: World, pair: str, event):
-    before = world.wars.get(pair, {}).get("earlier", []) + ([world.wars[pair]["since"]] if pair in world.wars else [])
-    world.set(f"wars/{pair}", {"since": world.year, "until": None, "earlier": before}, "war", [event])
-
-
 def _quiet(world: World, turn: Turn, active: set[str]):
     """A clash ends when neither side uses force over it in the next year. The argument can last."""
     for key, item in world.disputes.items():
-        if world.year - 1 in item["clashes"] and key not in active and item["pair"] not in turn.wars:
+        if world.year - 1 in item["clashes"] and key not in active and not war.between(world, *item["pair"].split("–")):
             sides = join(item["pair"].split("–"))
             event = world.tell("clash", f"{sides} used no force over #{item['matter']} this year. The clash is over.")
             world.set(f"disputes/{key}/open", False, "a quiet year", [event])
@@ -161,19 +155,6 @@ def _add(world: World, dispute: str, event, **items):
         held = world.disputes[dispute][name]
         if item not in held:
             world.set(f"disputes/{dispute}/{name}", [*held, item], "the dispute goes on", [event])
-
-
-def damage(world: World, turn: Turn):
-    """The losses of each war, once for each year with force. Military levels are those at the start of the year."""
-    rule = world.rules["war"]
-    for pair, event in turn.wars.items():
-        sides = pair.split("–")
-        for me, other in (sides, sides[::-1]):
-            if me in world.alive:
-                weaker, what = LEVELS.index(turn.military[me]) < LEVELS.index(turn.military[other]), f"war with {other}"
-                turn.growth[me].append((-rule["growth_weaker_side" if weaker else "growth"], what, event))
-                turn.food_lost[me].append((rule["food"], what, event))
-                people.displace(world, me, rule["displaced"], what, event)
 
 
 # ---------------------------------------------------------------- nuclear attacks
@@ -208,6 +189,7 @@ def nuclear_attack(world: World, turn: Turn):
         world.set(f"players/{name}/food_total", p["food_total"] * share, "fewer people make food", [event])
         people.leave_alive(world, name, alive, "nuclear attack", event)
         turn.gdp_lost[name] = loss.gdp
+        turn.killed[name] = loss.dead
         turn.food_lost[name].append((loss.food, "nuclear attack", event))
         for land, points in loss.land.items():
             move_land(world, name, land, "other", points, "nuclear attack", event, for_ever=True)
@@ -215,8 +197,8 @@ def nuclear_attack(world: World, turn: Turn):
     for pair, word in decision.pairs.items():
         world.set(f"pairs/{pair}/word", word, "the referee, after a nuclear attack", events)
         world.set(f"pairs/{pair}/year", world.year, "the referee, after a nuclear attack", events)
-        if word.strip().lower() == "war" and pair not in turn.wars:
-            event = world.tell(
-                "war", f"{join(pair.split('–'))} are at war: a nuclear attack.", because=events, pair=pair
-            )
-            _start_war(world, pair, event)
+        a, b = pair.split("–")
+        if word.strip().lower() == "war" and not war.between(world, a, b) and {a, b} <= set(world.alive):
+            first = next((event.actor for event in events if event.actor in (a, b)), a)
+            other = world.other_of(pair, first)  # the referee gave the losses of this year
+            war.start(world, turn, first, other, [], "a nuclear attack", events[0], damage=False)

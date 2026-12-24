@@ -49,3 +49,4 @@ def strike(world: World, turn: Turn):
         world.set(f"players/{name}/stress", world.players[name]["stress"] + loss["stress"], what, [event])
         lose_land(world, name, loss["land"], what, event)
         people.displace(world, name, loss["displaced"], what, event)
+        turn.deaths[name].append((loss["dead"], what, event))

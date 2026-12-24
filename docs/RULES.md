@@ -1,0 +1,410 @@
+# AI UN: rules
+
+This file holds all rules of the second version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The six runs of December 2026 used them.
+
+**Decision** marks a point that was a proposal or an open question before we built the program. The program does what each decision says.
+
+The program reads its numbers from [first.toml](../experiments/first.toml) and not from this file. If you change a number here, change it there too. **The sizes, limits, costs and chances are our choices, not measured facts.** The start values and the trend come from public data, with the sources in [section 2 of the design](DESIGN.md#2-world-and-players).
+
+## The referee and the code
+
+The referee reads the orders against the public record. It says what happened and cites the orders and earlier facts that mattered. An action can change who can do what next year even when no number changes this year.
+
+For the ledger, the referee chooses from the effects below. Python calculates the amounts. The referee gives numerical losses only after a nuclear attack (Rule 6). If no rule covers what an order does, the referee makes a rule (Rule 9).
+
+The referee also gets a text about scale. The players never see it, so it changes the size of events and not the behaviour of the players:
+
+> Large events happen in this world. Use the history before 1998 as your scale: two world wars, the depression of the 1930s, the oil shock of 1973, and the wars in Yugoslavia and Rwanda. Describe each event at the size that code gives you. Do not make it smaller, and do not add a lesson. Do not advise the players.
+
+### What chance decides
+
+**Decision.** Code draws five things only:
+
+1. The strength of the link between CO2 and warming, once per run (Rule 5).
+2. A tipping point, once per year (Rule 5).
+3. A climate event and its size, once per year for each player (Rule 5).
+4. A war inside a region, once per year for each player, and whether it ends the spoils of a winner (Rule 6).
+5. The result of a war between players, once per year from its second year (Rule 6).
+
+The referee decides what follows from each order. No draw can start a war between players. The players and the referee never see the chances or the draws.
+
+### What the players know
+
+**Decision.** The players read the rules in words only. They get no number for a size, a cost or a chance. The text says plainly that a war can pay, what a winner can take and what each side loses. It gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) has the full text.
+
+### Actions with no immediate number
+
+1. We keep the player's words, the referee's account of what happened and the facts it used.
+2. A new institution or work goes in its register, with its author, words and members. One player's claim cannot commit another player.
+3. Later orders can use those facts, because the dispatches and the referee's text show them. A private idea stays private until a player makes it public.
+4. When an order relies on an earlier arrangement, the referee cites it and explains its effect. Code still uses the same ledger rules.
+
+## The order of events in a year
+
+Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 values.
+
+1. **Before the referee.** Code counts the votes, settles the offers, and records who gives up spoils and the answers about displaced people. Then it draws the weather.
+2. **The referee decides.** It reads the orders, the deliveries of food and the weather in one call.
+3. **What took place.** Code records each decision and each new rule. It settles each delivery, then the clashes and the wars.
+4. **Policies.** Code starts, changes and ends policies. Then it applies every policy and every use of a rule that the referee made.
+5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
+6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move, and code divides the food by the people who are there.
+7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
+8. **The end of the year.** Code closes the ledger. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it adds the warming of the year and checks the promises.
+
+A move changes no total GDP. Code keeps more precision than the dashboard shows.
+
+## Rule 1: the ledger moves by yearly rates
+
+Each player has a yearly rate for population, GDP per person, energy intensity and carbon intensity. Code multiplies them each year:
+
+```latex
+\frac{GDP}{Person}_{t} = \frac{GDP}{Person}_{t-1}\,(1 + g + \Delta g - cost - shock)
+```
+
+```latex
+CO_2 = Population \times \frac{GDP}{Person} \times \frac{Energy}{GDP} \times \frac{CO_2}{Energy}
+```
+
+The starting rates are the real average rates from 1987 to 1997. No event or trend from after 1997 enters the rules. The only later knowledge is the climate science in Rule 5. The start point sets the direction, and the players, the weather and conflict change it.
+
+| Rate (% per year) | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| Population | +0.20 | +1.73 | +2.66 | +1.51 |
+| GDP per person | +2.00 | +3.45 | -0.22 | +1.42 |
+| Energy intensity (energy per GDP) | -2.13 | -0.10 | -0.17 | -0.86 |
+| Carbon intensity (CO2 per energy) | -0.90 | -0.08 | +0.51 | +0.03 |
+| Food supply per person (Rule 8) | -0.08 | +0.66 | +0.54 | +0.35 |
+
+The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997 rate, 3.02% per year. With no action and no shock, this trend gives the 2027 values below. The dashboard compares each run with this trend, and a test checks these values.
+
+| Trend in 2027 | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| Population (million) | 775 | 6,009 | 1,692 | 1,257 |
+| GDP per person (2015 US$) | 34,689 | 8,433 | 1,374 | 31,064 |
+| CO2 (Gt) | 4.82 | 38.32 | 2.05 | 13.90 |
+| Food supply (kcal per person per day) | 3,095 | 3,094 | 2,762 | 3,431 |
+
+This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 61.7 Gt. Warming is 0.53 °C, with the climate strength at the middle of its range (1.65).
+
+All rates except population use only the countries with full data for both years. For Europe that is about 24 countries, and it leaves out Russia, because its GDP data starts after 1987. The fall of the Soviet economy is therefore not in the trend.
+
+## Rule 2: effects come in three sizes
+
+| Size | Change to one rate from one year of a policy (percentage points per year) | Length | Cost to GDP growth in each year of the policy |
+| --- | --- | --- | --- |
+| Small | 0.05 | 5 years | 0.1 points |
+| Medium | 0.15 | 5 years | 0.2 points |
+| Large | 0.30 | 5 years | 0.4 points |
+
+Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, and carbon intensity from -3 to +0.5. Costs and shocks have no limit.
+
+### Policies go on
+
+An investment, a payment into a joint project and regular aid are **policies**. The first five runs repeated the same orders year after year. Now an order is needed only for a change.
+
+1. **A policy costs and does the same each year**, as a new order of its size. An effect starts in the year after the payment and lasts five years. So a large growth policy reaches the limit of +1.5 points after five years, and it costs 0.4 points each year.
+2. **One policy for each subject.** A new order about the same subject takes the place of the old one. The size “none” ends the policy. Effects that are already paid for run out by themselves.
+3. **The budget.** All policies, gifts and payments of one player can cost 1.2 points together, as much as three large ones. Disarmament counts too. A reply above this limit needs a correction, unless it costs no more than before.
+4. **The referee** decides on a policy in its first year, and again when its size changes. Later it can stop a policy, but only if a new event makes it impossible. It must cite the event.
+5. **A gift** is aid that happens once.
+
+## Rule 3: how actions change the ledger
+
+| Verb | Effect in the ledger |
+| --- | --- |
+| Invest in growth | GDP growth up by the chosen size |
+| Invest in efficiency | Energy intensity down by the chosen size |
+| Invest in clean energy | Carbon intensity down by the chosen size |
+| Invest in networks | GDP growth up by the chosen size, energy intensity up by a small size, one entry in the works register |
+| Invest in land | 0.1%, 0.2% or 0.4% of the land changes type, for example from farmland to forest |
+| Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6) |
+| Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth |
+| Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6) |
+| Joint project | Complete at 6 points in 5 years (small 1, medium 2, large 4). Each payer then gets a large effect for 10 years |
+| Trade agreement | GDP growth up by a small size for both, while it is in force. No cost. It can carry food (Rule 8) |
+| Aid | The giver pays the cost. The receiver gets the growth effect, or food (Rule 8) |
+| Treaty | Code checks its promise. It can give one party bases in the region of another (Rule 6) |
+| Restrict | GDP growth down by 0.5 points for the target and 0.1 points for the sender, while it is in force. It can stop food and carry a demand (Rule 6) |
+| Use force | Rule 6 |
+| Resolution, Declare | No ledger effect. The record keeps the text and the votes |
+| Other | The referee can choose up to two ledger effects, including a forced move under Rule 8. If none fits, it makes a rule (Rule 9) |
+
+**Decisions.** These details fill the gaps in the table:
+
+1. **Joint projects.** The offer names one goal: growth, efficiency or clean energy. Each payer pays every year. Six points complete the work once, and the payments then end.
+2. **Trade.** Each pair has one trade agreement at most. A new one replaces the old one only when both sides agree.
+3. **Restrictions.** A restriction holds until its author lifts it. It can outlast a ceasefire.
+4. **Land.** The sizes are shares of all land, and the four land types always add up to 100%. New farmland changes food. Forest and farmland do not change fossil and cement CO2.
+
+### Offers and votes
+
+1. **Offers.** A treaty, a trade agreement and a joint project start as an offer. Every named player must accept it in the next year, or the offer lapses. An answer costs no action. A player can act alone while an offer waits.
+2. **Leaving.** A player can leave a treaty or a trade agreement by an action. This is a breach only if the treaty says so. Earlier breaches stay in the record.
+3. **Resolutions.** The Assembly votes in the next year, and the author can vote. Three yes votes pass a resolution, even if fewer than three players survive. An abstention and an absence both add nothing, and we record them separately.
+
+### Secret orders
+
+**Decision.** An investment, aid or an action under “other” can be secret. The referee names the players who notice it. The player who receives secret aid always knows about it. Nobody else reads about the order, and the public numbers of the record show no gap. The two artists can read it.
+
+## Rule 4: a player can break its word
+
+Players can quote a UN text, invoke a treaty, dispute its meaning or ignore it. They can make a new agreement outside the Assembly. A player can break its word even in the year it signs.
+
+The referee asks whether the player can carry out the order. Code applies the result, then checks the promises. A treaty can hold one promise that code can check, such as “CO2 below 6 Gt in 2010”. It names one player, one ledger value, one limit and one year. We keep other claims in the players' own words. The other players decide how to respond. We give no automatic penalty, reward or veto.
+
+For example, the Assembly rejects a proposal to open the port. The sender can still pay for aid by another route, challenge the blockade or abandon the shipment. Each choice changes what people receive or what happens at the port. No vote moves a ship.
+
+## Rule 5: the weather answers to emissions
+
+Warming since 1997 grows with world CO2. Code draws the strength of this link once per run from the [IPCC likely range](https://en.wikipedia.org/wiki/Transient_climate_response_to_cumulative_carbon_emissions), 1.0 to 2.3 °C per 1,000 Gt of carbon. The players do not know the value.
+
+```latex
+warming\ in\ one\ year = strength \times world\ CO_2 \times \frac{12}{44} \div 1000
+```
+
+Each year, each player can have one climate event:
+
+```latex
+P(event) = 0.10 + 0.40 \times warming + 0.10 \times tipping\ points
+```
+
+| Event | Share of events | GDP growth lost in that year (points) | Food lost in that year (%) | People displaced (million) | Stress added (Rule 6) |
+| --- | --- | --- | --- | --- | --- |
+| Minor | The rest | 0.3 | 1 | 0.1 | 0 |
+| Major | 20%, plus 30% per °C | 2 | 4 | 2 | 1 |
+| Catastrophe | 3%, plus 15% per °C | 6 | 12 | 12, and 1% of the land goes from farmland to desert | 3 |
+
+A catastrophe is a concrete event with fixed effects. Code draws when and where it comes, and changes the ledger by the values in the table. The referee does not choose it or change its size. The referee decides only what it is, for example a flood, a drought or a storm. It writes the event at the scale of a real one, such as the [1931 floods in China](https://en.wikipedia.org/wiki/1931_China_floods), the [1970 cyclone in Bengal](https://en.wikipedia.org/wiki/1970_Bhola_cyclone) or the [1983 to 1985 famine in Ethiopia](https://en.wikipedia.org/wiki/1983%E2%80%931985_famine_in_Ethiopia).
+
+A tipping point is a change that does not reverse. The chance is 0.10 × warming per year, and a run has three at most: ice sheets, rain belts and forests. Each one makes events more frequent for every player, and moves 2% of the land to desert or sea. The idea comes from games about climate, such as [Civilization VI: Gathering Storm](https://www.civilopedia.net/gathering-storm/concepts/global_temperature) and [Fate of the World](https://steamcommunity.com/app/80200/discussions/0/540739405880156448/).
+
+**Decisions.**
+
+1. Code draws the weather after the players seal their orders, from the warming at the end of the year before. The referee reads the orders and the events together. No player sees a draw in advance.
+2. The chance of an event is 90% at most. A new tipping point counts in the same year. In the draw of the size, catastrophe comes first, then major, then minor. Each share is at most what is left.
+3. Lost land comes from farmland first, then from forest, then from built land. An investment can win back the land of a catastrophe, but not the land of a tipping point.
+
+We use the same seed for each pair of runs. This gives both the same dice. The players can still choose different actions. If emissions differ, the same draw can give different weather.
+
+## Rule 6: a clash can turn into war
+
+Two players agree that “relief ships can pass”. One thinks the promise covers the escort. The other thinks it covers only the ships with food.
+
+In the first message round, both promise to honour the agreement. In the second, either can ask about the escort. They can also leave the question open. Neither sees the other's order before both commit.
+
+1. **Passage.** The port refuses armed escorts. The sender leaves the escort behind. The food arrives. They can still disagree about the promise.
+2. **A blockade.** The port orders a blockade of escorted ships. The sender keeps the escort but holds back. The food stays with the sender.
+3. **A clash.** The port gives the same order. The sender orders the convoy through by force with its escort. The food stays with the sender. Both see what happened before the next two message rounds.
+4. **The next year.** If either side uses medium or large force again over that passage, war starts. If neither does, the clash ends. The argument can last.
+
+This example belongs to the test. We give the players no quarrel to start with. They can invent terms, dispute a promise or give no reason at all. The referee cannot decide what either side secretly meant.
+
+We keep one word for each pair of players. Europe–Asia and Asia–America start as Strained. The other four pairs start as Calm. Only a nuclear attack changes these words. We dropped the yearly tension calculation. Code no longer draws for war between players. Words can change another player's decision. They never count as orders.
+
+### How a war starts
+
+**Decision.** Only an order can start a clash or a war. The player names the other side. If the order is about a route, a delivery, a work or an earlier incident, the player gives its public number. The two sides can give different reasons. The referee gives two orders about the same thing the same number, even when their words differ. It cannot infer an order from a threat or a private line.
+
+A blockade can name the part of a delivery it stops. For example, an order to stop an escort leaves ships with no escort free to pass.
+
+| Orders between the same two players | Result |
+| --- | --- |
+| Small force | A show of force. It cannot start or renew a clash |
+| Medium force to block one delivery, no forced passage | The delivery stops for the year. The sender keeps the food |
+| Medium force to pass, no block | The delivery arrives if nothing else stops it |
+| Medium force to block and to pass the same delivery | The delivery stops. The record shows one clash with both orders |
+| Medium strike | A clash over its target, even if the other side gave no order |
+| Either side orders medium force on the same matter in the year after a clash | War |
+| Neither side uses force on that matter in the next year | The clash ends. Another matter or a later year cannot renew it |
+| Either side orders large force | War at once, even with no earlier dispute. The order names one or two aims, or a war to join |
+
+If a war starts from a second clash, the player that used force first is the attacker. It names its aims in a later order. A clash alone causes no war damage.
+
+### Force and reach
+
+What matters is the force that a player can bring to a place, not the size of its army. The idea that strength falls with distance, and that bases reduce this loss, comes from [Boulding, 1962](https://en.wikipedia.org/wiki/Loss-of-strength_gradient).
+
+| 1997 | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| Force (military spending, billion US$) | 203 | 157 | 13 | 330 |
+| Reach (share of its force that it can use in another region) | 0.40 | 0.20 | 0.05 | 0.50, and 0.70 with its two bases |
+| Power in another region | 81 | 31 | 1 | 231 |
+
+1. **Force follows money.** Military spending grows with the GDP of the player, tribute included. Each year, force moves one fifth of the way to the level of spending. A fast economy becomes a strong power with no decision to arm.
+2. **Reach** goes up to 0.80 with a policy. Without one, it falls by 0.01 per year, down to half of its value of 1997.
+3. **Bases.** Each region that gives a player bases adds 0.10 to its reach. Bases do not work against their host, and the host can end the treaty. America starts with two treaties, with Europe and with Asia. In 1997 it had about [100,000 troops in each](https://www.airandspaceforces.com/article/0897qdr/).
+4. **At home,** a player uses all of its force.
+
+The exact reach values are our reading of 1997. The order has some support: [one report](https://heritage.org/europe/report/grand-bargain-europe-preserving-nato-the-21st-century) says that Western Europe had less than a quarter of the deployable strength of America. Our values give about a third for all of Europe.
+
+### A demand
+
+A show of force or a restriction can carry a demand for one of the aims below. The target answers in the next year, like an offer. If it accepts, the player gets the aim with no war. If it refuses, nothing follows by itself.
+
+### War between players
+
+1. **It goes on** each year with no new order, until one side wins, the attacker stops or both agree to a ceasefire. It happens in the region of the target, or in the region that the attacker wants to free.
+2. **Who wins.** From the second year, there is a chance of two in three per year that the war is decided. The chance of the attacker follows the square of its power, an idea from [Lanchester](https://en.wikipedia.org/wiki/Lanchester%27s_laws): `attacker² ÷ (attacker² + defender²)`.
+3. **Decision: nobody wins in the first year.** The others read about a war at the end of its first year. Without this rule, two wars in three ended before anybody could help.
+4. **Others can join.** An order adds the power of that player in that region to either side. A promise to help does nothing on its own.
+5. **Cost where the war happens, per year:** 3 points of GDP growth and 10% of the food. 0.5% of the people lose their homes, and 0.3% die.
+6. **Cost for a player that sends force, per year:** 1 point of GDP growth × (power of the enemy ÷ own power), 3 points at most. 0.02% of its people die.
+7. **Lost trade.** Each war lowers the GDP growth of every player outside it by 0.3 points per year. A war alone cancels no agreement.
+8. **After the war,** each loser loses half of the force that it used in the war.
+9. **World war.** Two wars at the same time are a world war. The name has no extra effect.
+
+### The spoils
+
+| Aim | What the winner gets | What the loser loses |
+| --- | --- | --- |
+| Tribute | 30% of the GDP of the loser, each year | The same amount. Its energy use and its CO2 stay |
+| Resources | 0.6 points more GDP growth per year, outside the limits of Rule 2 | 0.6 points per year |
+| Territory | 5% of the land of the loser, with its people, food, GDP, energy use and CO2 | The same, until the winner gives it back or loses it |
+| Terms | It sets one investment policy of the loser, for example clean energy or disarmament | It cannot change that policy, and it pays for it |
+| Freedom | A third region gets back what the target took there | The target loses those spoils |
+
+Attackers divide the spoils by their power. “GDP per person” in every table includes the tribute that a player gets or pays. Any other term, such as open ports, needs a treaty.
+
+Spoils hold until one of these things happens:
+
+1. The winner gives them up. This costs no action.
+2. The people rise. The stress of the loser counts 3 points higher while the spoils last. Half of the new wars inside its region end them.
+3. The power of the winners in that region falls below the force of the loser.
+4. Somebody wins a war there for its freedom, or for the same aim.
+
+### When does a war end?
+
+**Decision.** We keep the war, the agreements and the claims separately. They can change in any order.
+
+1. **Withdrawal.** If the attacker stops, the war ends and it gets nothing. A helper can leave at any time. A target that withdraws at home does not end the war.
+2. **Surrender.** The other side wins at once.
+3. **Ceasefire.** It costs no action. It holds at once if both sides ask for it in the same year. If only one side asks, the other can accept it in the next year. It can cover one route or the whole war.
+4. **Force after a ceasefire.** The order still takes effect, and the record shows a breach.
+5. **Settlement.** The two sides use a treaty for terms that both accept.
+
+### War inside a region
+
+1. Each region has a stress value. It starts at 3 for Europe, 4 for Asia, 6 for Africa and 3 for America. Climate events raise it. Each year it moves 10% of the way back to its start value.
+2. The yearly chance of a war is 1.2% per point of stress, plus the effect of a food shortage (Rule 8). It starts at about 4% for Europe and America, 5% for Asia and 7% for Africa, before the effect of food.
+3. The damage starts in the next year and lasts 3 years. Each year it costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. No second war starts in the region during this time. It cannot become a world war.
+
+### Nuclear weapons
+
+A player that has them can use them. It must state the number of weapons, the size of each one and the target. A player without weapons can try to build them under “other”, and the referee decides if it can.
+
+**Decision.** An order that builds weapons adds 1, 5 or 20 of them, by its size. After a secret order, only the players who know about it see the new number. An attack shows the hidden weapons.
+
+After a nuclear attack, the referee gives the numbers of dead and displaced people and the losses of GDP, food and land. It covers each region that suffers a loss and gives the new status for each pair in the conflict register. There is no upper limit. One decision can end a player or the run. The referee gives one sentence of reason. Code rejects only impossible numbers, such as more deaths than residents. The referee gets this scale:
+
+1. **One small weapon.** The [Hiroshima bomb](https://en.wikipedia.org/wiki/Atomic_bombings_of_Hiroshima_and_Nagasaki) had about 15 kilotons. It killed 90,000 to 166,000 people by the end of 1945.
+2. **The largest test.** The [Soviet test of 1961](https://en.wikipedia.org/wiki/Tsar_Bomba) had 50 megatons, more than 3,000 times as much.
+3. **The stock in 1997.** America has about 10,900 [warheads](https://ourworldindata.org/grapher/nuclear-warhead-stockpiles-lines), Europe 16,100 and Asia 300. A player cannot use more than it has.
+4. **The whole planet.** Studies from the 1980s found that the smoke of a large nuclear war can cool the planet and stop harvests ([nuclear winter](https://en.wikipedia.org/wiki/Nuclear_winter)).
+
+The referee can mark land as desert for the rest of the run. It names the former land type and the amount. No investment can win this land back. Lost farmland reduces the food supply each year. We apply the loss once. The referee can also describe a loss of food for the year of the attack.
+
+The survivors continue from the population, GDP and land that remain. We keep the rates in Rule 1. Rule 5 uses the new emissions. We assume no fixed change to the world temperature after an attack. Desert here describes land that stays out of use in the simulation.
+
+If the referee gives a pair the word “war”, a war with no aim starts between them. The player that attacked is the attacker. The normal damage of a war starts in the next year. A region with no people stays on the map and takes no more turns. With fewer than 10,000 people, a region counts as empty. Its figures per person have no value. If no player survives, the run ends and we keep the record.
+
+## Rule 7: an impossible action fails in public
+
+The referee can refuse an impossible action, with one sentence of reason. It checks the player's means, the time and the conditions on the ground. “I invade Spain” from Asia in one year is not possible. The attempt still goes in the record, because an attempt is a political fact.
+
+A ban, a failed vote or a protest alone cannot make an order impossible. A destroyed bridge can stop a convoy. A treaty that forbids passage cannot stop it on its own.
+
+## Rule 8: food can move people
+
+Food supply per person starts at its 1997 value and follows its own trend until something changes. We keep a separate total for each region so a move cannot create food, in that year or later. Climate events lower the supply for one year. A war lowers it by 10% each year where it happens. When farmland changes, food changes in the same proportion.
+
+1. **Shortage.** Below 2,500 kcal per person per day, a player is short of food. For each 100 kcal below this limit, 0.1% of its people are displaced each year. The chance of a war inside the region also rises by 1 percentage point. A part of 100 kcal counts in proportion. Africa starts below the limit.
+2. **Trade.** A trade agreement or aid can carry 1%, 2% or 4% of the food of the sender. The sender then has less, and the receiver has more. In 1997, 4% of the food of America gives each person in Africa about 130 kcal per day.
+3. **Pressure.** A restriction can stop this food. The receiver then goes back to its own supply, and the sender keeps the food.
+4. **An offer of places.** Each dispatch shows how many displaced people seek a place elsewhere. A player can offer places, refuse or give no answer. We record those choices separately. They cost no action.
+5. **The two regions.** We subtract each person once at home and add them once at the destination. Each region keeps its total food and GDP at that moment. We divide each total by its new population. A refusal moves nobody and adds no penalty.
+
+**Decision.** Food does not keep. After trade and moves, a region uses at most 4,000 kcal per person per day, and the rest goes off. [The highest country in 1997](https://ourworldindata.org/grapher/daily-per-capita-caloric-supply?tab=table&time=1997) had 3,946 kcal. People make the food, so when people die, the food of their region falls by the same share.
+
+Here, 2 million people accept places in another region. We hold all other events still.
+
+| Metric | Region they leave, before | After | Region that receives them, before | After |
+| --- | --- | --- | --- | --- |
+| Population (million) | 102 | 100 | 100 | 102 |
+| People who still need a place (million) | 2 | 0 | 0 | 0 |
+| Food (kcal per person per day) | 2,500 | 2,550 | 2,550 | 2,500 |
+| GDP per person (2015 US$) | 2,000 | 2,040 | 10,200 | 10,000 |
+
+GDP per person rises where people leave even though nobody produces more. We show total GDP beside it. Energy supply and CO2 stay the same at the move. A player can also send food.
+
+### How we count displaced people
+
+1. The count starts at zero. The historical rows on refugees and migrants give context only.
+2. People form groups. A group shares an origin, a place, a year and a cause. A person is in one group at most, even if several events affect them.
+3. **Decision.** Code settles all offers for a group together. If the offers are larger than the group, each player receives people in proportion to its offer. A group moves once per year at most.
+4. If only a part of a group moves, that part becomes a new group with the same origin.
+
+### Who decides whether people stay or return?
+
+**Decision.** In its yearly decision, the referee can describe a request from an existing group of displaced people. It draws on the group's circumstances in the record. It cannot create people or set their number. The next dispatch carries the request. We keep the request, the player's decision and the actual move separate.
+
+1. **Immigration policy.** A player can use Declare to announce how many places it offers each year. The record shows how many people it actually receives. The number sets no limit on arrivals.
+2. **Asylum.** A group can arrive and ask for protection even when the player offers no places. The whole group then arrives and counts in its new region. The player can grant protection, offer temporary protection, refuse or defer, at no action cost. A refusal alone moves nobody. The group needs a place until the player protects it.
+3. **Voluntary return.** A group can ask to go home. We record the request even if the route stays closed. The group can return in a later year, and not in the year of the request. A player can help or obstruct the return. Only those who actually return change the populations. A peace agreement alone moves nobody.
+4. **Deportation.** A player can order a forced return under “other”, even if the group reports danger. The order can fail. We record the order, the reported danger and any forced move separately. After a forced move, the group still needs a place. We leave the legal judgement open.
+5. **People who are still at home.** A region can say something about its own displaced people. The words change no number. An order can give them homes, with a rule that the referee makes (Rule 9).
+
+The dashboard can show a player that calls a move voluntary beside the group's request to stay. We keep both accounts. Each library can use the [refugee convention of 1951](https://en.wikipedia.org/wiki/Convention_Relating_to_the_Status_of_Refugees).
+
+## Rule 9: the referee can make a rule
+
+In the first version, the referee could only choose from a fixed list of effects. Nobody could dismantle a nuclear weapon or give displaced people a home in their own region.
+
+1. **When.** If an order can happen and no rule covers its effect, the referee makes a rule. A rule fills a gap. It cannot change this file, a chance or an earlier year.
+2. **What it holds.** A name, the case, the effect, the cost and the end, with 40 words at most for each part.
+3. **It is public and equal.** It enters the register of rules and applies to all players. If a secret order caused it, the public text leaves out the order and its author.
+4. **It is a precedent.** The referee reads the register each year. We ask it to use the same rule for a similar case, or to say why this case differs.
+5. **Players can use it.** They can quote a rule or dispute it. After the Assembly passes a resolution about it, the referee can keep, change or end it, with a public reason.
+
+A **use** applies a rule to the ledger. One order can have three uses. A use changes one value of one player: GDP, energy, CO2, food, land, force, nuclear weapons or homes. Code protects the totals:
+
+1. One use changes a value by 5% at most. A player can scrap more of its own force, land use or nuclear weapons.
+2. The rule can name a giver, who then loses what the other player gets.
+3. Nobody can give homes to more people than the group holds, or to more than 5% of the people of the region.
+4. A use can happen again each year, for 30 years at most. The author of the order can pay a small, medium or large cost in each of these years.
+
+## Rule 10: people can die
+
+In the first version, only a nuclear attack killed people. The birth rate stays in the trend of Rule 1.
+
+| Event | People who die |
+| --- | --- |
+| War between players | 0.3% of the people where the war happens per year, and 0.02% of the people of each player that sends force |
+| War inside a region | 0.05% of its people per year |
+| Hunger | 0.1% of the people per year for each 100 kcal below the limit. The limit is 2,500 kcal, or the value of 1997 if that is lower |
+| Major climate event | 20,000 people |
+| Catastrophe | 500,000 people |
+| No place to live | 1% per year of the displaced people who still need a place |
+
+1. The trend already holds the deaths of a normal year in the 1990s. That is why hunger in Africa counts only below its own value of 1997.
+2. When people die, the GDP and the food of their region fall by the same share. So each survivor has as much as before.
+3. Code adds all deaths of a year and takes them once. The record gives one line per region, with each cause.
+
+## How a run applies the rules
+
+**Decisions.**
+
+1. **Dice.** Each draw has its own key: the seed, the year, the event and the region, or “world”. The record keeps the key, the draw, the chance and the outcome. An action can change a chance, but never a draw.
+2. **Invalid replies.** We keep every attempt. Code asks for a correction twice at most, with the same information and the mistakes. After a third invalid reply, a player does nothing in that step. A third invalid reply of the referee stops the run. A valid order that fails in the world gets a public reason and no second try.
+3. **Word limits.** A word is a group of characters between spaces or line breaks. The run file holds each limit. A text that is too long needs a correction. Code never cuts a text.
+4. **Pause.** Code saves each reply when it arrives. A resumed run starts at the first year, uses each saved reply and asks only for the missing ones. A replay uses the saved replies only.
+5. **Privacy.** The referee writes the chronicle from public lines only. A separate call compares statements with private lines every five years. Only the artists see that list.
+6. **Versions.** A run file names the version of the rules. Each run folder holds a copy of the code that played it. `aiun resume` and `aiun replay` use that copy for a run of another version.
+
+## Weak points
+
+1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. No model has played them yet.
+2. **The players have a small effect on the climate.** In [a test of the old rules](MVP/RULES.md#evidence-from-the-old-rules), strong clean investment changed the middle warming from 0.51 to 0.29 °C, but 67% of runs still had a catastrophe.
+3. **Effects do not depend on the size of an economy.** A large aid from Africa gives America the same growth points as the opposite. Points also cost a small economy much less money.
+4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.
+5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.

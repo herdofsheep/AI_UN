@@ -8,7 +8,7 @@ The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
-3. [The rules](docs/MVP/RULES.md) give each rule of the first version with its numbers, its reasons and our decisions.
+3. [The rules](docs/RULES.md) give each rule of the second version with its numbers, its reasons and our decisions.
 4. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The results](docs/IMPLEMENTATION_PLAN/RESULTS.md) compare the first runs with models.
 
 The program does not read these files. If you change a number in the rules, change it in `experiments/first.toml` too.
@@ -67,7 +67,7 @@ To continue after a stop, use the folder of the run. The run uses the saved repl
 uv run aiun resume runs/<folder>
 ```
 
-To check a complete run, replay it. A replay makes no model call and changes nothing. It stops with a message at the first row that is not the same. This can occur after a change of the code. The file `setup.json` in the run folder has the version of the code.
+To check a complete run, replay it. A replay makes no model call and changes nothing. It stops with a message at the first row that is not the same. This can occur after a change of the code. The file `setup.json` in the run folder has the version of the code. A run of the first version resumes and replays with the copy of the code in its own folder.
 
 ```bash
 uv run aiun replay runs/<folder>
@@ -117,7 +117,7 @@ Each run keeps a copy of its settings, prompts and history. A later change of a 
 | `dashboard/` | `app.py` shows the page. `queries.py` asks one record, and `comparison.py` compares several. They do not use Streamlit |
 | `tests/` | The tests |
 | `AGENTS.md` | Technical instructions for an agent that runs the models or changes the code that calls them |
-| `docs/` | The documents of the artists. `docs/MVP/` has the rules of the first version. See [Read these files first](#read-these-files-first) |
+| `docs/` | The documents of the artists. `docs/MVP/` has the design and the rules of the first version. See [Read these files first](#read-these-files-first) |
 | `runs/` | One folder for each run |
 
 The file `record.db` in a run folder is the full record in SQLite: each prompt, reply, event, change of a number and draw of chance.

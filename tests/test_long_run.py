@@ -53,20 +53,24 @@ def test_the_land_is_always_100_percent_and_no_number_is_below_zero(run):
         assert all(group["size"] >= 0 for group in state["groups"].values())
 
 
-def test_only_births_and_nuclear_attacks_change_the_number_of_people(run):
+def test_only_births_and_deaths_change_the_number_of_people(run):
     years = rebuild(run.record.rows("changes"))
-    dead = {year: fsum(e.data["dead"] for e in found(run, "nuclear losses", year)) for year in years}
+    dead = {year: fsum(p["deaths"] for p in state["players"].values()) for year, state in years.items()}
+    people = [row for row in run.record.rows("changes") if row["path"].endswith("/population")]
+    grown = [row for row in people if row["reason"] == "trend"]
+    for row in grown:
+        rate = RATES[row["path"].split("/")[1]] / 100
+        assert isclose(float(row["new"]), float(row["old"]) * (1 + rate), rel_tol=1e-9)
     for year in range(1998, 2028):
-        before = {name: years[year - 1]["players"][name]["population"] for name in PLAYERS}
-        born = fsum(people * (1 + RATES[name] / 100) for name, people in before.items())
-        now = fsum(years[year]["players"][name]["population"] for name in PLAYERS)
-        assert isclose(now, born - dead[year], rel_tol=1e-9, abs_tol=0.02)  # the last 10,000 people of a region also go
+        before, now = (fsum(years[y]["players"][name]["population"] for name in PLAYERS) for y in (year - 1, year))
+        born = fsum(float(row["new"]) - float(row["old"]) for row in grown if row["year"] == year)
+        assert isclose(now, before + born - dead[year], rel_tol=1e-9, abs_tol=0.02)  # also the last 10,000 of a region
 
 
 def test_every_clash_and_war_leads_back_to_orders(run):
     events = run.record.events
     for event in found(run, "clash") + found(run, "war"):
-        starts = "clash over" in event.text or "are at war" in event.text
+        starts = "clash over" in event.text or "are at war" in event.text or "joins the war" in event.text
         causes = {events[number - 1].kind for number in event.because}
         assert causes <= {"ruling", "nuclear attack"} and (causes or not starts)
 
@@ -78,7 +82,8 @@ def test_the_script_exercises_all_verbs_and_the_expected_events(run):
     expected = {
         "agreement", "answer", "breach", "clash", "climate event", "declaration", "delivery", "displaced", "entry",
         "leaving", "move", "offer", "policy", "promise", "request", "resolution", "restriction lifted", "vote", "war",
-        "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading",
+        "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading", "deaths",
+        "policy ended", "rule", "spoils",
     }  # fmt: skip
     assert expected <= kinds
     assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 3)

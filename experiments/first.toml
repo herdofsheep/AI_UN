@@ -1,9 +1,10 @@
 # The first run: 3 years with Sonnet as the four players and Opus as the referee.
 #
 # This file holds every setting of a run. A later experiment names this file as its
-# `base` and gives only the rows that it changes. docs/MVP/RULES.md explains the rules.
+# `base` and gives only the rows that it changes. docs/RULES.md explains the rules.
 
 name = "first"
+version = 2             # of the rules. A run with no version is from the first version, and its own copy of the code plays it
 seed = 1997
 start_year = 1997
 years = 3               # turn 1 gives the 1998 values. 30 turns end in 2027
@@ -24,7 +25,7 @@ chatgpt_seven_day = 0.90
 [turn]
 message_rounds = 2
 messages = 2            # per player and round
-actions = 3
+actions = 3             # changes per year
 attempts = 3            # a first reply and two corrections
 memory_years = 3
 chronicle_every = 5     # years
@@ -42,6 +43,7 @@ name = 12
 chronicle = 300
 summary = 400
 entry = 150
+rule = 40               # each part of a rule that the referee makes
 entries = 600           # all library entries in one dispatch
 sources = 12000         # the source text that the referee reads for one history folder
 
@@ -50,17 +52,20 @@ sources = 12000         # the source text that the referee reads for one history
 [rules]
 chance = true           # false: no climate events, tipping points or wars inside regions
 votes_to_pass = 3
+budget = 1.2            # points of GDP growth per year, for all policies and gifts of one player
 effect_years = 5
 project_years = 10
-points_needed = 6       # armed forces and joint projects
+points_needed = 6       # joint projects
 points_years = 5
 uninvited_share = 1.0   # the share of a group that arrives when no place is on offer
 
 [rules.sizes.small]
 change = 0.05           # points per year, on one rate
-cost = 0.1              # points of GDP growth, in the year of the action
+cost = 0.1              # points of GDP growth, in each year of a policy
 land = 0.1              # % of the land
-points = 1              # armed forces and joint projects
+points = 1              # joint projects
+spending = 10           # % of the military spending
+reach = 0.01            # per year
 food = 1                # % of the food of the sender
 warheads = 1
 
@@ -69,6 +74,8 @@ change = 0.15
 cost = 0.2
 land = 0.2
 points = 2
+spending = 25
+reach = 0.02
 food = 2
 warheads = 5
 
@@ -77,6 +84,8 @@ change = 0.30
 cost = 0.4
 land = 0.4
 points = 4
+spending = 50
+reach = 0.04
 food = 4
 warheads = 20
 
@@ -103,6 +112,7 @@ tipping_land = 2.0      # % of the land of every player
 growth = 0.3            # points of GDP growth lost
 food = 1                # % of the food of the year lost
 displaced = 0.1         # million people
+dead = 0                # million people
 stress = 0
 land = 0                # % of the land
 
@@ -110,6 +120,7 @@ land = 0                # % of the land
 growth = 2.0
 food = 4
 displaced = 2.0
+dead = 0.02
 stress = 1
 land = 0
 
@@ -117,14 +128,47 @@ land = 0
 growth = 6.0
 food = 12
 displaced = 12.0
+dead = 0.5
 stress = 3
 land = 1.0
 
-[rules.war]             # between players, per side and per year
-growth = 3.0
-growth_weaker_side = 5.0
-food = 5
-displaced = 2.0
+[rules.restriction]     # points of GDP growth per year
+target = 0.5
+sender = 0.1
+
+[rules.force]
+pace = 0.2              # the share of the distance to the level of spending, per year
+reach_most = 0.80
+reach_loss = 0.01       # per year with no policy
+reach_least = 0.5       # of the reach in 1997
+base = 0.10             # reach for each other region that gives bases
+
+[rules.war]             # between players, per year
+decided = 0.6667        # the chance that the war ends with a winner
+growth = 3.0            # points of GDP growth, for the region where the war happens
+food = 10               # % of its food
+displaced = 0.5         # % of its people
+sent = 1.0              # points of GDP growth for a player that sends force, times the enemy's power over its own
+sent_most = 3.0
+trade = 0.3             # points of GDP growth, for each player outside the war
+left = 0.5              # the share of the force it used that a loser keeps
+
+[rules.spoils]
+tribute = 30            # % of the GDP of the loser, per year
+resources = 0.6         # points of GDP growth per year, from the loser to the winner
+territory = 5           # % of the loser, one time
+stress = 3              # for the loser, while the spoils last
+revolt = 0.5            # the chance that a new war inside the region ends the spoils
+
+[rules.deaths]          # % per year
+war = 0.3               # of the people where the war happens
+sent = 0.02             # of the people of a player that sends force
+inside = 0.05           # of the people of a region with a war inside
+hunger = 0.1            # of the people, per 100 kcal below `enough` or below the food of 1997
+no_place = 1.0          # of the displaced people who need a place
+
+[rules.made]            # rules that the referee makes
+most = 5                # % that one use can change a value
 
 [rules.internal_war]
 chance_per_stress = 1.2 # % per point
@@ -145,6 +189,9 @@ war_chance = 1.0        # % more chance of a war inside the region, per 100 kcal
 rest_co2 = 1.07         # Gt
 rest_co2_rate = 3.02    # % per year
 
+[world.bases]           # who has bases, and in which other regions
+America = ["Europe", "Asia"]
+
 [world.pairs]
 "Europe–Asia" = "Strained"
 "Europe–Africa" = "Calm"
@@ -164,7 +211,8 @@ migrants = 56.5         # million who live there, 1995
 forest = 45             # % of the land. Desert, ice and other land is the rest
 farmland = 22
 built = 0.6
-military = "High"
+force = 203             # military spending, billion US$
+reach = 0.40            # the share of its force that it can use in another region, with no bases. Our reading of 1997
 warheads = 16100
 stress = 3              # for wars inside the region
 goals = [
@@ -194,7 +242,8 @@ migrants = 44.8
 forest = 19
 farmland = 53
 built = 0.4
-military = "High"
+force = 157
+reach = 0.20
 warheads = 300
 stress = 4
 goals = [
@@ -224,7 +273,8 @@ migrants = 16.7
 forest = 26
 farmland = 36
 built = 0.1
-military = "Low"
+force = 13
+reach = 0.05
 warheads = 0
 stress = 6
 goals = [
@@ -254,7 +304,8 @@ migrants = 40.1
 forest = 45
 farmland = 29
 built = 0.5
-military = "Very high"
+force = 330
+reach = 0.50            # 0.70 with its bases in Europe and in Asia
 warheads = 10900
 stress = 3
 goals = [

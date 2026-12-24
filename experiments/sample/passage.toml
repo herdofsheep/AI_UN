@@ -14,6 +14,12 @@ referee = "sample"
 [rules]
 chance = false
 
+[world.bases]           # none, so that the numbers in the replies below stay the same
+America = []
+
+[rules.deaths]
+no_place = 0            # for the same reason
+
 [library]
 sources = ["United Nations Convention on the Law of the Sea", "Corfu Channel case", "Marshall Plan", "Bandung Conference"]
 

@@ -26,7 +26,7 @@ Use the pilot for the first question. Keep the library fixed across the model co
 
 ## 2. Does another player act on an invention?
 
-First look for ideas without any request to invent. If Opus records the same obstacle under `not_covered` twice, review both original orders. Could an entry in a register carry the idea forward? Would it need a new effect? Keep any rule change for a separate comparison.
+First look for ideas without any request to invent. If Opus records the same obstacle under `not_covered` twice, review both original orders. Could an entry in a register carry the idea forward? Would it need a new effect? [Row 22](#5-what-if-the-referee-can-make-a-rule-as-the-need-arises) tests whether the referee can supply that effect.
 
 | Order | Change from the first setup | What we look for | What we need |
 | --- | --- | --- | --- |
@@ -72,3 +72,22 @@ Use the current rules with sample orders and matching draws before we spend mode
 | 21 | Apply the same catastrophe in two regions | Compare people displaced as a share of each population. Follow the gap from the GDP trend after the shock. |
 
 Check the climate range, disaster examples and [nuclear prompt](../../prompts/nuclear.md) against their sources. Review the study behind the claim about later knowledge. Check the country coverage and weights behind the goals.
+
+## 5. What if the referee can make a rule as the need arises?
+
+In [Sol's world](RESULTS.md#people-get-no-new-home-in-their-own-region), 44 of the referee's 59 notes under `not_covered` concerned homes for displaced people. Players said they gave people homes in their own region. The ledger still counted them as people who needed a place.
+
+At present, the referee can give an order under `other` up to two effects from a fixed list. We can give it more freedom in two separate tests.
+
+| Order | Change from the current rules | What we look for |
+| --- | --- | --- |
+| 22 | Where no rule fits, let the referee make one from the order and the facts of the case. | Can a player do something new that another player can use or dispute later? Who first proposed it? |
+| 23 | Remove the fixed effects of investment in networks. Let the referee decide the effects, their size and how long they last. Keep the cost. | Does the same investment do different things in different places? Can we trace each difference to the record? |
+
+For row 22, take the first order in Sol's world that asks for homes at home. How many people get a home, if any? What does it cost? What evidence would make the referee refuse the claim? Keep these questions out of the prompt. We want to see which terms the referee supplies.
+
+**First test one decision.** Give the referee the same orders and the same record three times with the current rules. Repeat with one change from the table. Compare the six decisions. Keep the answers outside the original run.
+
+**Then compare two six-year runs.** Keep the players, referee, history, goals and seed fixed. In both runs, give the referee its earlier decisions as precedents. When a similar case returns, does it apply the same rule or explain why this case differs? Check what the players could read and whether they changed their next orders.
+
+Both rows need new code. The referee must name the order, the facts it used, the effect and when it ends. Code must check the totals, protect private facts and apply each effect once. A replay must use the saved decision.

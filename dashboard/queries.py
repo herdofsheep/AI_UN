@@ -22,8 +22,9 @@ from aiun.rules.turn import Turn
 from aiun.setup import LONDON, ROOT
 from aiun.world import LEDGER, READERS, World, rebuild, start
 
-RUNS = ROOT / "runs"
+RUNS, FIRST = ROOT / "runs", ROOT / "experiments" / "first.toml"
 HERE = Path(__file__).parent
+NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils")  # a run of the first version has none
 STEPS = ("history", "messages", "orders", "decision", "diary", "chronicle", "objections", "review")
 
 
@@ -55,7 +56,7 @@ def _worlds(settings: dict, record: Record, changes: list[dict], years) -> dict[
     for year, state in rebuild(changes).items():
         if year in years:
             world = worlds[year] = World(settings, record)
-            world.year, world.state = year, state
+            world.year, world.state = year, dict.fromkeys(NEW_REGISTERS, {}) | state
     return worlds
 
 
@@ -65,15 +66,33 @@ def _worlds(settings: dict, record: Record, changes: list[dict], years) -> dict[
 def trend(run: SavedRun) -> dict[int, World]:
     """The same years with no orders, no climate events and no wars. The climate strength is that of the run."""
     strength = next(iter(run.worlds.values())).strength
-    calm = run.setup["rules"] | {"chance": False}
+    settings = run.setup
+    if "version" not in settings:  # the first version had no force, no bases and no deaths but nuclear ones
+        settings = _under(settings, setup.read(FIRST))
+        settings["rules"]["deaths"], settings["world"]["bases"] = dict.fromkeys(settings["rules"]["deaths"], 0), {}
+    calm = settings["rules"] | {"chance": False}
     calm["climate"] = calm["climate"] | {"strength": [strength, strength]}
-    world = World(run.setup | {"rules": calm}, Record(":memory:", (*run.players, *READERS)))
+    world = World(settings | {"rules": calm}, Record(":memory:", (*run.players, *READERS)))
     start(world)
     for year in run.years:
         world.year, turn = year, Turn({}, {})
         rules.settle(world, turn)
         rules.apply(world, turn)
     return _worlds(world.setup, world.record, world.record.rows("changes"), run.worlds)
+
+
+def _under(settings: dict, defaults: dict) -> dict:
+    """The settings, with a default for each one that is missing."""
+    missing = {key: value for key, value in defaults.items() if key not in settings}
+    return missing | {
+        key: _under(value, defaults[key]) if isinstance(value, dict) and isinstance(defaults.get(key), dict) else value
+        for key, value in settings.items()
+    }
+
+
+def war_of(event: Event) -> str:
+    """The key of a war in the register. The first version used the pair of players."""
+    return event.data.get("war") or event.data["pair"]
 
 
 def ledger(worlds: dict[int, World]) -> pd.DataFrame:
@@ -100,8 +119,8 @@ def marks(run: SavedRun) -> pd.DataFrame:
             continue
         world, data = run.worlds[event.year], event.data
         match event.kind:
-            case "war" if world.wars[data["pair"]]["until"] is None:
-                found = data["pair"].split("–"), "War between players", 3
+            case "war" if world.wars[war_of(event)]["until"] is None:
+                found = data.get("players") or data["pair"].split("–"), "War between players", 3
             case "clash" if "pair" in data:
                 found = data["pair"].split("–"), "War between players", 1
             case "nuclear losses":
@@ -346,7 +365,7 @@ def mentions(run: SavedRun, number: str) -> list[Event]:
 
 
 REGISTERS = ("offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes", "wars",
-             "pairs", "military")  # fmt: skip
+             "pairs", "military", "policies", "made_rules", "spoils")  # fmt: skip
 
 
 def register_log(run: SavedRun) -> pd.DataFrame:

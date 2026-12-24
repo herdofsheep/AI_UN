@@ -4,8 +4,8 @@ All of this follows from the sealed replies alone, so code settles it before the
 the orders. The referee can then cite a new treaty by its public number.
 """
 
-from aiun.replies import ABSENT, Declare, JointProject, Resolution, Restrict, Sealed, Trade, Treaty
-from aiun.rules.ledger import add_effect
+from aiun.replies import ABSENT, Aid, Aim, Declare, Invest, JointProject, Resolution, Restrict, Sealed, Trade, Treaty
+from aiun.rules import policies, war
 from aiun.rules.turn import Order, Turn, join, quote
 from aiun.world import World
 
@@ -14,6 +14,7 @@ def settle(world: World, turn: Turn):
     _count_votes(world, turn)
     _settle_offers(world, turn)
     _settle_peace(world, turn)
+    war.give_up(world, turn)
     for label, order in turn.orders.items():
         _record_words(world, label, order)
 
@@ -61,6 +62,10 @@ def in_words(terms: dict) -> str:
         said += f" It carries food from {food['sender']} ({food['size']})."
     if p := terms.get("promise"):
         said += f" Promise: in {p['year']}, {p['value']} of {p['player']} is {p['must_be']} {p['limit']:,g}."
+    if bases := terms.get("bases"):
+        said += f" {bases['player']} gets bases in {bases['host']}."
+    if aim := terms.get("aim"):
+        said += f" The demand: {Aim.model_construct(**aim)}."
     if terms.get("leaving_is_breach"):
         said += " To leave it is a breach."
     if goal := terms.get("goal"):
@@ -96,6 +101,11 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
     """An accepted offer becomes a public agreement, or a work under way."""
     kind, terms, parties = offer["kind"], offer["terms"], [offer["author"], *offer["to"]]
     added = "".join(quote(said, f"{player} adds: ") for player, said in words.items())
+    if kind == "demand":
+        text = f"{offer['to'][0]} accepts a demand of {offer['author']}: “{offer['words']}”{in_words(terms)}{added}"
+        event = world.tell("demand", text, because=[offer["event"]], players=parties)
+        war.take(world, turn, {offer["author"]: 1}, offer["to"][0], Aim.model_construct(**terms["aim"]), event)
+        return
     text = f"{join(parties)} agree on a {kind}: “{offer['words']}”{in_words(terms)}{added}"
     because = [offer["event"]] if offer.get("event") else []
     event = world.tell("agreement", text, because=because, form=kind, players=parties)
@@ -104,7 +114,8 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
                 "status": "under way", "readers": None, "log": [], "goal": terms["goal"], "points": []}  # fmt: skip
         world.set(f"works/{event.public}", work, "an accepted offer", [event])
         for player, size in {offer["author"]: terms["size"], **sizes}.items():
-            pay(world, turn, str(event.public), player, size, event)
+            form = JointProject.model_construct(verb=kind, project=event.public, size=size, words=offer["words"])
+            policies.start(world, player, form, event)
         return
     replaced = [str(terms["replaces"])] if terms.get("replaces") else []
     if kind == "trade agreement":
@@ -131,7 +142,7 @@ def _settle_peace(world: World, turn: Turn):
             _agree(world, turn, offer, {other: answer.words}, {})
     for me, sealed in turn.sealed.items():
         for item in sealed.peace:
-            if item.act != "ceasefire":
+            if item.act in ("withdraw", "surrender"):
                 what = "withdraws from its fight with" if item.act == "withdraw" else "surrenders to"
                 over = f" over #{item.matter}" if item.matter else ""
                 world.tell("withdrawal", f"{me} {what} {item.to}{over}.{quote(item.words)}", actor=me, to=item.to)
@@ -141,9 +152,11 @@ def _settle_peace(world: World, turn: Turn):
 
 
 def _record_words(world: World, label: str, order: Order):
-    """Declarations, resolutions, new offers, and the end of an agreement or a restriction."""
+    """Declarations, resolutions, new offers, and the end of a policy, an agreement or a restriction."""
     me, form, because = order.player, order.form, [order.event]
     match form:
+        case Invest(size="none") | Aid(size="none") | JointProject(size="none"):
+            policies.end_by_order(world, me, form, order.event)
         case Declare():
             event = world.tell("declaration", f"{me} declares: “{form.words}”", None, because, me)
             if form.places_per_year is not None:
@@ -159,7 +172,7 @@ def _record_words(world: World, label: str, order: Order):
         case Treaty(leave=int(number)) | Trade(leave=int(number)):
             _leave(world, me, str(number), form.words, because)
         case Treaty():
-            terms = form.model_dump(include={"promise", "leaving_is_breach", "replaces"})
+            terms = form.model_dump(include={"promise", "leaving_is_breach", "replaces", "bases"})
             _offer(world, label, "treaty", me, form.partners, form.words, terms, order.event)
         case Trade():
             terms = form.model_dump(include={"food"})
@@ -167,6 +180,12 @@ def _record_words(world: World, label: str, order: Order):
         case JointProject(project=None):
             terms = {"goal": form.goal, "payer": me, "size": form.size}
             _offer(world, label, "joint project", me, form.partners, form.words, terms, order.event)
+
+
+def offer_demand(world: World, label: str, me: str, form, event):
+    """A show of force or a restriction can carry a demand. The target answers it next year, like an offer."""
+    if form.demand:
+        _offer(world, label, "demand", me, [form.target], form.words, {"aim": form.demand.model_dump()}, event)
 
 
 def _leave(world: World, me: str, number: str, words: str, because: list):
@@ -186,33 +205,6 @@ def breach(world: World, number: str, player: str, event):
     told = world.tell("breach", f"{player} breaks the {item['kind']} #{number}.", None, [event], player=player)
     breaches = [*item["breaches"], {"player": player, "year": world.year, "event": told.public}]
     world.set(f"agreements/{number}/breaches", breaches, "a breach", [told])
-
-
-# ---------------------------------------------------------------- joint projects
-
-
-def pay(world: World, turn: Turn, number: str, player: str, size: str, event):
-    """Charge each payer now. All payments of this year count together."""
-    item, rules = world.works[number], world.rules
-    turn.growth[player].append((-rules["sizes"][size]["cost"], f"{size} share of project #{number}", event))
-    points = [point for point in item["points"] if point[0] > world.year - rules["points_years"]]
-    points.append([world.year, player, rules["sizes"][size]["points"]])
-    world.set(f"works/{number}/points", points, f"{player} pays a {size} share", [event])
-    turn.payments.setdefault(number, []).append(event)
-
-
-def complete_projects(world: World, turn: Turn):
-    """Check each project once, after the last simultaneous payment."""
-    for number, events in turn.payments.items():
-        item, rules = world.works[number], world.rules
-        if item["status"] != "under way" or sum(count for _, _, count in item["points"]) < rules["points_needed"]:
-            continue
-        payers = list(dict.fromkeys(payer for _, payer, _ in item["points"]))
-        causes = list(dict.fromkeys(event.id for event in events))
-        told = world.tell("work", f"The joint project #{number} of {join(payers)} is complete.", because=causes)
-        world.set(f"works/{number}/status", "complete", "enough points", [told])
-        for payer in payers:
-            add_effect(world, payer, item["goal"], "large", rules["project_years"], f"joint project #{number}", told)
 
 
 # ---------------------------------------------------------------- promises

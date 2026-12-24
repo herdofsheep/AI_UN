@@ -133,7 +133,7 @@ class Run:
         world, setup, known = self.world, self.world.setup, self.histories.get(actor)
         values = {f"{name}_words": most for name, most in setup["words"].items()} | setup["turn"]
         values |= {"start_year": setup["start_year"], "last_year": world.year - 1, "year": world.year}
-        values |= {"players": join(setup["players"]), "player": actor}
+        values |= {"players": join(setup["players"]), "player": actor, "most_change": setup["rules"]["made"]["most"]}
         if actor == "referee":
             return values
         goals = "\n".join(f"{n}. {goal}" for n, goal in enumerate(setup["players"][actor]["goals"], 1))

@@ -23,17 +23,24 @@ UNITS = {
     "built": "% of land",
     "other": "% of land",
     "lost_land": "% of land",
+    "tribute": "trillion US$ per year",
+    "force": "billion US$",
+    "reach": "share of the force",
+    "deaths": "million people in this year",
     "warming": "°C since 1997",
     "strength": "°C per 1,000 Gt of carbon",
     "size": "million people",
 }
 LAND = ("forest", "farmland", "built", "other")
-LEDGER = ("population", "GDP", "GDP per person", "energy", "CO2", "food", "displaced", *LAND)
+LEDGER = ("population", "GDP", "GDP per person", "energy", "CO2", "food", "displaced", *LAND, "tribute", "force",
+          "reach", "deaths")  # fmt: skip
 # offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
 # agreements: treaties, trade agreements and ceasefires that all parties accepted.
 READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
+# policies: what a player does each year until it changes. made_rules: the rules that the referee made.
+# uses: each use of such a rule. spoils: what a winner took and still holds.
 REGISTERS = ("effects", "offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes",
-             "wars", "groups")  # fmt: skip
+             "wars", "groups", "policies", "made_rules", "uses", "spoils")  # fmt: skip
 
 
 class World:
@@ -80,6 +87,9 @@ class World:
     def pair(self, a: str, b: str) -> str:
         return "–".join(sorted((a, b), key=list(self.players).index))
 
+    def other_of(self, pair: str, player: str) -> str:
+        return next(name for name in pair.split("–") if name != player)
+
     def in_force(self, kind: str | None = None, *parties: str) -> dict[str, dict]:
         """The agreements, of one kind or of all, that hold this year and include these parties."""
         alive, required = set(self.alive), set(parties)
@@ -92,6 +102,14 @@ class World:
             and required.issubset(item["parties"])
             and len(alive.intersection(item["parties"])) > 1
         }
+
+    def policies_of(self, player: str) -> dict[str, dict]:
+        return {k: item for k, item in self.policies.items() if item["author"] == player and item["status"] == "active"}
+
+    def spoils_from(self, loser: str) -> dict[str, dict]:
+        """What others hold over this region. Territory left the region for ever, so nobody holds it there."""
+        held = {n: item for n, item in self.spoils.items() if item["loser"] == loser and item["status"] == "held"}
+        return {number: item for number, item in held.items() if item["aim"] != "territory"}
 
     def restrictions_in_force(self) -> dict[str, dict]:
         alive = set(self.alive)
@@ -120,10 +138,10 @@ class World:
         p = self.players[player]
         match name:
             case "GDP per person":
-                return p["gdp"] / p["population"] * 1e6 if p["population"] else None
+                return (p["gdp"] + p.get("tribute", 0)) / p["population"] * 1e6 if p["population"] else None
             case "displaced":
                 return self.displaced(player)
-        return p[name.lower()]
+        return p.get(name.lower())  # a run of the first version has no force, reach, tribute or deaths
 
 
 def start(world: World):
@@ -135,11 +153,19 @@ def start(world: World):
         ledger = {key: p[key] for key in ("population", "gdp", "energy", "co2", "food", "forest", "farmland", "built")}
         ledger["other"] = 100 - p["forest"] - p["farmland"] - p["built"]
         ledger["food_total"] = p["population"] * p["food"] / 1000
-        rest = {"lost_land": 0, "military": p["military"], "armed_points": [], "warheads": p["warheads"],
-                "secret_warheads": 0, "secret_known_by": [], "stress": p["stress"], "internal_war_until": 0,
-                "places_per_year": None}  # fmt: skip
+        rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "tribute": 0, "deaths": 0,
+                "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
+                "stress": p["stress"], "internal_war_until": 0, "places_per_year": None}  # fmt: skip
         for key, value in {**ledger, **rest}.items():
             world.set(f"players/{name}/{key}", value, "start value")
+    for player, regions in setup["world"]["bases"].items():
+        for host in regions:
+            words = f"{player} keeps the bases that it has in {host} in {world.year}."
+            event = world.tell("agreement", words, form="treaty", players=[player, host])
+            item = {"kind": "treaty", "parties": [player, host], "words": words, "added": {}, "since": world.year,
+                    "until": None, "status": "in force", "breaches": [], "promise": None, "leaving_is_breach": False,
+                    "replaces": None, "bases": {"player": player, "host": host}}  # fmt: skip
+            world.set(f"agreements/{event.public}", item, "start value", [event])
     for pair, word in setup["world"]["pairs"].items():
         world.set(f"pairs/{pair}", {"word": word, "year": world.year}, "start value")
     world.set("rest_co2", setup["world"]["rest_co2"], "start value")

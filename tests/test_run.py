@@ -3,6 +3,8 @@
 import json
 import shutil
 import sqlite3
+import subprocess
+import sys
 import time
 from functools import partial
 
@@ -487,3 +489,28 @@ def test_a_missing_later_report_stops_before_the_next_round_and_keeps_the_replie
     assert set(names) == {f"1998 messages 1 {player}" for player in PLAYERS}
     assert len(run.record.rows("calls")) == 4
     assert len(run.record.rows("usage")) == 3
+
+
+# ---------------------------------------------------------------- versions of the rules
+
+
+def test_a_run_of_another_version_uses_the_code_in_its_own_folder(tmp_path):
+    (tmp_path / "setup.json").write_text("{}")  # the first version wrote no number
+
+    def replay() -> subprocess.CompletedProcess:
+        command = [sys.executable, "-m", "aiun", "replay", str(tmp_path)]
+        return subprocess.run(command, capture_output=True, text=True, timeout=20, cwd=ROOT)
+
+    assert "holds no copy of the code" in replay().stderr
+    (tmp_path / "code").mkdir()
+    (tmp_path / "code" / "__init__.py").touch()
+    (tmp_path / "code" / "__main__.py").write_text("import sys; print('the old code plays', sys.argv[1:])")
+    done = replay()
+    assert done.returncode == 0 and done.stdout.startswith("the old code plays ['replay',")
+
+
+def test_a_run_file_needs_the_version_of_this_program(tmp_path):
+    old = FIRST.read_text().replace("version = 2", "version = 1")
+    (tmp_path / "old.toml").write_text(old)
+    with pytest.raises(ValueError, match="version 2"):
+        setup.read(tmp_path / "old.toml")

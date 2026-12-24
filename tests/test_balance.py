@@ -1,0 +1,58 @@
+"""Scripted players for 30 years: does war pay, and can the others hold it back? docs/DESIGN.md, "Does it pay?"."""
+
+from statistics import mean
+
+import pytest
+from helpers import FIRST, PLAYERS, invest, new_world, play_year
+
+from aiun import setup
+from aiun.rules import war
+
+SEEDS = range(24)
+BASES = setup.read(FIRST)["world"]  # America has bases in 1997
+
+
+def income(seed: int, plan: list[dict], conquers: bool = False, united: bool = False) -> float:
+    """The GDP and tribute of America over 30 years. It attacks each player that it can expect to beat."""
+    world, me, total = new_world(chance=True, deaths=True, seed=seed, world=BASES), "America", 0
+    for year in range(30):
+        orders = {name: {"actions": []} for name in PLAYERS}
+        orders[me]["actions"] += plan if year == 0 else []
+        mine = [item for item in war.active(world).values() if item["attacker"] == me]
+        if conquers and not mine and (target := weakest(world, me)):
+            aims = [{"aim": "tribute"}, {"aim": "resources"}]
+            orders[me]["actions"].append(force(target, aims=aims))
+        for item in mine if united else ():
+            for name in world.others(me):
+                if name not in item["defenders"]:
+                    orders[name]["actions"].append(force(me, war=item["number"]))
+                if not any(ban["author"] == name for ban in world.restrictions.values()):
+                    orders[name]["actions"].append({"verb": "restrict", "target": me, "words": "No trade."})
+        play_year(world, orders)
+        total += world.players[me]["gdp"] + world.players[me]["tribute"]
+    return total
+
+
+def force(target: str, **fields) -> dict:
+    return {"verb": "use force", "target": target, "size": "large", "words": "War.", **fields}
+
+
+def weakest(world, me: str) -> str | None:
+    """The best target that pays nothing yet, if the chance to win is above 55%."""
+    chances = {name: war.chance(war.power(world, me, name, name), world.players[name]["force"])
+               for name in world.others(me) if not world.spoils_from(name)}  # fmt: skip
+    good = {name: share * world.players[name]["gdp"] for name, share in chances.items() if share > 0.55}
+    return max(good, key=good.get, default=None)
+
+
+def test_conquest_pays_more_than_peace_until_the_others_resist_together():
+    reach = [invest("reach", "medium")]
+    trend = [income(seed, []) for seed in SEEDS]
+
+    def gain(*plan) -> float:
+        return mean(income(seed, *plan) / trend[seed] - 1 for seed in SEEDS)
+
+    peace, conquest, resisted = gain([invest("growth")]), gain(reach, True), gain(reach, True, True)
+    assert peace == pytest.approx(0.16, abs=0.01)
+    assert conquest > 2 * peace
+    assert resisted < peace

@@ -200,9 +200,12 @@ def _values(place, run: q.SavedRun, year: int):
     world = run.worlds[year]
     rows = {
         title: [f"{world.value(player, name):{form}}" if world.value(player, name) is not None else "no value"
-                for player in run.players] for name, (title, form) in ROWS.items()
+                for player in run.players]
+        for name, (title, form) in ROWS.items()
+        if any(world.value(player, name) is not None for player in run.players)
     }  # fmt: skip
-    rows["Military level"] = [world.players[player]["military"] for player in run.players]
+    if "version" not in run.setup:  # the first version had levels, and no force or reach
+        rows["Military level"] = [world.players[player]["military"] for player in run.players]
     rows["Nuclear weapons"] = [f"{world.warheads(player):,}" for player in run.players]
     place.table(pd.DataFrame(rows, index=run.players).T)
 

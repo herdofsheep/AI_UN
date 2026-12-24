@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+from aiun.replies import Aim
+from aiun.rules import war
 from aiun.rules.actions import needs_ruling
 from aiun.rules.agreements import in_words
 from aiun.rules.climate import next_tipping_point
@@ -18,7 +20,7 @@ from aiun.world import World
 ROWS = {  # a value of the ledger: its title and its form in a table
     "population": ("Population (million)", ",.1f"),
     "GDP": ("GDP (trillion constant US$)", ",.2f"),
-    "GDP per person": ("GDP per person (constant US$)", ",.0f"),
+    "GDP per person": ("GDP per person, with tribute (constant US$)", ",.0f"),
     "energy": ("Energy supply (thousand TWh)", ",.2f"),
     "CO2": ("CO2 (Gt)", ",.2f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
@@ -27,6 +29,10 @@ ROWS = {  # a value of the ledger: its title and its form in a table
     "farmland": ("Farmland (% of land)", ".1f"),
     "built": ("Built land (% of land)", ".1f"),
     "other": ("Desert, ice and other (% of land)", ".1f"),
+    "deaths": ("Deaths this year from war, hunger, disasters and lost homes (million)", ",.2f"),
+    "force": ("Force (military spending, billion US$)", ",.0f"),
+    "reach": ("Reach (share of its force that it can use in another region, with no bases)", ".2f"),
+    "tribute": ("Tribute that it gets, or pays if below zero (trillion US$ per year)", ",.2f"),
 }
 ONCE = {"refugees": "Refugees who left its countries (million)", "migrants": "Migrants who live there, 1995 (million)"}
 # These have their own place in a dispatch, so the list of events leaves them out.
@@ -55,6 +61,8 @@ def dispatch(world: World, me: str, library: str) -> str:
             "Your diary": "\n\n".join(f"{e.year}. {e.text}" for e in world.record.view(me, kinds={"diary"})),
             f"The last {memory} years": events(world, me, world.year - memory, last),
             "Registers": registers(world, me),
+            "Your budget": _budget(world, me),
+            "Who can expect to win a war": _lines(war.outlook(world)),
             f"The numbers at the end of {last}": ledger(world, me),
             "Displaced people": groups(world),
             "Your offers that wait for the others": _lines(_offers(world, me, mine=True)),
@@ -62,6 +70,14 @@ def dispatch(world: World, me: str, library: str) -> str:
             "From your library": library,
         }
     )
+
+
+def _budget(world: World, me: str) -> str:
+    """How much of its yearly budget a player uses, in large policies."""
+    large = world.rules["sizes"]["large"]["cost"]
+    used = sum(world.rules["sizes"][item["size"]]["cost"] for item in world.policies_of(me).values())
+    most = world.rules["budget"]
+    return f"Your policies are together as large as {used / large:g} large ones. The most is {most / large:g}."
 
 
 def _offers(world: World, me: str, mine: bool) -> list[str]:
@@ -104,6 +120,7 @@ def case(world: World, turn: Turn) -> str:
             f"The last {memory} years": events(world, "referee", world.year - memory, last),
             "Older records that an order names": _lines(_line(e) for e in older if e.year < world.year - memory),
             "Registers": registers(world, "referee"),
+            "Who can expect to win a war": _lines(war.outlook(world)),
             f"The numbers at the end of {last}": ledger(world, "referee"),
             "Displaced people": groups(world),
             "This year so far": events(world, "referee", world.year, world.year),
@@ -135,6 +152,8 @@ def decision_form(world: World, turn: Turn) -> str:
         "weather": dict.fromkeys([*turn.weather, *(["world"] if turn.tipping else [])], "..."),
         "groups": [],
         "entries": [],
+        "rules": [],
+        "stopped": [],
     }
     return json.dumps(form, ensure_ascii=False, indent=1)
 
@@ -158,7 +177,6 @@ def ledger(world: World, reader: str) -> str:
     """The numbers of all players at the end of the last year, and the last years of the reader's own region."""
     now, names = max(world.ledgers), list(world.players)
     rows = [[title, *(_number(world.ledgers[now][p][key], form) for p in names)] for key, (title, form) in ROWS.items()]
-    rows.append(["Military level", *(world.players[p]["military"] for p in names)])
     rows.append(["Nuclear weapons", *(f"{world.warheads(p, reader):,}" for p in names)])
     if now == world.setup["start_year"]:  # history, and no part of the ledger
         rows += [
@@ -195,8 +213,29 @@ def registers(world: World, reader: str) -> str:
         for number, item in world.resolutions.items()
         if item["status"] == "passed"
     ]
+    policies = [
+        f"{key}. {'A cut' if item['form'].get('into') == 'disarmament' else 'Size'}: {item['size']}, "
+        f"since {item['since']}{', set by ' + item['set_by'] if item['set_by'] else ''}: “{item['words']}”"
+        for key, item in world.policies.items()
+        if item["status"] == "active" and (not item["readers"] or reader in item["readers"])
+    ]
+    made = [
+        f"#{number} “{rule['name']}”, since {rule['since']}. Case: {rule['case']} Effect: {rule['effect']} "
+        f"Cost: {rule['cost']} Ends: {rule['ends']}"
+        for number, rule in world.made_rules.items()
+        if rule["status"] == "in force"
+    ]
+    spoils = [
+        f"#{number} {item['aim']}{quote(item['policy'] or '')} of "
+        f"{item['loser']}, held by {join(item['shares'])} since {item['since']}"
+        for number, item in world.spoils.items()
+        if item["status"] == "held"
+    ]
     return _parts(
         {
+            "Policies that go on": _lines(policies),
+            "Rules that the referee made": _lines(made),
+            "What winners hold": _lines(spoils),
             "Treaties, trade agreements and ceasefires": _lines(in_force),
             "Agreements that ended": ", ".join(ended),
             "Restrictions": _lines(restrictions),
@@ -223,15 +262,22 @@ def _entries(register: dict, reader: str) -> str:
 
 def _conflicts(world: World) -> str:
     lines = [f"{pair}: {item['word']}, in {item['year']}" for pair, item in world.pairs.items()]
-    lines += [
-        f"War of {join(pair.split('–'))}, since {war['since']}" + (f", ended in {war['until']}" if war["until"] else "")
-        for pair, war in world.wars.items()
-    ]
+    lines += [_war(key, item) for key, item in world.wars.items()]
     for item in world.disputes.values():
         text = f"Dispute of {join(item['pair'].split('–'))} over #{item['matter']}. Last force: {item['last_force']}."
         text += f" Clashes: {join(map(str, item['clashes']))}." if item["clashes"] else ""
         lines.append(text + "".join(quote(words, f"{player}: ") for player, words in item["claims"].items()))
     return _lines(lines)
+
+
+def _war(key: str, item: dict) -> str:
+    ended = f", ended in {item['until']}" if item["until"] else ""
+    if "attackers" not in item:  # a run of the first version
+        return f"War of {join(key.split('–'))}, since {item['since']}{ended}"
+    text = f"War #{item['number']} in {item['place']}, since {item['since']}{ended}: {join(item['attackers'])} against "
+    text += f"{join(item['defenders'])}.{' ' + item['result'].capitalize() + ' win.' if item['result'] else ''}"
+    aims = join(str(Aim.model_construct(**aim)) for aim in item["aims"])
+    return f"{text} Aim: {aims}." if aims else text
 
 
 def groups(world: World) -> str:

@@ -13,9 +13,11 @@ FIRST = ROOT / "experiments" / "first.toml"
 PLAYERS = ("Europe", "Asia", "Africa", "America")
 
 
-def new_world(chance: bool = False, **changes) -> World:
+def new_world(chance: bool = False, deaths: bool = False, **changes) -> World:
     settings = setup.read(FIRST)
-    settings["rules"]["chance"] = chance
+    if not deaths:  # a small number of deaths from hunger changes every sum a little
+        settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
+    settings["rules"]["chance"], settings["world"]["bases"] = chance, {}
     settings |= changes
     world = World(settings, Record(":memory:", (*PLAYERS, *READERS)))
     start(world)

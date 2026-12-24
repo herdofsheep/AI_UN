@@ -1,4 +1,4 @@
-"""The rules of the world. docs/MVP/RULES.md gives the reasons.
+"""The rules of the world. docs/RULES.md gives the reasons.
 
 A year has three parts for the rules:
 
@@ -7,7 +7,7 @@ A year has three parts for the rules:
 3. `apply`: RULES.md, "The order of events in a year".
 """
 
-from aiun.rules import actions, agreements, climate, force, ledger, people
+from aiun.rules import actions, agreements, climate, force, ledger, made, people, policies, war
 from aiun.rules.turn import Turn
 from aiun.world import World
 
@@ -20,29 +20,39 @@ def settle(world: World, turn: Turn):
 
 
 def apply(world: World, turn: Turn):
-    turn.military = {name: player["military"] for name, player in world.players.items()}
-    # 1. What took place, access to each route, clashes and active wars.
+    # 1. What took place, the rules that the referee made, access to each route, clashes and wars.
     actions.record_rulings(world, turn)
     actions.record_entries(world, turn)
+    made.record(world, turn)
+    policies.stop(world, turn)
     force.deliver(world, turn)
     force.resolve(world, turn)
-    # 2. Land, military levels, projects and costs.
+    # 2. New orders, then every standing policy and every use of a made rule.
     actions.apply_orders(world, turn)
-    agreements.complete_projects(world, turn)
-    # 3. Population, then the losses from attacks, wars and the climate.
+    policies.apply(world, turn)
+    made.apply(world, turn)
+    policies.complete_projects(world, turn)
+    # 3. Births, then the losses from attacks, wars and the climate.
     ledger.grow_population(world)
     force.nuclear_attack(world, turn)
-    force.damage(world, turn)
+    war.damage(world, turn)
     people.damage_inside(world, turn)
     climate.strike(world, turn)
     # 4. Food, after the losses, and the moves.
     supply = ledger.supply_food(world, turn)
     people.move(world, turn)
     ledger.share_food(world, turn, supply)
-    # 5. Hunger and new wars inside regions.
+    # 5. Hunger, new wars inside regions, and the deaths of the year.
+    people.die_without_a_place(world, turn)
     people.hunger(world, turn)
     people.wars_inside(world, turn)
-    # 6. The ledger, the promises and the temperature.
+    people.bury(world, turn)
+    # 6. The ledger, then who wins a war and what the winners hold.
+    war.collect(world, turn)
     ledger.close(world, turn)
+    war.decide(world, turn)
+    war.hold(world, turn)
+    war.pay_tribute(world)
+    war.arm(world)
     agreements.check_promises(world)
     world.close_year()

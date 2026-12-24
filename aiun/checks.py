@@ -8,7 +8,8 @@ from collections import Counter
 from collections.abc import Iterator
 
 from aiun import replies
-from aiun.replies import Force, Invest, JointProject, Other, Restrict, Trade, Treaty
+from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict, Trade, Treaty
+from aiun.rules import made, policies, war
 from aiun.rules.actions import needs_ruling, readers_of
 from aiun.rules.ledger import residents
 from aiun.rules.turn import Delivery, Turn, join
@@ -27,6 +28,15 @@ def messages(world: World, me: str, reply: replies.Messages) -> Iterator[str]:
 def sealed(world: World, me: str, reply: replies.Sealed) -> Iterator[str]:
     for count, form in enumerate(reply.actions, 1):
         yield from (f"action {count} ({form.verb}): {mistake}" for mistake in _action(world, me, form))
+    yield from _twice([policies.name(me, form) for form in reply.actions if policies.is_policy(form)])
+    before, after = policies.budget(world, me, reply)
+    if after > max(before, world.rules["budget"]) + 1e-9:
+        large = world.rules["sizes"]["large"]["cost"]
+        yield (
+            f"{me} cannot pay for all of this. Its policies, gifts and payments, with the offers of joint projects "
+            f"that are still open, can together be as large as {world.rules['budget'] / large:g} large ones. One large "
+            "one is as much as two medium ones or four small ones. End or reduce a policy, or do less"
+        )
     for answer in reply.answers:
         offer = world.offers.get(answer.offer)
         if not offer or offer["status"] != "open" or me not in offer["to"]:
@@ -41,7 +51,12 @@ def sealed(world: World, me: str, reply: replies.Sealed) -> Iterator[str]:
     for item in reply.peace:
         if item.to not in world.others(me):
             yield f"{me} cannot make peace with {item.to!r}"
-        yield from _public(world, item.matter)
+        if item.act == "give up":
+            held = world.spoils.get(str(item.matter), {})
+            if held.get("status") != "held" or me not in held["shares"]:
+                yield f"{me} does not hold the spoils #{item.matter}, so give its number in `matter`"
+        else:
+            yield from _public(world, item.matter)
     asked = [answer.offer for answer in reply.answers] + [f"#{v.resolution}" for v in reply.votes]
     yield from _twice([*asked, *(f"group #{answer.group}" for answer in reply.people)])
 
@@ -56,13 +71,21 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
     }
     if wrong := named - set(others):
         yield f"name other players that still exist, and not {join(sorted(wrong))}"
+    if isinstance(form, Aid) and form.once and form.size == "none":
+        yield "a gift needs a size"
+    if policies.is_policy(form):
+        old = world.policies_of(me).get(key := policies.name(me, form))
+        if form.size == "none" and not old:
+            yield f"there is no policy “{key}” to end"
+        if old and old["set_by"]:
+            yield f"{old['set_by']} set the policy “{key}” after a victory, so {me} cannot change it"
     match form:
         case Invest(into="land"):
             if not form.land_from or not form.land_to or form.land_from == form.land_to:
                 yield "give two different land types in `land_from` and `land_to`"
         case JointProject(project=None):
-            if not form.partners or not form.goal:
-                yield "a new project needs `partners` and a `goal`"
+            if not form.partners or not form.goal or form.size == "none":
+                yield "a new project needs `partners`, a `goal` and a `size`"
         case JointProject():
             work = world.works.get(str(form.project), {})
             if work.get("kind") != "joint project" or work["status"] != "under way" or me not in work["members"]:
@@ -82,6 +105,10 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
                 treaty = world.in_force("treaty").get(str(form.replaces))
                 if not treaty or set(treaty["parties"]) != {me, *form.partners}:
                     yield f"all parties to treaty #{form.replaces} must agree to replace it"
+            if form.bases and (
+                form.bases.player == form.bases.host or not {form.bases.player, form.bases.host} <= {me, *form.partners}
+            ):
+                yield "`bases` names two different parties of the treaty"
             if form.promise and form.promise.player not in (me, *form.partners):
                 yield "a promise is about one of the parties"
             if form.promise and form.promise.year <= world.year:
@@ -92,15 +119,41 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         case Restrict(lift=None):
             if not form.target:
                 yield "name a `target`, or a restriction to `lift`"
+            elif form.demand:
+                yield from _aim(world, me, form.target, form.demand)
         case Restrict():
             if world.restrictions_in_force().get(str(form.lift), {}).get("author") != me:
                 yield f"#{form.lift} is not a restriction of {me} in force"
         case Force():
             yield from _public(world, form.matter)
+            for aim in [*form.aims, *([form.demand] if form.demand else [])]:
+                yield from _aim(world, me, form.target, aim)
+            if form.demand and form.size != "small":
+                yield "only a show of force (`small`) can carry a `demand`. A war has `aims`"
+            if (form.aims or form.war) and form.size != "large":
+                yield "only `large` force has `aims` or a `war` to join"
+            if form.war:
+                running = world.wars.get(war.find(world, form.war), {})
+                sides = [running.get("attackers", []), running.get("defenders", [])]
+                if form.target not in sum(sides, []) or me in sum(sides, []):
+                    yield f"#{form.war} is not a war of {form.target} that {me} can join"
+                if form.aims:
+                    yield "a player that joins a war has no aims of its own"
+            elif form.size == "large" and not form.aims:
+                yield "a war needs one or two `aims`"
             if form.size == "medium" and not form.how:
                 yield "medium force needs `how`: block, pass or strike"
             if form.size == "nuclear" and not (form.weapons and form.kilotons):
                 yield "a nuclear attack needs `weapons` and `kilotons`"
+
+
+def _aim(world: World, me: str, target: str, aim: replies.Aim) -> Iterator[str]:
+    if aim.aim == "terms" and not (aim.into and aim.size):
+        yield "`terms` need `into` and `size`: the policy that the target must follow"
+    if aim.aim == "freedom":
+        held = world.spoils_from(aim.region) if aim.region else {}
+        if aim.region == target or not any(target in item["shares"] for item in held.values()):
+            yield f"`freedom` needs a `region` that {target} controls after a victory"
 
 
 def _people_answer(world: World, me: str, answer: replies.PeopleAnswer) -> Iterator[str]:
@@ -137,6 +190,7 @@ def decision(world: World, turn: Turn, reply: replies.Decision) -> Iterator[str]
         yield f"`weather` needs one account for each of: {', '.join(weather) or 'no event'}"
     for label, ruling in rulings.items():
         yield from (f"{label}: {mistake}" for mistake in _ruling(world, turn, turn.orders[label].form, ruling))
+    yield from _rules(world, turn, rulings, reply)
     happens = {label for label in rulings if rulings[label].happens}
     for item in reply.deliveries:
         yield from _delivery(world, turn, happens, item)
@@ -147,7 +201,7 @@ def decision(world: World, turn: Turn, reply: replies.Decision) -> Iterator[str]
         yield from _entry(world, turn, rulings, entry)
     yield from _nuclear(world, turn, happens, reply.nuclear)
     yield from _twice([f"group #{item.group}" for item in reply.groups])
-    for item in [*reply.rulings, *reply.deliveries, *reply.groups]:
+    for item in [*reply.rulings, *reply.deliveries, *reply.groups, *reply.rules, *reply.stopped]:
         yield from _public(world, *item.cites)
 
 
@@ -172,6 +226,33 @@ def _ruling(world: World, turn: Turn, form: replies.Order, ruling: replies.Rulin
             group = world.groups.get(str(effect.group))
             if not group or not group["size"] or group["at"] == effect.player:
                 yield "a forced move needs a `group` that exists, and `player` is the place it moves to"
+
+
+def _rules(world: World, turn: Turn, rulings: dict, reply: replies.Decision) -> Iterator[str]:
+    """The rules that the referee makes, each use of one, and the policies that it stops."""
+    passed = {number for number, item in world.resolutions.items() if item["status"] == "passed"}
+    new = {rule.name for rule in reply.rules if rule.act == "new"}
+    for rule in reply.rules:
+        caused = rule.source in rulings and rulings[rule.source].happens and rule.act == "new"
+        if not caused and rule.source not in passed:
+            yield (
+                f"rule {rule.name or rule.rule!r}: `source` is an order that happens, for a new rule only, or a "
+                "resolution that passed"
+            )
+        if rule.act == "new" and not (rule.name and rule.case and rule.effect and rule.cost and rule.ends):
+            yield "a new rule needs `name`, `case`, `effect`, `cost` and `ends`"
+        if rule.act == "new" and made.find(world, rule.name):
+            yield f"there is already a rule {rule.name!r}. Use it, or give the new rule another name"
+        if rule.act != "new" and not made.find(world, str(rule.rule)):
+            yield f"there is no rule #{rule.rule} in force"
+    for label, ruling in rulings.items():
+        for use in ruling.uses:
+            if not isinstance(turn.orders[label].form, Other):
+                yield f"{label}: only an order with the verb `other` can have `uses`"
+            yield from (f"{label}: {mistake}" for mistake in made.check(world, turn.orders[label].player, use, new))
+    for item in reply.stopped:
+        if world.policies.get(item.policy, {}).get("status") != "active":
+            yield f"there is no policy {item.policy!r} to stop"
 
 
 def _delivery(world: World, turn: Turn, happens: set[str], item: replies.DeliveryRuling) -> Iterator[str]:

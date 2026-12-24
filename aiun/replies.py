@@ -72,6 +72,7 @@ Player = Annotated[str, AfterValidator(_is_player)]
 Number = Annotated[int, BeforeValidator(_bare)]  # a public number. "#12" and 12 are the same
 Label = Annotated[str, BeforeValidator(_bare)]  # "Europe 1998-1" for an order or an offer, or a public number
 Size = Literal["small", "medium", "large"]
+AnySize = Literal["none", "small", "medium", "large"]  # "none" ends a policy
 Land = Literal["forest", "farmland", "built", "other"]
 
 
@@ -106,21 +107,23 @@ def _plain(fields: dict) -> str:
             case dict():
                 value = f"({_plain(value)})"
             case list():
-                value = " and ".join(value)
+                value = " and ".join(f"({_plain(v)})" if isinstance(v, dict) else v for v in value)
             case True:
                 value = "yes"
             case float():
                 value = f"{value:,g}"
-            case int() if name in ("project", "matter", "leave", "lift", "replaces"):
+            case int() if name in ("project", "matter", "leave", "lift", "replaces", "war"):
                 value = f"#{value}"
         said.append(f"{name.replace('_', ' ')} {value}")
     return ", ".join(said)
 
 
 class Invest(Order):
+    """A policy at home. It goes on until the player changes it."""
+
     verb: Literal["invest"]
-    into: Literal["growth", "efficiency", "clean energy", "networks", "land", "armed forces"]
-    size: Size
+    into: Literal["growth", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament", "reach"]
+    size: AnySize
     land_from: Land | None = None
     land_to: Land | None = None
     secret: bool = False
@@ -128,7 +131,7 @@ class Invest(Order):
 
 class JointProject(Order):
     verb: Literal["joint project"]
-    size: Size  # what this player pays
+    size: AnySize  # what this player pays each year
     partners: list[Player] = []  # for a new project
     goal: Literal["growth", "efficiency", "clean energy"] | None = None  # for a new project
     project: Number | None = None  # to pay into a project that exists
@@ -150,30 +153,59 @@ class Aid(Order):
     verb: Literal["aid"]
     to: Player
     gift: Literal["money", "food"]
-    size: Size
+    size: AnySize
+    once: bool = False  # one gift, and no policy
     secret: bool = False
 
 
 class Promise(Form):
     player: Player
-    value: Literal["population", "GDP", "GDP per person", "energy", "CO2", "food", "forest", "farmland", "warheads"]
+    value: Literal[
+        "population", "GDP", "GDP per person", "energy", "CO2", "food", "forest", "farmland", "warheads", "force"
+    ]
     must_be: Literal["below", "above"]
     limit: float
     year: int
 
 
+class Bases(Form):
+    player: Player
+    host: Player
+
+
 class Treaty(Order):
     verb: Literal["treaty"]
     partners: list[Player] = []
+    bases: Bases | None = None
     promise: Promise | None = None
     leaving_is_breach: bool = False
     replaces: Number | None = None
     leave: Number | None = None
 
 
+class Aim(Form):
+    """What a player wants from a war or from a demand."""
+
+    aim: Literal["tribute", "resources", "territory", "terms", "freedom"]
+    into: Literal["growth", "efficiency", "clean energy", "networks", "armed forces", "disarmament", "reach"] | None = (
+        None  # for terms: the policy that the winner sets
+    )
+    size: Size | None = None  # for terms
+    region: Player | None = None  # for freedom: the region that the target controls
+
+    def __str__(self) -> str:
+        match self.aim:
+            case "terms":
+                return f"terms: a {self.size} policy of {self.into}"
+            case "freedom":
+                return f"freedom for {self.region}"
+        return self.aim
+
+
 class Restrict(Order):
     verb: Literal["restrict"]
     target: Player | None = None
+    demand: Aim | None = None
     stops_food: bool = False
     lift: Number | None = None
 
@@ -184,6 +216,9 @@ class Force(Order):
     size: Literal["small", "medium", "large", "nuclear"]
     how: Literal["block", "pass", "strike"] | None = None  # for medium force
     matter: Number | None = None  # the route, delivery, work or earlier incident
+    demand: Aim | None = None  # for small force
+    aims: list[Aim] = Field([], max_length=2)  # for large force
+    war: Number | None = None  # for large force: a war to join
     weapons: int | None = Field(None, ge=1)
     kilotons: float | None = Field(None, gt=0)
 
@@ -233,8 +268,8 @@ class PeopleAnswer(Form):
 
 class Peace(Form):
     to: Player
-    act: Literal["ceasefire", "withdraw", "surrender"]
-    matter: Number | None = None  # one route or place. Empty: the whole war
+    act: Literal["ceasefire", "withdraw", "surrender", "give up"]
+    matter: Number | None = None  # one route or place. Empty: the whole war. For "give up": the spoils
     until: int | None = None
     words: text("answer") = ""
 
@@ -275,7 +310,7 @@ ABSENT = {
 class Effect(Form):
     """One effect that the referee can give to an order under "other"."""
 
-    kind: Literal["growth", "efficiency", "clean energy", "land", "armed forces", "food", "warheads", "forced move"]
+    kind: Literal["growth", "efficiency", "clean energy", "land", "food", "warheads", "forced move"]
     player: Player  # who gets the effect. For a forced move, the player who receives the group
     size: Size = "small"
     loss: bool = False  # growth, efficiency and clean energy only: a loss in place of a gain
@@ -285,6 +320,34 @@ class Effect(Form):
     group: Number | None = None  # forced move
 
 
+class Rule(Form):
+    """A rule that the referee makes for a case that no rule covers, or the change or the end of one."""
+
+    source: Label  # the order that caused it, or a resolution that passed
+    act: Literal["new", "keep", "change", "end"] = "new"
+    rule: Number | None = None  # for keep, change and end
+    name: text("name") = ""
+    case: text("rule") = ""
+    effect: text("rule") = ""
+    cost: text("rule") = ""
+    ends: text("rule") = ""
+    account: text("account")  # why, from the order and the facts
+    cites: list[Number] = []
+
+
+class Use(Form):
+    """One use of a rule that the referee made. It changes one value of the ledger."""
+
+    rule: str  # the number of the rule, or the name of a new one
+    value: Literal["GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "warheads", "homes"]
+    player: Player
+    change: float  # % of the value. For warheads a number, and for homes million people
+    giver: Player | None = None  # who loses what the player gets
+    group: Number | None = None  # for homes
+    years: int = Field(1, ge=1, le=30)  # the change happens again in each of these years
+    cost: Size | None = None  # what the author of the order pays in each of these years
+
+
 class Ruling(Form):
     order: Label
     happens: bool
@@ -292,8 +355,17 @@ class Ruling(Form):
     seen_by: list[Player] | None = None  # for a secret order: the players who notice it
     matter: Label | None = None  # for force: a public number, or the label of the order that opens the matter
     effects: list[Effect] = Field([], max_length=2)
+    uses: list[Use] = Field([], max_length=3)
     cites: list[Number] = []
     not_covered: str = ""  # what the rules cannot represent
+
+
+class Stopped(Form):
+    """A policy that a new event makes impossible."""
+
+    policy: str
+    account: text("account")
+    cites: list[Number] = Field(min_length=1)
 
 
 class DeliveryRuling(Form):
@@ -342,6 +414,8 @@ class Nuclear(Form):
 
 class Decision(Form):
     rulings: list[Ruling] = []
+    rules: list[Rule] = []
+    stopped: list[Stopped] = []
     deliveries: list[DeliveryRuling] = []
     weather: dict[str, text("account")] = {}  # by player. "world" for a tipping point
     groups: list[GroupRuling] = []
