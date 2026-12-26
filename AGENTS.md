@@ -33,7 +33,7 @@ The players have no internet access. Agents that help us do not ask Wikipedia pa
 
 ## Clean model calls
 
-A model must get only our text. We tested both command-line tools on 22 December 2026, with a subscription login.
+A model must get only our text. We tested both command-line tools on 22 December 2026, with a subscription login. Muse Ember is an exception: see [Muse](#muse).
 
 | Tool | Light models | Context by default (tokens) | Context when clean (tokens) | What still gets in |
 | --- | --- | --- | --- | --- |
@@ -61,3 +61,20 @@ The program uses `codex app-server` and not `codex exec`, because only the serve
 On 23 December 2026, both GPT models answered that they have no date and no tool to find it.
 
 The ChatGPT subscription had a weekly limit only, and no credits. Without credits, it cannot continue as paid use. So a GPT reply with no usage report does not stop a run.
+
+### Muse
+
+Muse Ember 1.1 is free through Conductor, but only a chat of Conductor can use it. So these calls are **less clean** than the others. The class `Muse` in [models.py](aiun/models.py) and the files in [aiun/room](aiun/room) do the work.
+
+1. **What gets in.** Each child of the chat gets about 45,000 tokens of instructions for a coding tool, the real date, the name of the working folder and the personal file `~/.claude/CLAUDE.md`. It has tools for the web, files and commands, and we cannot take them away.
+2. **What the program checks.** It reads the log of each child in `~/.local/share/muse/sessions`. A reply counts only if the child read each line of the request, wrote the reply and used no other tool. If not, the call is a failure, and the program asks again.
+3. **No limits are reported.** A Muse reply has no usage report. The referee still has one.
+
+To prepare a run:
+
+1. The user accepts the Meta terms in the model picker of Conductor. An agent cannot do this.
+2. Make a new workspace in Conductor and remove all files of this repo from it, so that no child reads `AGENTS.md`. The local branch `empty-room` has no files of the project: `git switch empty-room`. Then copy `next.py` and `keeper.js` from `aiun/room` into the workspace.
+3. Start a new Muse chat in this workspace with medium effort. Ask it to run `keeper.js` with its workflow tool and to change nothing.
+4. Start the run with the path of the workspace: `AIUN_ROOM=<path> uv run aiun run experiments/third/ember.toml`.
+5. One workflow can start 1,000 children at most, and the script stops at 960. If the script ends before the run, start it again in a new chat. The requests wait for 30 minutes.
+6. After the run, make an empty file `rooms/END` in the workspace. The workflow then ends.

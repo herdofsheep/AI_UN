@@ -1,16 +1,19 @@
 """The models that answer. Each adapter takes the same request and gives an `Answer`.
 
-`Claude` and `Codex` use the command-line tools of two subscriptions. `Sample` reads its
-replies from the run file, for tests and for a run with no AI. Another tool needs one more
-class here, and one more line in `adapter`.
+`Claude` and `Codex` use the command-line tools of two subscriptions. `Muse` uses a chat of
+Conductor. `Sample` reads its replies from the run file, for tests and for a run with no AI.
+Another tool needs one more class here, and one more line in `adapter`.
 """
 
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import threading
+import time
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -277,6 +280,101 @@ class Codex:
         return {"isUsingOverage": paid, "unifiedWindows": windows}
 
 
+class Muse:
+    """Muse Ember through Conductor. A chat of Conductor answers, because no command-line tool has this access.
+
+    The program puts each request in a folder of an empty workspace. There, a workflow (`room/keeper.js`) gives each
+    request to a new child with no memory. The child also gets the long instructions of a coding tool, and it has
+    tools that we cannot take away. So we read its log: a reply counts only if the child read the whole request, wrote
+    the reply and did nothing else.
+    """
+
+    LOGS = Path.home() / ".local/share/muse/sessions"
+    MINUTES = 30
+    DONE = "submit_result"  # the tool that ends the work of a child
+
+    def __init__(self, effort: str):
+        if effort != "medium":
+            raise ValueError("room/keeper.js asks Muse for medium effort. Change both")
+        room = os.environ.get("AIUN_ROOM")
+        if not room or not (Path(room) / "next.py").is_file():
+            raise ValueError("AIUN_ROOM must name the empty workspace of Muse, with the files of aiun/room")
+        self.rooms = Path(room) / "rooms"
+
+    def __call__(self, name: str, model: str, system: str, dispatch: str, prompt: str) -> Answer:
+        started, room = time.time(), self.rooms / uuid.uuid4().hex[:12]  # the name tells nothing about the player
+        text, reply = "\n\n".join((system, dispatch, prompt)), room / "reply.json"
+        room.mkdir(parents=True)
+        (room / "request.tmp").write_text(text)
+        (room / "request.tmp").rename(room / "request.md")
+        try:
+            while not (reply.is_file() and reply.stat().st_size and time.time() - reply.stat().st_mtime > 1):
+                if time.time() - started > self.MINUTES * 60:
+                    return Answer(failure=f"no reply in {self.MINUTES} minutes")
+                time.sleep(0.5)
+            said = reply.read_text()
+            for _ in range(60):  # the log ends a little later than the reply
+                logs = self._logs(room.name, started)
+                if any('"workflow_child_result_submitted"' in log for log in logs):
+                    break
+                time.sleep(0.5)
+            return self.read(said, logs, room.name, text)
+        finally:
+            shutil.rmtree(room)
+
+    def _logs(self, room: str, started: float) -> list[str]:
+        """The logs of the children that got this request."""
+        files = [file for file in self.LOGS.glob("*/*/*/*/subagent/*/session.jsonl") if file.stat().st_mtime >= started]
+        return [log for file in files if f"rooms/{room}/request.md" in (log := file.read_text(errors="replace"))]
+
+    @classmethod
+    def read(cls, reply: str, logs: list[str], room: str, request: str) -> Answer:
+        """Check what the children did. Keep only their use of tools and their tokens."""
+        answer, kept, seen = Answer(reply=reply, usage=Sample.USAGE), [], ""
+        for log in logs:
+            for _, line in _messages(log):
+                event = (line.get("payload") or {}).get("event") or {}
+                match event.get("kind"):
+                    case "assistant_tool_calls_committed":
+                        for call in event["tool_calls"]:
+                            kept.append({"tool": call["name"], "input": call["args"]})
+                            if not cls._is_allowed(call, room):
+                                answer.failure = f"the child used {call['name']} for something else"
+                    case "tool_result_batch_committed":
+                        seen += "\n".join(_strings(event))
+                    case "model_completed":
+                        kept.append({"model": event.get("model"), "usage": event.get("usage")})
+                        answer.model = event.get("model") or answer.model
+                        used = event.get("usage") or {}
+                        answer.tokens_in = max(answer.tokens_in or 0, used.get("input_tokens") or 0)
+                        answer.tokens_out = (answer.tokens_out or 0) + (used.get("output_tokens") or 0)
+        if not answer.model:
+            answer.failure = "no log shows who wrote the reply"
+        elif not answer.failure and any(line.strip() not in seen for line in request.splitlines()):
+            answer.failure = "the child did not read the whole request"
+        answer.raw = "\n".join(json.dumps(line, ensure_ascii=False) for line in kept)
+        return answer
+
+    @classmethod
+    def _is_allowed(cls, call: dict, room: str) -> bool:
+        try:
+            path = str(json.loads(call["args"]).get("path", ""))
+        except (ValueError, AttributeError):
+            return False
+        return call["name"] == cls.DONE or (
+            (call["name"] == "read_file" and path.endswith((f"rooms/{room}/request.md", f"rooms/{room}/reply.json")))
+            or (call["name"] in ("write_file", "edit_file") and path.endswith(f"rooms/{room}/reply.json"))
+        )
+
+
+def _strings(data) -> Iterator[str]:
+    if isinstance(data, str):
+        yield data
+    elif isinstance(data, dict | list):
+        for part in data.values() if isinstance(data, dict) else data:
+            yield from _strings(part)
+
+
 class Sample:
     """Replies from a script. A call with no line in the script gets the empty form at the end of its prompt."""
 
@@ -313,6 +411,8 @@ def adapter(setup: dict):
             tools[model] = Claude(effort)
         elif model.startswith("gpt-"):
             tools[model] = Codex(effort)
+        elif model.startswith("muse-"):
+            tools[model] = Muse(effort)
         else:
             raise ValueError(f"no tool for the model {model!r}")
     return lambda name, model, *texts: tools[model](name, model, *texts)

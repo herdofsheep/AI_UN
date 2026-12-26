@@ -1,15 +1,17 @@
-"""The GPT adapter with a small fake server, and runs with a different model for each player."""
+"""The GPT adapter with a small fake server, the check of the replies of Muse, and runs with several models."""
 
 import json
 import os
 import sys
+import threading
+import time
 
 import pytest
 from helpers import FIRST, PLAYERS, Clock, new_run, window
 
 from aiun import setup
 from aiun.calls import Stop
-from aiun.models import Answer, Codex, Sample, adapter
+from aiun.models import Answer, Codex, Muse, Sample, adapter
 from aiun.run import Run
 
 SERVER = """#!{python}
@@ -168,3 +170,73 @@ def test_a_chatgpt_limit_stops_the_run_too(tmp_path):
     with pytest.raises(Stop, match="90% of the chatgpt-seven-day limit is used"):
         run.play()
     assert len(tool.asked) == 4
+
+
+# ---------------------------------------------------------------- Muse
+
+REQUEST = "Rules of the game\n\nThe numbers\n\nGive one JSON object."
+
+
+def child(*calls, seen=REQUEST, model="muse-ember-1.1") -> str:
+    """The log of one child of Muse: its use of tools, what it read, and its tokens."""
+    calls = [{"name": name, "args": json.dumps({"path": path})} for name, path in calls]
+    events = [
+        {"kind": "assistant_tool_calls_committed", "tool_calls": calls},
+        {"kind": "tool_result_batch_committed", "results": [{"output": seen}]},
+        {"kind": "model_completed", "model": model, "usage": {"input_tokens": 100, "output_tokens": 7}},
+        {"kind": "model_completed", "model": model, "usage": {"input_tokens": 150, "output_tokens": 5}},
+    ]
+    return "\n".join(json.dumps({"payload": {"event": event}}) for event in events)
+
+
+ASKED, SAID = ("read_file", "rooms/ab12/request.md"), ("write_file", "/work/rooms/ab12/reply.json")
+
+
+def test_a_reply_of_muse_counts_if_its_child_only_read_the_request_and_wrote_the_reply():
+    answer = Muse.read('{"a": 1}', [child(ASKED, SAID, ("submit_result", ""))], "ab12", REQUEST)
+    assert (answer.failure, answer.reply, answer.model) == ("", '{"a": 1}', "muse-ember-1.1")
+    assert (answer.tokens_in, answer.tokens_out) == (150, 12)
+    assert answer.usage["isUsingOverage"] is False
+
+
+@pytest.mark.parametrize(
+    ("logs", "reason"),
+    [
+        ([child(ASKED, ("web_search", ""), SAID)], "web_search"),
+        ([child(ASKED, ("bash", ""), SAID)], "bash"),
+        ([child(ASKED, ("read_file", "rooms/cd34/request.md"), SAID)], "read_file"),
+        ([child(ASKED, SAID), child(ASKED, ("web_fetch", ""))], "web_fetch"),
+        ([child(ASKED, SAID, seen="Rules of the game")], "did not read the whole request"),
+        ([], "no log"),
+    ],
+)
+def test_a_reply_of_muse_does_not_count_if_its_child_did_something_else(logs, reason):
+    assert reason in Muse.read("{}", logs, "ab12", REQUEST).failure
+
+
+def test_muse_puts_a_request_in_an_empty_room_and_takes_the_reply(tmp_path, monkeypatch):
+    (tmp_path / "next.py").touch()
+    monkeypatch.setenv("AIUN_ROOM", str(tmp_path))
+    muse = Muse("medium")
+    muse.LOGS = tmp_path / "logs"
+
+    def answers():
+        while not (found := list(tmp_path.glob("rooms/*/request.md"))):
+            time.sleep(0.05)
+        room = found[0].parent.name
+        log = muse.LOGS / "2026" / "12" / "26" / "chat" / "subagent" / "child" / "session.jsonl"
+        log.parent.mkdir(parents=True)
+        calls = ("read_file", f"rooms/{room}/request.md"), ("write_file", f"rooms/{room}/reply.json")
+        log.write_text(child(*calls, seen=found[0].read_text()) + '\n{"kind": "workflow_child_result_submitted"}')
+        (found[0].parent / "reply.json").write_text('{"messages": []}')
+
+    threading.Thread(target=answers).start()
+    answer = muse("1998 messages 1 Asia", "muse-ember-1.1", "system", "dispatch", "prompt")
+    assert (answer.failure, answer.reply) == ("", '{"messages": []}')
+    assert not list(tmp_path.glob("rooms/*"))  # nobody can read the request later
+
+
+def test_muse_needs_its_room(monkeypatch):
+    monkeypatch.delenv("AIUN_ROOM", raising=False)
+    with pytest.raises(ValueError, match="AIUN_ROOM"):
+        Muse("medium")

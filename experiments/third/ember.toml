@@ -1,0 +1,6 @@
+# Four Muse Ember players, through a chat of Conductor. AGENTS.md says how to prepare it. All other settings are those of sonnet.toml.
+base = "sonnet.toml"
+name = "ember-3"
+
+[models]
+player = "muse-ember-1.1"

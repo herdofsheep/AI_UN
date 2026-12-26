@@ -95,7 +95,7 @@ years = 30
 player = "claude-haiku-5-5"
 ```
 
-A player can have a model that starts with `claude-` or `gpt-`. The referee can too. To give each player its own model, name each player:
+A player can have a model that starts with `claude-` or `gpt-`. The referee can too. Muse Ember (`muse-ember-1.1`) needs a chat in Conductor: see [AGENTS.md](AGENTS.md#muse). To give each player its own model, name each player:
 
 ```toml
 [models.player]
@@ -109,7 +109,8 @@ These run files exist:
 
 1. `test.toml` is the next test: 6 years with one model as all four players.
 2. `exchange.toml` is the same test, but Europe and Africa exchange their numbers. It shows if history or position decides the orders.
-3. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
+3. The folder `third/` has the comparison of models with version 3 of the rules: Luna, Muse Ember, Sonnet and one model for each player.
+4. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
 
 Three rows change what the players know:
 
