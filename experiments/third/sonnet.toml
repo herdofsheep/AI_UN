@@ -1,0 +1,6 @@
+# The third comparison: version 3 of the rules, chosen goals, and the library of Wikipedia pages.
+# Four Sonnet players from 1998 to 2026. The other files in this folder change only the models of the players.
+# Seed, referee, effort and years are those of experiments/second/, so the dice are the same.
+base = "../test.toml"
+name = "sonnet-3"
+years = 29              # turn 29 gives the 2026 values
