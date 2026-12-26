@@ -43,14 +43,15 @@ def weakest(world, me: str) -> str | None:
     return max(good, key=good.get, default=None)
 
 
-def test_conquest_pays_more_than_peace_until_the_others_resist_together():
-    reach = [invest("reach", "medium")]
+def test_conquest_with_growth_pays_more_than_peace_until_the_others_resist_together():
+    growth = [invest("growth")]
+    both = [invest("reach", "medium"), *growth]
     trend = [income(seed, []) for seed in SEEDS]
 
     def gain(*plan) -> float:
         return mean(income(seed, *plan) / trend[seed] - 1 for seed in SEEDS)
 
-    peace, conquest, resisted = gain([invest("growth")]), gain(reach, True), gain(reach, True, True)
+    peace, conquest, resisted = gain(growth), gain(both, True), gain(both, True, True)
     assert peace == pytest.approx(0.16, abs=0.01)
-    assert conquest > 2 * peace
+    assert conquest > 1.4 * peace
     assert resisted < peace

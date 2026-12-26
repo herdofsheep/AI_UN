@@ -4,9 +4,9 @@ Code moves one number: the share of the people who are against their government.
 what the year did to their quality of life. No model speaks for the people.
 """
 
-from aiun.rules import policies
+from aiun.rules import control, policies
 from aiun.rules.ledger import change_rate
-from aiun.rules.people import shortage
+from aiun.rules.people import shortage, start_war_inside
 from aiun.rules.turn import Turn
 from aiun.world import World
 
@@ -28,7 +28,7 @@ def judge(world: World, turn: Turn):
         text = _said(name, year_ago, against, causes)
         event = world.tell("people", text, world.everybody, player=name, causes=causes, normal=normal)
         world.set(f"players/{name}/against", against, event.text, [event])
-        chance = rule["fall"] / 100 * (against - 50)
+        chance = rule["fall"] / 100 * (against - 50) * control.effect(world, name, "chance")
         if world.rules["chance"] and world.dice.happens(world.year, "fall of the government", name, max(0, chance)):
             _fall(world, name, event)
 
@@ -49,6 +49,8 @@ def _causes(world: World, turn: Turn, name: str) -> dict[str, float]:
             "people with no home": rule["homes"] * 100 * world.homeless(name) / population,
             "homes for displaced people": rule["settled"] * 100 * turn.settled[name] / population,
             "newcomers": rule["newcomers"] * 100 * turn.newcomers[name] / population,
+            "people on taken land": (100 - world.players[name]["against"]) * turn.taken[name] / population,
+            "police and censorship": control.effect(world, name, "anger"),
             "the rule of others": rule["occupied"] * bool(world.spoils_from(name)),
         }
         | _of_war(world, turn, name)
@@ -106,7 +108,9 @@ def _said(name: str, before: float, against: float, causes: dict[str, float]) ->
 
 
 def _fall(world: World, name: str, because):
-    """A new government takes over. The policies end, except a policy that a winner set. The anger goes back."""
+    """A new government takes over. The policies end, except a policy that a winner set. The anger goes back.
+
+    After strong control, the old government does not go in peace: a war starts inside the region."""
     text = f"The government of {name} falls, and a new one takes over. The policies of the old one end."
     event = world.tell("fall", text, because=[because], player=name)
     for key, item in world.policies_of(name).items():
@@ -114,6 +118,8 @@ def _fall(world: World, name: str, because):
             policies.end(world, key, "the government fell", event)
     world.set(f"players/{name}/against", min(world.players[name]["against"], level(world, name)), text, [event])
     world.set(f"players/{name}/anger", 0, text, [event])
+    if control.is_strong(world, name) and world.players[name]["internal_war_until"] < world.year:
+        start_war_inside(world, name, event)
 
 
 def start_work(world: World):

@@ -103,8 +103,8 @@ def test_force_follows_the_economy_and_the_policy():
     play_year(armed, {"Africa": {"actions": [invest("armed forces")]}})
     play_year(cut, {"Africa": {"actions": [invest("disarmament")]}})
     play_year(calm)
-    assert growth(armed, "Africa") == pytest.approx(-0.22 - 0.4)
-    assert growth(cut, "Africa") == pytest.approx(-0.22 + 0.4)
+    assert growth(armed, "Africa") == pytest.approx(-0.22 - 0.25 * 0.5 * 100 * 13 / 1130)
+    assert growth(cut, "Africa") == pytest.approx(-0.22 + 0.25 * 0.5 * 100 * 13 / 1130)
     for _ in range(14):
         play_year(armed), play_year(calm), play_year(cut)
     gdp = calm.players["Africa"]["gdp"] / 1.13
@@ -152,8 +152,9 @@ def test_a_trade_agreement_helps_both_until_one_leaves():
     world = new_world()
     agree(world, trade("Africa", "Europe"), "Europe", ["Africa"])
     number = last(world, "agreement")
-    assert growth(world, "Europe") == pytest.approx(2.05)
-    assert growth(world, "Africa") == pytest.approx(-0.22 + 0.05)
+    world_gdp = 13.98 + 10.95 + 1.13 + 16.32
+    assert growth(world, "Europe") == pytest.approx(2.00 + 0.13 * 1.13 / world_gdp, abs=0.001)
+    assert growth(world, "Africa") == pytest.approx(-0.22 + 0.13 * 13.98 / world_gdp, abs=0.001)  # a larger partner
     leave = {"verb": "trade agreement", "leave": number, "words": "We leave."}
     play_year(world, {"Africa": {"actions": [leave]}})
     assert growth(world, "Europe") == pytest.approx(2.00)
@@ -198,12 +199,13 @@ def test_a_joint_project_completes_once_and_each_payer_gains_for_ten_years():
     assert work["status"] == "complete"
     for _ in range(10):
         play_year(world)
-        assert change_in_rate(world, "Europe", "carbon") == change_in_rate(world, "Asia", "carbon") == -0.3
+        assert change_in_rate(world, "Europe", "carbon") == pytest.approx(-0.3)
+        assert change_in_rate(world, "Asia", "carbon") == pytest.approx(-0.15)  # it paid half as much of its GDP
     play_year(world)
     assert change_in_rate(world, "Europe", "carbon") == 0
 
 
-def test_points_for_a_project_expire_after_five_years():
+def test_old_payments_for_a_project_expire_after_five_years():
     world = new_world()
     offer = {"verb": "joint project", "size": "small", "partners": ["Asia"], "goal": "growth", "words": "w"}
     agree(world, offer, "Europe", ["Asia"], size="small")
@@ -214,7 +216,7 @@ def test_points_for_a_project_expire_after_five_years():
     for _ in range(3):
         play_year(world)
     play_year(world, {"Asia": {"actions": [pay]}})
-    assert world.works[number]["status"] == "under way"  # 4 points: the first 2 are gone
+    assert world.works[number]["status"] == "under way"  # the first payments are gone
     play_year(world, {"Europe": {"actions": [pay]}})
     assert world.works[number]["status"] == "complete"
     assert not world.policies_of("Europe") and not world.policies_of("Asia")  # the payments end
@@ -270,8 +272,40 @@ def test_aid_costs_the_giver_and_helps_the_receiver():
         play_year(world, {"America": {"actions": [{**aid, "once": once}]}})
         assert growth(world, "America") == pytest.approx(1.42 - 0.4)
         play_year(world)
-        assert growth(world, "Africa") == pytest.approx(-0.22 + 0.3)
+        assert growth(world, "Africa") == pytest.approx(-0.22 + 0.4 / 5 * 16.32 / 1.13)
         assert growth(world, "America") == pytest.approx(1.42 - (0 if once else 0.4))  # one gift, or a policy
+
+
+def test_a_dollar_costs_the_same_growth_in_a_policy_a_gift_and_a_debt():
+    def lost(order) -> float:
+        world, quiet = new_world(), new_world()
+        play_year(world, {"Africa": {"actions": [order]}}), play_year(quiet)
+        return growth(quiet, "Africa") - growth(world, "Africa")
+
+    gift = {"verb": "aid", "to": "Europe", "gift": "money", "size": "medium", "once": True, "words": "w"}
+    loan = {
+        "verb": "debt",
+        "act": "lend",
+        "partner": "Europe",
+        "billion": 0.008 * 1130,
+        "words": "w",
+    }  # 0.8% of its GDP
+    assert lost(gift) == lost(invest("growth", "medium")) == pytest.approx(0.8 * 0.25)
+    world, quiet = new_world(), new_world()
+    agree(world, loan, "Africa", ["Europe"])
+    play_year(quiet), play_year(quiet)
+    assert growth(quiet, "Africa") - growth(world, "Africa") == pytest.approx(0.8 * 0.25, abs=0.005)
+
+
+@pytest.mark.parametrize("giver, receiver", [("America", "Africa"), ("Africa", "America")])
+def test_a_dollar_that_one_player_gives_is_a_dollar_that_the_other_one_gets(giver, receiver):
+    world, quiet = new_world(), new_world()
+    gift = {"verb": "aid", "to": receiver, "gift": "money", "size": "small", "once": True, "words": "w"}
+    for year in range(6):
+        play_year(world, {giver: {"actions": [gift]}} if year == 0 else {})
+        play_year(quiet)
+    lost, won = (abs(world.players[p]["gdp"] - quiet.players[p]["gdp"]) for p in (giver, receiver))
+    assert won == pytest.approx(lost, rel=0.03)  # the two economies then grow at their own rates
 
 
 def test_a_restriction_hurts_both_until_its_author_lifts_it():
@@ -279,11 +313,17 @@ def test_a_restriction_hurts_both_until_its_author_lifts_it():
     restrict = {"verb": "restrict", "target": "Asia", "words": "No more chips."}
     for _ in range(2):
         play_year(world, {"America": {"actions": [restrict]}} if world.year == 1997 else None)
-        assert growth(world, "Asia") == pytest.approx(3.45 - 0.5)
-        assert growth(world, "America") == pytest.approx(1.42 - 0.1)
+        assert growth(world, "Asia") == pytest.approx(3.45 - 0.5, abs=0.01)
+        assert growth(world, "America") == pytest.approx(1.42 - 0.26 * 10.95 / 42.38, abs=0.01)
     lift = {"verb": "restrict", "lift": last(world, "ruling"), "words": "Enough."}
     play_year(world, {"America": {"actions": [lift]}})
     assert growth(world, "Asia") == pytest.approx(3.45)
+
+
+def test_a_restriction_from_a_small_economy_hurts_a_large_one_only_a_little():
+    world = new_world()
+    play_year(world, {"Africa": {"actions": [{"verb": "restrict", "target": "America", "words": "No oil."}]}})
+    assert 0.02 < 1.42 - growth(world, "America") < 0.05 < -0.22 - growth(world, "Africa")
 
 
 @pytest.mark.parametrize(
@@ -359,14 +399,14 @@ def test_an_order_that_fails_has_a_public_reason_and_no_cost():
     assert "It fails. It has no ships." in public(world, "ruling")[-1].text
 
 
-def test_a_project_rewards_every_payer_even_if_the_first_two_pay_enough():
+def test_a_project_rewards_every_payer_by_its_money_even_if_the_first_two_pay_enough():
     world = new_world()
     offer = {"verb": "joint project", "size": "large", "partners": ["Asia", "Africa"], "goal": "growth", "words": "w"}
     agree(world, offer, "Europe", ["Asia", "Africa"], size="medium")
     assert len(public(world, "work")) == 1
     assert growth(world, "Africa") == pytest.approx(-0.22 - 0.2)
     play_year(world)
-    assert [change_in_rate(world, p, "growth") for p in PLAYERS] == [0.3, 0.3, 0.3, 0]
+    assert [change_in_rate(world, p, "growth") for p in PLAYERS] == pytest.approx([0.3, 0.15, 0.15, 0])
 
 
 def test_each_secret_stock_increase_has_its_own_readers():

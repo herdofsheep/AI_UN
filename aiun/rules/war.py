@@ -7,6 +7,7 @@ ceasefire. `force.py` finds the orders that start a war.
 
 from aiun.replies import Aim, Invest
 from aiun.rules import people, policies
+from aiun.rules.ledger import for_other, growth_from
 from aiun.rules.turn import Turn, join
 from aiun.world import World
 
@@ -174,7 +175,8 @@ def damage(world: World, turn: Turn):
         people.displace(world, place, people_there * rule["displaced"] / 100, what, event)
         for name in world.alive:
             if name not in (place, *attack, *defence):
-                turn.growth[name].append((-rule["trade"], f"lost trade, {what}", event))
+                lost = world.rules["trade"]["target"] * world.part_of_world(place)
+                turn.growth[name].append((-lost, f"lost trade, {what}", event))
 
 
 def decide(world: World, turn: Turn):
@@ -231,7 +233,7 @@ def take(world: World, turn: Turn, shares: dict[str, float], loser: str, aim: Ai
             _let_go(world, number, "another winner takes its place", event)
     size = world.rules["spoils"].get(aim.aim)
     text = {
-        "tribute": f"{loser} pays {size}% of its GDP each year to {join(shares)}.",
+        "tribute": f"{loser} pays up to {size}% of its GDP each year to {join(shares)}.",
         "resources": f"{join(shares)} {'take' if len(shares) > 1 else 'takes'} mines, oil fields and ports of {loser}.",
         "territory": f"{size}% of the land of {loser}, with its people, goes to {join(shares)}.",
         "terms": f"{join(shares)} {'set' if len(shares) > 1 else 'sets'} a policy for {loser}, and {loser} cannot "
@@ -241,8 +243,10 @@ def take(world: World, turn: Turn, shares: dict[str, float], loser: str, aim: Ai
     item = {"aim": aim.aim, "loser": loser, "shares": shares, "since": world.year, "status": "held", "policy": None,
             "parts": {}}  # fmt: skip
     if aim.aim == "territory":
-        item["parts"] = {name: _cede(world, loser, name, dict.fromkeys(PARTS, share * size / 100), text, told)
-                         for name, share in shares.items()}  # fmt: skip
+        for name, share in shares.items():
+            before = world.players[name]["population"]
+            item["parts"][name] = _cede(world, loser, name, dict.fromkeys(PARTS, share * size / 100), text, told)
+            turn.taken[name] += world.players[name]["population"] - before
     if aim.aim == "terms":
         words = f"{join(shares)} won the right to set this policy."
         form = Invest.model_construct(verb="invest", into=aim.into, size=aim.size, words=words)
@@ -306,24 +310,31 @@ def hold(world: World, turn: Turn):
                 _let_go(world, number, f"the force of {loser} is now greater", None)
 
 
+def _willing(world: World, loser: str) -> float:
+    """The part of the spoils that a winner gets. People who are against their government do not work for it."""
+    return 1 - world.players[loser]["against"] / 100
+
+
 def collect(world: World, turn: Turn):
     """What the resources give this year. `pay_tribute` follows when the GDP of the year is known."""
-    points = world.rules["spoils"]["resources"]
     for number, item in world.spoils.items():
         if item["aim"] == "resources" and item["status"] == "held":
-            event = world.record.public[int(number)]
-            turn.growth[item["loser"]].append((-points, f"resources of #{number}", event))
+            event, loser = world.record.public[int(number)], item["loser"]
+            paid = world.rules["spoils"]["resources"] * _willing(world, loser)
+            turn.growth[loser].append((-growth_from(world, paid), f"resources of #{number}", event))
             for name, share in item["shares"].items():
-                turn.growth[name].append((points * share, f"resources of #{number}", event))
+                gain = growth_from(world, for_other(world, paid * share, loser, name))
+                turn.growth[name].append((gain, f"resources of #{number}", event))
 
 
 def pay_tribute(world: World):
     balance = dict.fromkeys(world.players, 0)
     for item in world.spoils.values():
         if item["aim"] == "tribute" and item["status"] == "held":
-            paid = world.players[item["loser"]]["gdp"] * world.rules["spoils"]["tribute"] / 100
+            loser = item["loser"]
+            paid = world.players[loser]["gdp"] * world.rules["spoils"]["tribute"] / 100 * _willing(world, loser)
             for name, share in item["shares"].items():
                 balance[name] += paid * share
-                balance[item["loser"]] -= paid * share
+                balance[loser] -= paid * share
     for name, amount in balance.items():
         world.set(f"players/{name}/tribute", amount, "the tribute of this year")

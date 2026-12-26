@@ -8,8 +8,9 @@ from aiun.rules.people import displace
 
 
 def with_group(size=2.0, at="Africa", wants="a place", **changes):
-    """A world with one group, and enough food for no other group to appear."""
+    """A world with one group, and enough food for no other group to appear. Nobody finds a home alone."""
     world = new_world(**changes)
+    world.rules["homes"]["alone"] = 0
     world.rules["food"]["enough"] = 0
     displace(world, at, size, "a flood")
     [number] = world.groups

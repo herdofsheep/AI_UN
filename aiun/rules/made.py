@@ -8,7 +8,7 @@ half ends with the years of the use.
 import re
 from collections.abc import Iterator
 
-from aiun.rules.ledger import change_weapons, move_land
+from aiun.rules.ledger import change_weapons, growth_from, move_land
 from aiun.rules.turn import Turn
 from aiun.world import World
 
@@ -118,7 +118,8 @@ def _use(world: World, turn: Turn, number: str, use: dict):
     why = f"rule #{use['rule']}" if use["rule"] else "taken apart"
     event = world.record.events[use["event"] - 1]
     if use["cost"]:
-        turn.growth[use["author"]].append((-world.rules["sizes"][use["cost"]]["cost"], why, event))
+        cost = growth_from(world, world.rules["sizes"][use["cost"]]["cost"])
+        turn.growth[use["author"]].append((-cost, why, event))
     p = world.players[me]
     match value:
         case "warheads":

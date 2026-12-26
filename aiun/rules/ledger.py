@@ -34,6 +34,17 @@ def change_rate(world: World, player: str, rate: str, points: float, years: int,
     world.set(f"effects/{len(world.effects) + 1}", effect, what, [event])
 
 
+def growth_from(world: World, percent: float) -> float:
+    """The points of growth that money brings or costs. The money is in % of the GDP of the player."""
+    return percent * world.rules["money"]["growth"]
+
+
+def for_other(world: World, percent: float, giver: str, receiver: str) -> float:
+    """The same money, in % of the GDP of another player."""
+    income = world.players[receiver]["gdp"]
+    return percent * world.players[giver]["gdp"] / income if income else 0
+
+
 def _active(world: World, player: str, rate: str) -> list[dict]:
     """The effects on one rate in this year."""
     return [
@@ -45,13 +56,14 @@ def _active(world: World, player: str, rate: str) -> list[dict]:
 
 def change_in_rate(world: World, player: str, rate: str) -> float:
     """The sum of all effects on one rate this year, inside its limits."""
-    sizes = world.rules["sizes"]
     points = sum(effect["points"] for effect in _active(world, player, rate))
     if rate == "growth":
-        points += sizes["small"]["change"] * len(world.in_force("trade agreement", player))
+        trade = world.rules["trade"]  # each value is for a partner that makes the whole GDP of the world
+        for item in world.in_force("trade agreement", player).values():
+            points += trade["agreement"] * sum(world.part_of_world(p) for p in item["parties"] if p != player)
         for item in world.restrictions_in_force().values():
-            points -= world.rules["restriction"]["target"] * (item["target"] == player)
-            points -= world.rules["restriction"]["sender"] * (item["author"] == player)
+            points -= trade["target"] * world.part_of_world(item["author"]) * (item["target"] == player)
+            points -= trade["sender"] * world.part_of_world(item["target"]) * (item["author"] == player)
     low, high = world.rules["limits"][rate]
     return max(low, min(high, points))
 

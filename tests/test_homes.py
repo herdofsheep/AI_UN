@@ -60,6 +60,20 @@ def test_a_home_costs_more_and_gives_work_after_some_years_but_the_locals_do_not
     assert sum(group["size"] for group in world.groups.values()) == pytest.approx(1)
 
 
+def test_some_people_find_a_home_alone_but_only_in_their_own_region():
+    (world, number), (camp, _) = with_group(10), with_group(10)
+    for each in (world, camp):
+        each.rules["homes"]["alone"] = 5
+    play_year(world)
+    play_year(camp, {"Africa": {"actions": [invest("camps", "medium")]}})
+    assert world.displaced("Africa") == camp.displaced("Africa") == pytest.approx(9.5)
+    assert camp.in_camps("Africa") == pytest.approx(6 * 0.95)
+    assert world.players["Africa"]["population"] == pytest.approx(770 * 1.0266)  # nobody goes away
+    world.set(f"groups/{number}/at", "Europe", "a test")
+    play_year(world)
+    assert world.displaced("Europe") == pytest.approx(9.5)
+
+
 def test_a_group_that_wants_to_go_home_waits_and_a_camp_keeps_its_years():
     world, number = with_group(1.0, wants="to return")
     play_year(world, {"Africa": {"actions": [invest("homes", "large"), invest("camps", "small")]}})

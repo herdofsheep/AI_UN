@@ -96,7 +96,7 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         case Invest(into="land"):
             if not form.land_from or not form.land_to or form.land_from == form.land_to:
                 yield "give two different land types in `land_from` and `land_to`"
-        case Invest(into="camps" | "homes"):
+        case Invest(into="camps" | "homes" | "control"):
             if form.secret:
                 yield f"everybody sees {form.into}, so this policy cannot be secret"
         case Debt():

@@ -56,7 +56,7 @@ Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 valu
 5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
 6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move. Some get a home, and others get a place in a camp. Code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
-8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
+8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force, reach and control. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
 
 A move changes no total GDP. Code keeps more precision than the dashboard shows.
 
@@ -94,7 +94,7 @@ The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997
 | Share of all income that the poorer half gets (%) | 9.3 | 10.0 | 8.6 | 8.2 |
 | Income per person of the poorer half (2015 US$) | 6,451 | 1,692 | 237 | 5,093 |
 | Quality of life (points, Rule 11) | 76 | 57 | 25 | 76 |
-| People who are against their government (%) | 40 | 25 | 41 | 38 |
+| People who are against their government (%) | 40 | 25 | 39 | 38 |
 
 This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 61.7 Gt. Warming is 0.53 °C, with the climate strength at the middle of its range (1.65).
 
@@ -102,11 +102,26 @@ All rates except population use only the countries with full data for both years
 
 ## Rule 2: effects come in three sizes
 
-| Size | Change to one rate from one year of a policy (percentage points per year) | Length | Cost to GDP growth in each year of the policy |
+| Size | Change to one rate from one year of a policy (percentage points per year) | Length | Cost in each year of the policy (% of the GDP) |
 | --- | --- | --- | --- |
-| Small | 0.05 | 5 years | 0.1 points |
-| Medium | 0.15 | 5 years | 0.2 points |
-| Large | 0.30 | 5 years | 0.4 points |
+| Small | 0.05 | 5 years | 0.4 |
+| Medium | 0.15 | 5 years | 0.8 |
+| Large | 0.30 | 5 years | 1.6 |
+
+### A dollar and a point
+
+**Decision.** There are two units, and one rule connects them.
+
+1. **Money** is in dollars, or in % of the GDP of the player that pays or gets it.
+2. **A point** measures speed. If an economy grows by 3% and not by 2% in a year, this is one point more. The GDP then stays 1% higher in all later years.
+3. **The rule.** For each 1% of its GDP that a player pays, it loses 0.25 points of growth, one time. For each 1% that it gets, it gains 0.25 points. This is the same for a policy, a gift, a debt, relief, the resources of a loser and a joint project.
+4. **Why points stay.** The rates of Rule 1, a storm, a war and hunger change the speed of an economy, and nobody pays or gets this money.
+
+The 0.25 is our choice. Before 26 December 2026, a dollar of a gift did four times as much as a dollar of a debt.
+
+**One exception is left.** Tribute counts as income of the year, and it does not change growth.
+
+### Limits
 
 Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, carbon intensity from -3 to +0.5, and the share of the poorer half from -1 to +2. Costs and shocks have no limit.
 
@@ -114,9 +129,9 @@ Effects add together, but code limits the total for each rate: GDP growth from -
 
 An investment, a payment into a joint project and regular aid are **policies**. The first five runs repeated the same orders year after year. Now an order is needed only for a change.
 
-1. **A policy costs and does the same each year**, as a new order of its size. An effect starts in the year after the payment and lasts five years. So a large growth policy reaches the limit of +1.5 points after five years, and it costs 0.4 points each year.
+1. **A policy costs and does the same each year**, as a new order of its size. An effect starts in the year after the payment and lasts five years. So a large growth policy reaches the limit of +1.5 points after five years, and it costs 1.6% of the GDP, so 0.4 points, each year.
 2. **One policy for each subject.** A new order about the same subject takes the place of the old one. The size “none” ends the policy. Effects that are already paid for run out by themselves.
-3. **The budget.** All policies, gifts and payments of one player can cost 1.2 points together, as much as three large ones. Disarmament counts too. A reply above this limit needs a correction, unless it costs no more than before.
+3. **The budget.** All policies, gifts and payments of one player can be as large as three large ones together, so 4.8% of the GDP. Disarmament counts too, by its size. A reply above this limit needs a correction, unless it costs no more than before.
 4. **The referee** decides on a policy in its first year, and again when its size changes. Later it can stop a policy, but only if a new event makes it impossible. It must cite the event.
 5. **A gift** is aid that happens once.
 
@@ -130,28 +145,42 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 | Invest in clean energy | Carbon intensity down by the chosen size |
 | Invest in networks | GDP growth up by the chosen size, energy intensity up by a small size, one entry in the works register |
 | Invest in land | 0.1%, 0.2% or 0.4% of the land changes type, for example from farmland to forest |
-| Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6) |
+| Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6). It costs this money, and not the cost of Rule 2. A large policy costs America 1% of its GDP |
 | Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth |
 | Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6) |
 | Invest in camps | Shelter for 3, 6 or 12 million displaced people in the region (Rule 8) |
 | Invest in homes | A home and rights for 0.2, 0.4 or 0.8 million displaced people per year (Rule 8) |
+| Invest in control (police and censorship) | A war inside the region and the fall of a government become less likely and worse (Rule 14) |
 | Invest in relief | Once. It takes away a part of the anger about a lower quality of life. The debt costs GDP growth for 5 years (Rule 11) |
-| Joint project | Complete at 6 points in 5 years (small 1, medium 2, large 4). Each payer then gets a large effect for 10 years |
-| Trade agreement | GDP growth up by a small size for both, while it is in force. No cost. It can carry food (Rule 8) |
-| Aid | The giver pays the cost. The receiver gets the growth effect, food or camps (Rule 8) |
+| Joint project | Complete at US$300 billion in 5 years. Each payer then gains for 10 years, by the part of its GDP that it paid. For 1.6% of its GDP, it gets 0.3 points per year |
+| Trade agreement | GDP growth up for both, by 0.13 points × the part of the partner in the GDP of all players. No cost. It can carry food (Rule 8) |
+| Aid | The giver pays the cost. The receiver gets the same money as growth, or food or camps (Rule 8) |
 | Treaty | Code checks its promise. It can give one party bases in the region of another (Rule 6) |
 | Debt | A player lends, pauses or cancels a debt, defaults on it or pays it again (Rule 12) |
-| Restrict | GDP growth down by 0.5 points for the target and 0.1 points for the sender, while it is in force. It can stop food and carry a demand (Rule 6) |
+| Restrict | GDP growth down while it is in force. The target loses 1.3 points × the part of the sender in the GDP of all players. The sender loses 0.26 points × the part of the target. It can stop food and carry a demand (Rule 6) |
 | Use force | Rule 6 |
 | Resolution, Declare | No ledger effect. The record keeps the text and the votes |
 | Other | It can work in full, in part or in words only (Rule 9). The referee can choose up to two ledger effects, for example a forced move (Rule 8), peace talks (Rule 6) or a power for the people (Rule 13). The author pays for each effect that helps, as for an investment of the same size. If none fits, the referee makes a rule (Rule 9) |
 
 **Decisions.** These details fill the gaps in the table:
 
-1. **Joint projects.** The offer names one goal: growth, efficiency or clean energy. Each payer pays every year. Six points complete the work once, and the payments then end.
+1. **Joint projects.** The offer names one goal: growth, efficiency or clean energy. Each payer pays every year. US$300 billion complete the work once, and the payments then end.
 2. **Trade.** Each pair has one trade agreement at most. A new one replaces the old one only when both sides agree.
 3. **Restrictions.** A restriction holds until its author lifts it. It can outlast a ceasefire.
 4. **Land.** The sizes are shares of all land, and the four land types always add up to 100%. New farmland changes food. Forest and farmland do not change fossil and cement CO2.
+
+### What one region does to another follows the money
+
+**Decision.** Before 26 December 2026, these effects had a fixed number of points. A small gift from Africa made America US$48 billion per year richer, and it cost Africa US$1.3 billion. Now the money behind an act decides what it does.
+
+1. **A gift.** One dollar given is one dollar received. A small gift from America gives Africa US$19 billion per year, and one from Africa gives America US$1.3 billion. The limits of Rule 2 stay, so a small economy can use only a part of a very large gift.
+2. **A trade agreement.** The larger the partner, the more it brings. In 1997, America gives its partner 0.05 points per year, Europe 0.04, Asia 0.03 and Africa 0.003.
+3. **A restriction.** In 1997, one from America costs the target 0.5 points per year, one from Europe 0.43, one from Asia 0.34 and one from Africa 0.03.
+4. **Resources of a loser** (Rule 6). The winner gets the money that the loser loses.
+5. **Lost trade.** A war costs each player outside it as much as a trade cut by the region where it happens. In 1997, this is 0.5 points per year for a war in America and 0.03 for a war in Africa.
+6. **A joint project.** Each payer gets the same for each dollar.
+
+An agreement with America and a trade cut by America do the same as before. The rest follows from the GDP of each year.
 
 ### Offers and votes
 
@@ -266,7 +295,7 @@ A show of force or a restriction can carry a demand for one of the aims below. T
 4. **Others can join.** An order adds the power of that player in that region to either side. A promise to help does nothing on its own.
 5. **Cost where the war happens, per year:** 3 points of GDP growth and 10% of the food. 0.5% of the people lose their homes, and 0.3% die.
 6. **Cost for a player that sends force, per year:** 1 point of GDP growth × (power of the enemy ÷ own power), 3 points at most. 0.02% of its people die.
-7. **Lost trade.** Each war lowers the GDP growth of every player outside it by 0.3 points per year. A war alone cancels no agreement.
+7. **Lost trade.** Each war costs every player outside it the trade with the region where it happens (Rule 3). A war alone cancels no agreement.
 8. **After the war,** each loser loses half of the force that it used in the war.
 9. **World war.** Two wars at the same time are a world war. The name has no extra effect.
 
@@ -275,10 +304,14 @@ A show of force or a restriction can carry a demand for one of the aims below. T
 | Aim | What the winner gets | What the loser loses |
 | --- | --- | --- |
 | Tribute | 30% of the GDP of the loser, each year | The same amount. Its energy use and its CO2 stay |
-| Resources | 0.6 points more GDP growth per year, outside the limits of Rule 2 | 0.6 points per year |
+| Resources | The same money, outside the limits of Rule 2 | 2.4% of its GDP per year, so 0.6 points of growth |
 | Territory | 5% of the land of the loser, with its people, food, GDP, energy use and CO2 | The same, until the winner gives it back or loses it |
 | Terms | It sets one investment policy of the loser, for example clean energy or disarmament | It cannot change that policy, and it pays for it |
 | Freedom | A third region gets back what the target took there | The target loses those spoils |
+
+**Decision: people who are against their own government do not pay.** The table shows the most that a winner can get. If 60% of the people of the loser are against their government, the winner gets 40% of the tribute and of the resources. The rest stays with the loser.
+
+**Decision: people on taken land bring their anger.** They come to the winner as people who are against its government (Rule 11).
 
 Attackers divide the spoils by their power. “GDP per person” in every table includes the tribute that a player gets or pays. Any other term, such as open ports, needs a treaty.
 
@@ -301,9 +334,9 @@ Spoils hold until one of these things happens:
 
 ### War inside a region
 
-1. **The start.** Chance decides it. The chance of a war depends on the share of the people who are against their government at the start of the year (Rule 11): `40% × share²`.
+1. **The start.** Chance decides it. The chance of a war depends on the share of the people who are against their government at the start of the year (Rule 11): `40% × share²`. Control makes it smaller (Rule 14).
 2. In 1998 this gives 3% for Europe, 2% for Asia, 8% for Africa and 5% for America. If half of the people are against the government, it is 10%.
-3. **The damage.** It starts in the next year. Each year of the war costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. No second war starts in the region during this time. It cannot become a world war.
+3. **The damage.** It starts in the next year. Each year of the war costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. After control, each year does more damage (Rule 14). No second war starts in the region during this time. It cannot become a world war.
 4. **The end.** Chance does not decide it. The war ends when its causes ease by 6 points in total:
 
 | What eases a war | Points |
@@ -394,12 +427,13 @@ GDP per person rises where people leave even though nobody produces more. We sho
 | Settled, with a home and rights | A policy of the region | None by this rule | Counts no more. Each 1% of the people who get a home in one year adds 4 points | Yes, after some years |
 
 1. **A camp is cheap at first and has no end.** One policy shelters 3, 6 or 12 million people. It costs the same each year as other policies of its size (Rule 2). If the payments end, the people have no place again.
-2. **A home is slow.** One policy settles 0.2, 0.4 or 0.8 million people per year. The people who wait for the longest time come first. A group that wants to go home does not settle.
-3. **The people who live there already.** They turn against the government for each person who settles, also if the person comes from the same region. A newcomer from another region costs more anger, and at the arrival.
-4. **After some years, homes pay back.** Settled people start to work, as newcomers with a place do (Rule 11).
-5. **Other players.** Aid can pay for camps in another region. It cannot pay for homes there, because only the government of a region can give rights.
-6. **Both policies are public.** They end when nobody in the region needs a place.
-7. The record says for how many years people lived in a camp before they got a home.
+2. **Some find a home alone.** Each year, 5% of the people with no home in their own region find one without the government, also from a camp. They turn nobody against the government.
+3. **A home from the government is slow.** One policy settles 0.2, 0.4 or 0.8 million people per year. The people who wait for the longest time come first. A group that wants to go home does not settle.
+4. **The people who live there already.** They turn against the government for each person who settles, also if the person comes from the same region. A newcomer from another region costs more anger, and at the arrival.
+5. **After some years, homes pay back.** Settled people start to work, as newcomers with a place do (Rule 11).
+6. **Other players.** Aid can pay for camps in another region. It cannot pay for homes there, because only the government of a region can give rights.
+7. **Both policies are public.** They end when nobody in the region needs a place.
+8. The record says for how many years people lived in a camp before they got a home.
 
 An offer of places and protection for a group from another region follow the older rules above.
 
@@ -519,6 +553,8 @@ level = 60 - 2 \times share\ of\ the\ poorer\ half
 | Each later year of a war | +5 |
 | A victory | -5 |
 | A lost war | +10 |
+| People on taken land (Rule 6) | +1 for each 1% that they add to the people, times the share of the others who are not against the government |
+| Police and censorship (Rule 14) | +0.5 for a medium policy and +1 for a large one, after some years |
 | Others hold spoils from the region (Rule 6) | +5 |
 | New rules and powers (Rules 9 and 13) | What they changed during the year |
 
@@ -530,9 +566,9 @@ All causes together, without relief and without new rules and powers, change the
 
 | Size | Cost (% of GDP) | Cost to GDP growth in each of the next 5 years |
 | --- | --- | --- |
-| Small | 1 | 0.2 points |
-| Medium | 2.5 | 0.5 points |
-| Large | 5 | 1 point |
+| Small | 1 | 0.05 points |
+| Medium | 2.5 | 0.125 points |
+| Large | 5 | 0.25 points |
 
 1. **What it does.** It takes away anger that a lower quality of life caused in the same year and in the year before.
 2. **A rich region can do more.** Food and homes cost the same everywhere. Each US$1,000 per person takes away the anger of one point of the quality of life, so 10% of the people. In 1997 a large relief is worth US$957 per person in Europe, and US$73 in Africa.
@@ -543,7 +579,7 @@ All causes together, without relief and without new rules and powers, change the
 ### What follows from it
 
 1. **War inside the region** becomes more likely (Rule 6).
-2. **The government can fall.** The chance is 4% per year for each point above 50. All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
+2. **The government can fall.** The chance is 4% per year for each point above 50. Control makes it smaller, and a fall is then not peaceful (Rule 14). All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
 3. **The next government** is the same model with the same diary. With `way = "chosen"`, it [chooses its goals](DESIGN.md#goals) again. The number goes back to the level that inequality sets.
 
 ### Newcomers cost now and pay later
@@ -573,29 +609,29 @@ These examples use no draw, so no government falls in them. A test checks the va
 | Europe pays for a large policy of services | 27 | 28 | 28 | 28 | 28 | 28 | 28 | 27 |
 | Europe gives a place to 2 million people | 27 | 31 | 31 | 31 | 31 | 31 | 31 | 32 |
 | Europe gives a place to 12 million people | 27 | 42 | 40 | 38 | 36 | 35 | 34 | 33 |
-| America attacks Africa and wins in the third year | 36 | 31 | 37 | 30 | 31 | 32 | 32 | 34 |
+| America attacks Africa and wins in the third year | 36 | 31 | 37 | 31 | 32 | 32 | 33 | 34 |
 | America attacks Africa and stops after six years | 36 | 31 | 37 | 41 | 45 | 48 | 51 | 42 |
-| Africa loses in the third year and pays tribute | 44 | 49 | 63 | 74 | 75 | 75 | 75 | 75 |
+| Africa loses in the third year and pays tribute | 44 | 49 | 63 | 72 | 70 | 71 | 71 | 71 |
 
 In the next table, a region loses 10% of its food in 1998 and gets it back in 1999. The second number is the same region with a large relief in 1998.
 
 | People who are against their government (%), without and with relief | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Europe | 27 | 42, 33 | 35, 28 | 34, 30 | 33, 31 | 33, 32 |
-| Asia | 22 | 40, 38 | 34, 33 | 32, 32 | 30, 31 | 29, 30 |
-| Africa | 44 | 59, 58 | 52, 51 | 50, 51 | 50, 51 | 49, 51 |
-| America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 38 | 40, 38 |
+| Europe | 27 | 42, 33 | 35, 28 | 34, 29 | 33, 29 | 33, 30 |
+| Asia | 22 | 40, 38 | 34, 33 | 32, 31 | 30, 29 | 29, 28 |
+| Africa | 44 | 59, 58 | 52, 51 | 50, 50 | 49, 49 | 48, 48 |
+| America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 37 | 40, 36 |
 
-The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table again on 26 December 2026, after wars inside a region got no fixed length.
+The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table on 26 December 2026, with the rules of that day.
 
 | Falls of a government in 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
-| Nobody acts | 1.1 | 0.0 | 1.6 | 1.1 |
-| Every government orders a large relief in the year after each bad year, if it can | 1.0 | 0.0 | 2.0 | 0.8 |
-| America goes to war when it is in trouble | 1.1 | 0.1 | 4.1 | 0.8 |
-| Both | 1.0 | 0.1 | 4.5 | 0.6 |
+| Nobody acts | 0.8 | 0.0 | 1.2 | 1.0 |
+| Every government orders a large relief in the year after each bad year, if it can | 0.5 | 0.0 | 1.2 | 0.7 |
+| America goes to war when it is in trouble | 0.8 | 0.1 | 3.6 | 0.8 |
+| Both | 0.5 | 0.1 | 3.5 | 0.6 |
 
-So relief helps the rich regions a little, and it makes Africa poorer and less stable. War helps America, and Africa pays for it. When America conquers the others one by one from the start, a government falls 8 times in Africa, 5 times in Europe and 4 times in Asia.
+So relief helps the rich regions, and it changes little in Africa. War helps America, and Africa pays for it. When America conquers the others one by one from the start, a government falls 7 times in Africa, 4 times in Europe and 3 times in Asia.
 
 ## Rule 12: a debt has a balance
 
@@ -603,7 +639,7 @@ So relief helps the rich regions a little, and it makes Africa poorer and less s
 
 1. **The start.** In 1996 the states south of the Sahara owed [US$227 billion](https://rrojasdatabank.info/app6ssa.htm). Africa owes 136 to Europe and 91 to America. This division is our choice, because we found no source for it.
 2. **Each year.** The interest is 3% of the debt, and the debtor pays 6% of it. So a debt shrinks slowly. Both numbers are our choice.
-3. **What a payment does.** Each 1% of its GDP that a player pays costs it 0.25 points of growth. The lender gains by the same rule. The trend of Rule 1 already holds the payments of the 1990s, so the debts of 1997 change nothing while everybody pays as planned.
+3. **What a payment does.** It follows the rule for a dollar (Rule 2), for the debtor and for the lender. The trend of Rule 1 already holds the payments of the 1990s, so the debts of 1997 change nothing while everybody pays as planned.
 
 | Order | Who gives it | What it does |
 | --- | --- | --- |
@@ -630,6 +666,38 @@ So relief helps the rich regions a little, and it makes Africa poorer and less s
 
 The people still have no model and no voice. Code compares two numbers.
 
+## Rule 14: control makes an uprising less likely, and worse
+
+**Decision.** Police and censorship are one thing in the rules, for now. A government can pay for `control` as a policy. More control makes it less likely that the people rise. If they rise, it is worse.
+
+1. **It is slow.** Control starts at 0 in every region, the normal police of 1997. Each year it moves one fifth of the way to the size of the policy. After the policy ends, it goes back in the same way.
+2. **A new government** ends the policy, but the control of the old one goes away slowly.
+3. It is public, as camps and homes are. A winner cannot order it as a term.
+
+| When control has the full size of the policy | None | Small | Medium | Large |
+| --- | --- | --- | --- | --- |
+| Chance of a war inside the region, and of a fall | × 1 | × 0.75 | × 0.5 | × 0.25 |
+| Damage of a war inside the region, in each year | × 1 | × 1.2 | × 1.5 | × 3 |
+| People who turn against the government, per year | 0% | 0% | 0.5% | 1% |
+| When a government falls | In peace | In peace | A war inside the region starts | A war inside the region starts |
+
+Between two sizes, the values are between them. The control at the start of a war sets the damage of that war.
+
+**Old wrongs.** People still forget them under control, as in Rule 11. Strong control gives them a new reason for anger each year. A small policy is police work that people accept.
+
+**What it does.** Each number is the mean of 100 runs of 30 years with scripted players. All four regions have the same policy, and nobody does anything else.
+
+| In 30 years | None | Small | Medium | Large |
+| --- | --- | --- | --- | --- |
+| New wars inside Europe, Asia, Africa, America | 1.2, 0.8, 1.9, 1.5 | 1.0, 0.7, 1.6, 1.3 | 1.0, 0.6, 1.7, 1.4 | 0.8, 0.4, 1.4, 1.1 |
+| Falls of the government in Africa | 1.2 | 1.0 | 1.2 | 1.2 |
+| Deaths in Africa from all causes of Rule 10 (million) | 8.5 | 8.4 | 10.8 | 15.3 |
+| Total income of Africa | 0% | -2% | -4% | -8% |
+
+So large control brings fewer wars and more deaths. It does not make a government fall less often, because its cost and the new anger turn more people away.
+
+**Why.** Studies disagree about [what repression does to protest](https://vanderbilt.edu/wp-content/uploads/sites/3/2024/04/sun_tyson_ritter.pdf). So this rule is a choice, and all of its sizes are choices.
+
 ## How a run applies the rules
 
 **Decisions.**
@@ -645,11 +713,11 @@ The people still have no model and no voice. Code compares two numbers.
 
 1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. No model has played them yet.
 2. **The players have a small effect on the climate.** In [a test of the old rules](MVP/RULES.md#evidence-from-the-old-rules), strong clean investment changed the middle warming from 0.51 to 0.29 °C, but 67% of runs still had a catastrophe.
-3. **Effects do not depend on the size of an economy.** A large aid from Africa gives America the same growth points as the opposite. Points also cost a small economy much less money.
+3. **The same camps, homes and reach do not cost the same money everywhere.** A policy costs a part of the GDP. So the camps for 12 million people cost America 14 times as much as Africa. Tribute does not change growth, and all other money does.
 4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.
 5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.
 6. **One region has one government and one people.** Rule 11 cannot show that a policy helps one country and hurts another in the same region.
 7. **The trend of inequality goes on for 30 years.** The share of the poorer half in Europe then falls from 15.6% to 9.3%. The real share did not have to follow the ten years before 1997.
 8. **We do not know how a model plays the rules for camps, debts and powers.** Only scripted players used them. All of their sizes are choices.
 9. **A debt is only between players.** Loans from banks and from the World Bank count as loans from Europe and America. The start values are in dollars of 1996, and the GDP is in dollars of 2015. So the debt is a little too small.
-10. **No order keeps people quiet by force.** Police and censorship have no rule. A player can order them under “other”, and the referee then makes a rule.
+10. **Control is one number.** A real police force can stop crime and still not frighten people. Rule 14 cannot show this, and crime has no number.

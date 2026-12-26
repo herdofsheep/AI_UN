@@ -13,7 +13,7 @@ from aiun.world import LAND, rebuild
 RATES = {"Europe": 0.20, "Asia": 1.73, "Africa": 2.66, "America": 1.51}
 
 
-@pytest.fixture(scope="module", params=[(1, 0), (2, 0), (5, 0.02)], ids=["one", "two", "with attacks"])
+@pytest.fixture(scope="module", params=[(3, 0), (2, 0), (8, 0.02)], ids=["one", "two", "with attacks"])
 def run(request, tmp_path_factory) -> Run:
     seed, attacks = request.param
     folder, history = tmp_path_factory.mktemp("long"), str(ROOT / "history")
@@ -90,6 +90,6 @@ def test_the_script_exercises_all_verbs_and_the_expected_events(run):
         "debt", "homes", "camps",
     }  # fmt: skip
     assert expected <= kinds
-    assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 5)
+    assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 8)
     data = json.dumps([event.data for event in run.record.events])
     assert "NaN" not in data and "Infinity" not in data

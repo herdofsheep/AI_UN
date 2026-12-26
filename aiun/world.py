@@ -132,6 +132,10 @@ class World:
             if item["status"] == "in force" and {item["author"], item["target"]} <= alive
         }
 
+    def part_of_world(self, player: str) -> float:
+        """The part of the GDP of all players that this one makes."""
+        return self.players[player]["gdp"] / sum(p["gdp"] for p in self.players.values())
+
     def displaced(self, player: str) -> float:
         """Million people in this region who still need a place."""
         return sum(g["size"] for g in self.groups.values() if g["at"] == player and g["needs_place"])
@@ -197,7 +201,7 @@ def start(world: World):
         rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "tribute": 0, "deaths": 0,
                 "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
                 "share": p["share"], "against": p["against"], "internal_war_until": 0, "internal_war": None,
-                "anger": 0, "debt_until": 0,
+                "anger": 0, "control": 0, "debt_until": 0,
                 "places_per_year": None}  # fmt: skip
         for key, value in {**ledger, **rest}.items():
             world.set(f"players/{name}/{key}", value, "start value")

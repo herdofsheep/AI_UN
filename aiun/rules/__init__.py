@@ -11,6 +11,7 @@ from aiun.rules import (
     actions,
     agreements,
     climate,
+    control,
     debts,
     force,
     government,
@@ -60,6 +61,7 @@ def apply(world: World, turn: Turn):
     people.shelter(world)
     ledger.share_food(world, turn, supply)
     # 5. Hunger, new wars inside regions, and the deaths of the year.
+    people.find_homes(world)
     people.die_without_a_place(world, turn)
     people.hunger(world, turn)
     people.close_camps(world)
@@ -72,6 +74,7 @@ def apply(world: World, turn: Turn):
     war.hold(world, turn)
     war.pay_tribute(world)
     war.arm(world)
+    control.enforce(world)
     government.judge(world, turn)
     people.end_wars(world)
     government.start_work(world)

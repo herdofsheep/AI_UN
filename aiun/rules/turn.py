@@ -55,6 +55,8 @@ class Turn:
 
     relief: dict[str, float] = field(default_factory=dict)  # % of the GDP, by the player that pays it
 
+    taken: defaultdict = field(default_factory=lambda: defaultdict(float))  # million on land won this year, by winner
+
     # Displaced people.
     places: defaultdict = field(default_factory=lambda: defaultdict(dict))  # group: {player: million places}
     moved: set[str] = field(default_factory=set)  # groups that moved this year

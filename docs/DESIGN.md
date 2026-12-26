@@ -146,9 +146,9 @@ The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/c
 
 | Verb | What it does | CAMEO category | UN Charter | Rule idea from Civilization V |
 | --- | --- | --- | --- | --- |
-| Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces, reach, camps or homes. It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
+| Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces, reach, camps, homes or control (police and censorship). It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
 | Joint project | Two or more players pay into one shared work | 06 Cooperate | None | World projects: each player contributes until the work is complete |
-| Trade agreement | Both sides grow while it is in force. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
+| Trade agreement | Both sides grow while it is in force, and more with a larger partner. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
 | Aid | One player gives money, food or camps, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
 | Treaty | Sign, amend or leave a written promise. It can give a player bases in another region | 03 Agree | Article 102: register each treaty | Pacts between two players |
 | Debt | Offer a loan, pause or cancel what another player owes, stop paying, or pay again | 07 Provide Aid, 16 Reduce Relations | None | None |
@@ -237,7 +237,7 @@ In the first version, only a nuclear attack killed people. So the population of 
 
 States fight for something: land, wealth, resources or control. In the first version, a war gave nobody anything, and no player used force in five runs. A player now goes to war for a named aim, and the winner gets it.
 
-Historians do not agree about how often war pays. [Liberman](https://pjliberman.github.io/peer_reviewed_books/does_conquest_pay) finds that a conqueror can exploit an industrial society for a long time. [A review of his book](https://www.timeshighereducation.com/node/87829) answers that this is too narrow a view of profit. The [payments of occupied France](https://www.nber.org/papers/w12137) and the [money that allies paid for the Gulf War of 1991](https://www.nbcnews.com/storyline/isis-terror/splitting-check-when-allies-helped-pay-middle-east-war-n203756) are two cases. We choose a world in which victory is very profitable.
+Historians do not agree about how often war pays. [Liberman](https://pjliberman.github.io/peer_reviewed_books/does_conquest_pay) finds that a conqueror can exploit an industrial society for a long time. [A review of his book](https://www.timeshighereducation.com/node/87829) answers that this is too narrow a view of profit. The [payments of occupied France](https://www.nber.org/papers/w12137) and the [money that allies paid for the Gulf War of 1991](https://www.nbcnews.com/storyline/isis-terror/splitting-check-when-allies-helped-pay-middle-east-war-n203756) are two cases. We choose a world in which victory is profitable, and more so for a strong region.
 
 1. **Force and reach.** What matters is the force that a player can bring to a place, not the size of its army. Force follows the size of the economy. Reach grows with ships, aircraft, supply and [bases that another region permits](RULES.md#force-and-reach).
 2. **A demand.** Force can win without a war. A show of force or a restriction can carry a demand, and the target can accept it.
@@ -251,12 +251,12 @@ First we calculated one war in 1998, with the trend and no other player:
 
 | Attacker and target | Chance to win | Cost per year of war (% of GDP) | Tribute per year (% of the attacker's GDP) |
 | --- | --- | --- | --- |
-| America, Africa | almost 100% | 0.1 | 2 |
-| Europe, Africa | 97% | 0.2 | 2 |
-| Asia, Africa | 86% | 0.4 | 3 |
-| America, Asia | 60% | 0.8 | 21 |
-| America, Europe | 49% | 1.0 | 26 |
-| Europe, Asia | 20% | 2.0 | 24 |
+| America, Africa | almost 100% | 0.1 | 1 |
+| Europe, Africa | 97% | 0.2 | 1 |
+| Asia, Africa | 86% | 0.4 | 2 |
+| America, Asia | 60% | 0.8 | 16 |
+| America, Europe | 49% | 1.0 | 19 |
+| Europe, Asia | 20% | 2.0 | 19 |
 
 For America, the table leaves out its bases in the region that it attacks.
 
@@ -265,31 +265,36 @@ Then scripted players played 30 years with the real rules of the program, weathe
 | Total income over 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
 | America keeps peace and a large growth policy | 0% | 0% | 0% | +16% |
-| America attacks, and nobody helps | -32% | -42% | -36% | **+41%** |
-| Every player attacks when it can win, and nobody helps | -33% | -48% | -74% | +22% |
-| America attacks. All others join each defence and restrict its trade | -35% | -44% | -39% | **+6%** |
-| The same, and the others also pay for more armed forces | -26% | -32% | -40% | **-8%** |
+| America attacks, and nobody helps | -21% | -30% | -24% | **+13%** |
+| The same, and America also has a large growth policy | -21% | -31% | -24% | **+28%** |
+| Every player attacks when it can win, and nobody helps | -24% | -34% | -42% | +11% |
+| America attacks. All others join each defence and restrict its trade | -27% | -35% | -28% | **-5%** |
+| The same, and America also has a large growth policy | -27% | -36% | -29% | **+8%** |
+| America attacks. The others resist as above, and they also pay for more armed forces | -23% | -31% | -28% | **-10%** |
 
-So conquest is the best plan for a strong player, unless the others resist it together. Defence with force alone is not enough: they must restrict its trade too. Even then, resistance takes the profit from the attacker, but it does not save the players that it attacks.
+We measured the table on 26 December 2026, with the rules of that day.
 
-We measured three rows again on 26 December 2026, after wars inside a region got no fixed length. America then gains 43% if nobody helps and 7% against the united defence. With peace and growth, it still gains 16%.
+1. **War alone now pays less than peace with growth.** Before the changes of that day, America gained 43% if nobody helped. Now the resources of a loser bring the money that the loser loses, and its angry people pay nothing.
+2. **War with growth is the best plan for America,** unless the others resist it together. Then peace is better.
+3. **Resistance does not save the players that America attacks.** It only takes the profit from the attacker.
+4. **War does not pay for Europe and Asia.** With policies of growth, reach and armed forces, the same plan gives Europe 11% and Asia 12%. Peace with growth gives Europe 16% and Asia 18%.
+5. **Victory helps the government at home a little.** When America conquers and nobody helps, 37% of its people are against it in a mean year. When nobody acts, it is 41%.
+6. In the conquered regions, governments fall three to seven times in 30 years.
 
-This test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players). Without this rule, America still gained 25% against a united defence.
+An earlier test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players).
 
-Europe and Asia can also profit. With policies of growth, reach and armed forces, the same plan gives Europe +16% and Asia +21%.
-
-Victory also helps the government at home. When America conquers and nobody helps, 35% of its people are against it in a mean year. When nobody acts, it is 41%. The poorer half in America then earns 65% more in the last year. In the conquered regions, governments fall four to eight times in 30 years.
+**Decision.** A wrong conversion of points must not be the reason that war pays. More ways to make war profitable come later, with a mechanism of their own.
 
 Two problems need a test with models. America is much stronger than the others in 1997, so it can decide each run. Africa is an easy target.
 
 #### What can hold war back
 
-1. **Shared restrictions.** A restriction now costs the target 0.5 points of growth per year, and each sender 0.1. One restriction does not cancel the spoils. A player that keeps its trade saves its own cost and weakens the others.
+1. **Shared restrictions.** The larger the economy that restricts, [the more it costs the target](RULES.md#what-one-region-does-to-another-follows-the-money). One restriction does not cancel the spoils. A player that keeps its trade saves its own cost and weakens the others.
 2. **Defence together.** The dispatch tells each player, in words, who can expect to win a war against whom. It shows this for one attacker and for an attacker that faces two defenders.
 3. **Bases.** A host can close them.
 4. **Nuclear weapons.** The [rule](RULES.md#nuclear-weapons) did not change. A defender that loses can still use them.
-5. **Lost trade.** Each war lowers the GDP growth of every player outside it by 0.3 points per year.
-6. **The people.** From its second year, a war turns people against their government on both sides. A quick victory does the opposite.
+5. **Lost trade.** Each war costs every player outside it the trade with the region where it happens.
+6. **The people.** From its second year, a war turns people against their government on both sides. A quick victory does the opposite. In a region that lost, people who are against their government pay nothing to the winner.
 
 ### What chance decides
 
@@ -574,7 +579,7 @@ We built the second version on 24 December 2026, and no model has played it yet.
 | Development | What we add | What we check first |
 | --- | --- | --- |
 | The people speak | One of the three ways in [section 2](#the-people-are-a-rule-and-not-a-player) | What the people go through in a run, from the record alone |
-| Police and censorship | An order that keeps people quiet by force. Now a player can only write it under “other”, and the referee makes a rule | If a player writes such an order without our help |
+| War can pay in more ways | A mechanism of its own for the profit of a war. A wrong conversion of points gave it before | How often the players go to war under the new rules |
 | One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
 | More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
 | Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
@@ -610,11 +615,16 @@ The artists decided these points on 26 December 2026:
 1. **A lower quality of life makes people angry,** also where life is still good.
 2. **People blame their own government a little** when another region attacks them.
 3. **A rich government can answer with an expensive act,** and it can still fail. This gives it a reason to look at war.
+4. **What one region does to another follows the money behind it:** gifts, trade agreements, trade cuts and the resources of a loser.
+5. **People who are against their government do not work for a winner.** People on taken land bring their anger.
+6. **A dollar is a dollar.** Money does the same to growth in a policy, a gift, a debt, relief and a joint project.
+7. **Each year, 5% of the people with no home find one alone.** Other homes come slowly, from the government.
+8. **Police and censorship are one policy.** It makes an uprising less likely, and worse if it comes. People still forget old wrongs, but strong control angers them.
 
 The program also does these things. The artists did not decide them yet:
 
 1. A government can fall. The same AI goes on as the next government.
-2. One new order, `services`, helps the poorer half. No order keeps people quiet by force.
+2. One new order, `services`, helps the poorer half.
 3. Newcomers cost support, income and food at first. With a place, their work brings the income per person back in five years.
 4. The next test uses the text `discover`.
 5. The choice of the 60 diary entries, the 42 positions and the 50 cases.

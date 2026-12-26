@@ -28,7 +28,7 @@ def test_both_texts_name_every_order_and_what_a_war_can_win(text):
               "table a resolution", "declare", "other"}  # fmt: skip
     assert orders == set(re.findall(r"^\| ([a-z ]+) \|", text, re.MULTILINE))
     subjects = ("growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament",
-                "reach", "relief", "camps", "homes")  # fmt: skip
+                "reach", "relief", "camps", "homes", "control")  # fmt: skip
     aims = ("tribute", "resources", "territory", "terms", "freedom")
     assert all(f"`{name}`" in text for name in (*subjects, *aims))
     assert "against" in text and "can fall" in text
@@ -41,8 +41,8 @@ def test_a_player_that_must_discover_the_rules_does_not_read_what_an_order_chang
         run.play()
         made = call(run, 1998, "orders", "Asia")
         systems[name], numbers[name] = made["system"], made["dispatch"]
-    effects = ("costs some growth", "Both economies gain", "yours loses less", "Bases add", "grows faster", "Newcomers",
-               "Inequality", "Nobody wins in the first year")  # fmt: skip
+    effects = ("costs some growth", "Both economies gain", "yours loses less", "Bases add", "gets this money",
+               "Old anger", "Newcomers", "Inequality", "Nobody wins in the first year")  # fmt: skip
     assert all(words in systems["told"] and words not in systems["discover"] for words in effects)
     assert "{{" not in systems["discover"]
     assert "| Reach (" in numbers["told"] and "| Reach (" not in numbers["discover"]

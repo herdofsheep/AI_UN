@@ -177,7 +177,7 @@ def test_a_larger_relief_does_more_and_its_debt_costs_growth_for_five_years():
     assert growth(world, "Europe") == pytest.approx(growth(calm, "Europe"))
     for _ in range(5):
         play_year(calm), play_year(world)
-        assert growth(world, "Europe") == pytest.approx(growth(calm, "Europe") - 1)
+        assert growth(world, "Europe") == pytest.approx(growth(calm, "Europe") - 0.25)
     play_year(calm), play_year(world)
     assert growth(world, "Europe") == pytest.approx(growth(calm, "Europe"))
 
@@ -212,10 +212,10 @@ def test_a_new_government_starts_with_no_anger_that_relief_could_take_away():
 
 @pytest.mark.parametrize(
     "player, alone, helped",
-    [("Europe", (27, 42, 35, 34, 33, 33), (27, 33, 28, 30, 31, 32)),
-     ("Asia", (22, 40, 34, 32, 30, 29), (22, 38, 33, 32, 31, 30)),
-     ("Africa", (44, 59, 52, 50, 50, 49), (44, 58, 51, 51, 51, 51)),
-     ("America", (36, 52, 44, 42, 41, 40), (36, 43, 37, 37, 38, 38))],
+    [("Europe", (27, 42, 35, 34, 33, 33), (27, 33, 28, 29, 29, 30)),
+     ("Asia", (22, 40, 34, 32, 30, 29), (22, 38, 33, 31, 29, 28)),
+     ("Africa", (44, 59, 52, 50, 49, 48), (44, 58, 51, 50, 49, 48)),
+     ("America", (36, 52, 44, 42, 41, 40), (36, 43, 37, 37, 37, 36))],
 )  # fmt: skip
 def test_the_examples_of_relief_in_the_rules_document(player, alone, helped):
     for expected, actions in ((alone, []), (helped, [invest("relief")])):
@@ -370,11 +370,11 @@ def stop(player, to, how) -> dict:
         ("Europe", 2, (27, 31, 31, 31, 31, 31, 31, 32)),
         ("Europe", 12, (27, 42, 40, 38, 36, 35, 34, 33)),
         ("America", {1998: {"America": {"actions": [WAR]}}, 2000: stop("Africa", "America", "surrender")},
-         (36, 31, 37, 30, 31, 32, 32, 34)),
+         (36, 31, 37, 31, 32, 32, 33, 34)),
         ("America", {1998: {"America": {"actions": [WAR]}}, 2004: stop("America", "Africa", "withdraw")},
          (36, 31, 37, 41, 45, 48, 51, 42)),
         ("Africa", {1998: {"America": {"actions": [WAR]}}, 2000: stop("Africa", "America", "surrender")},
-         (44, 49, 63, 74, 75, 75, 75, 75)),
+         (44, 49, 63, 72, 70, 71, 71, 71)),
     ],
     ids=["no orders", "services", "2 million", "12 million", "a victory", "a long war", "a lost war"],
 )  # fmt: skip

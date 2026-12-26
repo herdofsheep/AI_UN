@@ -3,7 +3,7 @@
 from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict
 from aiun.rules import made, people, policies, powers
 from aiun.rules.agreements import made_this_year, offer_demand
-from aiun.rules.ledger import add_effect, change_weapons, move_land
+from aiun.rules.ledger import add_effect, change_weapons, growth_from, move_land
 from aiun.rules.turn import Turn, join
 from aiun.world import World
 
@@ -130,7 +130,7 @@ def _apply_effect(world: World, turn: Turn, me: str, effect, event, part: float)
     if effect.kind in PAID and not effect.loss and effect.scrapped is None:
         small = effect.kind in ("power", "peace inside")
         cost = world.rules["sizes"]["small"]["cost"] if small else size["cost"]
-        turn.growth[me].append((-cost, what, event))
+        turn.growth[me].append((-growth_from(world, cost), what, event))
     match effect.kind:
         case "power" if effect.loss:
             powers.take_back(world, player, effect.over, event)

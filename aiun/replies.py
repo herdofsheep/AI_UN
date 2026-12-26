@@ -126,7 +126,7 @@ class Invest(Order):
 
     verb: Literal["invest"]
     into: Literal["growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament",
-                  "reach", "camps", "homes", "relief"]  # fmt: skip
+                  "reach", "camps", "homes", "control", "relief"]  # fmt: skip
     size: AnySize
     land_from: Land | None = None
     land_to: Land | None = None

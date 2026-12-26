@@ -91,8 +91,8 @@ class Anybody:
         promise = {"player": me, "value": rng.choice(("CO2", "forest", "warheads")), "must_be": "below", "limit": 9,
                    "year": world.year + 2}  # fmt: skip
         into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach", "relief", "camps",
-                           "homes"))  # fmt: skip
-        secret = secret and into not in ("camps", "homes")
+                           "homes", "control"))  # fmt: skip
+        secret = secret and into not in ("camps", "homes", "control")
         wars = [war for war in active(world).values() if me not in war["attackers"] + war["defenders"]]
         policies = [item["form"] for item in world.policies_of(me).values()]
         if rng.random() < self.attacks:

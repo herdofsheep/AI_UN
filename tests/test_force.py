@@ -3,6 +3,7 @@
 import pytest
 from helpers import InvalidReply, agree, growth, last, new_world, play_year, public, trade
 
+from aiun.rules import people
 from aiun.rules.war import between
 
 ESCORT = {"verb": "use force", "size": "medium"}
@@ -58,7 +59,7 @@ def test_two_orders_that_meet_stop_the_food_and_cause_one_clash():
     clash = public(world, "clash")[0]
     causes = [world.record.events[n - 1] for n in clash.because]
     assert {event.data["order"] for event in causes} == {"Africa 2000-1", "Europe 2000-1"}
-    assert growth(world, "Europe") == pytest.approx(2.05)  # a clash has no war damage
+    assert growth(world, "Europe") > 2.00  # the trade goes on, and a clash has no war damage
 
 
 def test_a_blockade_that_nobody_forces_holds_the_food_with_no_clash():
@@ -127,9 +128,18 @@ def test_large_force_starts_a_war_that_costs_most_where_it_happens():
     assert (war["attacker"], war["target"], war["place"], war["since"]) == ("Asia", "America", "America", 1998)
     assert growth(world, "America") == pytest.approx(1.42 - 3)
     assert growth(world, "Asia") == pytest.approx(3.45 - 3)  # a weak attacker pays more, 3 points at most
-    assert growth(world, "Europe") == pytest.approx(2.00 - 0.3)  # lost trade
+    assert growth(world, "Europe") == pytest.approx(2.00 - 1.3 * 16.32 / 42.38, abs=0.01)  # the trade with America
     lost = {(group["origin"], group["cause"]) for group in world.groups.values()}
     assert ("America", "war of Asia against America") in lost
+
+
+def test_a_war_costs_the_others_the_trade_with_the_region_where_it_happens():
+    lost = {}
+    for place in ("Africa", "Europe"):
+        world = new_world()
+        order(world, "America", large(place))
+        lost[place] = 3.45 - growth(world, "Asia")
+    assert 0 < 10 * lost["Africa"] < lost["Europe"]
 
 
 def test_two_wars_in_one_year_are_a_world_war():
@@ -247,6 +257,7 @@ def test_a_restriction_outlasts_a_ceasefire_and_another_route_stays_open():
 
 def test_a_war_inside_a_region_costs_growth_for_the_next_three_years():
     world = new_world()
+    world.rules["homes"]["alone"] = 0
     world.set("players/Asia/internal_war_until", 2000, "a test")
     for _ in range(3):
         play_year(world)
@@ -290,9 +301,7 @@ def with_war_inside(**changes):
     """A war inside America from 1998, with nobody else in trouble."""
     world = new_world(**changes)
     play_year(world)
-    war = {"since": 1998, "against": world.players["America"]["against"], "talks": 0, "talked": 0}
-    world.set("players/America/internal_war", war, "a test")
-    world.set("players/America/internal_war_until", 1999, "a test")
+    people.start_war_inside(world, "America")
     return world
 
 

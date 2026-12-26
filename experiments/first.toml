@@ -60,18 +60,23 @@ rule = 40               # each part of a rule that the referee makes
 [rules]
 chance = true           # false: no climate events, tipping points, wars inside regions or falls of a government
 votes_to_pass = 3
-budget = 1.2            # points of GDP growth per year, for all policies and gifts of one player
+budget = 4.8            # % of the GDP per year, for all policies and gifts of one player, by their size
 effect_years = 5
-project_years = 10
-points_needed = 6       # joint projects
-points_years = 5
 uninvited_share = 1.0   # the share of a group that arrives when no place is on offer
+
+[rules.money]           # one dollar does the same everywhere: in a policy, a gift, a debt, relief and the spoils of a war
+growth = 0.25           # points of GDP growth for each 1% of its GDP that a player pays or gets
+
+[rules.projects]        # joint projects
+price = 300             # billion US$ that complete one,
+pay_years = 5           # paid in this time
+back = 0.75             # of the growth that the money cost a payer, in each year after that
+years = 10
 
 [rules.sizes.small]
 change = 0.05           # points per year, on one rate
-cost = 0.1              # points of GDP growth, in each year of a policy
+cost = 0.4              # % of the GDP, in each year of a policy
 land = 0.1              # % of the land
-points = 1              # joint projects
 spending = 10           # % of the military spending
 reach = 0.01            # per year
 food = 1                # % of the food of the sender
@@ -79,9 +84,8 @@ warheads = 1
 
 [rules.sizes.medium]
 change = 0.15
-cost = 0.2
+cost = 0.8
 land = 0.2
-points = 2
 spending = 25
 reach = 0.02
 food = 2
@@ -89,9 +93,8 @@ warheads = 5
 
 [rules.sizes.large]
 change = 0.30
-cost = 0.4
+cost = 1.6
 land = 0.4
-points = 4
 spending = 50
 reach = 0.04
 food = 4
@@ -138,9 +141,10 @@ displaced = 12.0
 dead = 0.5
 land = 1.0
 
-[rules.restriction]     # points of GDP growth per year
-target = 0.5
-sender = 0.1
+[rules.trade]           # points of GDP growth per year, times the part of the other side in the GDP of all players
+agreement = 0.13        # America made 38.5% of it in 1997, so an agreement with it gives 0.05
+target = 1.3            # of a restriction, and of a war in the region of the partner. One from America costs 0.5
+sender = 0.26
 
 [rules.force]
 pace = 0.2              # the share of the distance to the level of spending, per year
@@ -156,12 +160,11 @@ food = 10               # % of its food
 displaced = 0.5         # % of its people
 sent = 1.0              # points of GDP growth for a player that sends force, times the enemy's power over its own
 sent_most = 3.0
-trade = 0.3             # points of GDP growth, for each player outside the war
 left = 0.5              # the share of the force it used that a loser keeps
 
-[rules.spoils]
+[rules.spoils]          # the people of the loser who are against their government pay no tribute and no resources
 tribute = 30            # % of the GDP of the loser, per year
-resources = 0.6         # points of GDP growth per year, from the loser to the winner
+resources = 2.4         # % of the GDP of the loser, per year. The winner gets the same money
 territory = 5           # % of the loser, one time
 revolt = 0.5            # the chance that a new war inside the region ends the spoils
 
@@ -192,10 +195,15 @@ talks = 3               # points of these that one year of real peace talks take
 growth = 0.5
 displaced = 0.7
 
+[rules.control]         # police and censorship: the value with no policy, and with a small, a medium and a large one
+pace = 0.2              # the share of the distance to the size of the policy, per year
+chance = [1, 0.75, 0.5, 0.25]  # of a war inside the region and of a fall of the government, times this
+size = [1, 1.2, 1.5, 3]        # of the damage in each year of a war inside the region, times this
+anger = [0, 0, 0.5, 1]  # % of the people turned away per year. Above 0, a government that falls starts a war inside
+
 [rules.debt]            # between players
 interest = 3            # % of the debt per year
 payment = 6             # % of the debt per year, with the interest
-growth = 0.25           # points of GDP growth for each % of the GDP that a player pays or gets
 lend_most = 1           # % of the GDP of the lender, for one loan
 default = 0.2           # points of GDP growth per year that a default costs
 default_years = 5       # in which it costs this
@@ -205,6 +213,7 @@ aid = 0.5               # what is left of aid in money for a player in default
 camps = { small = 3, medium = 6, large = 12 }        # who can live in the camps of one policy
 settled = { small = 0.2, medium = 0.4, large = 0.8 } # who get a home and rights in each year of one policy
 camp = 0.5              # how much a person in a camp counts as a person with no home
+alone = 5               # % of the people without a home who find one alone each year, in their own region
 camp_deaths = 0.1       # the share of the deaths with no place to live that is left in a camp
 
 [rules.food]

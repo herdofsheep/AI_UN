@@ -76,7 +76,7 @@ def test_aid_in_money_does_half_for_a_player_in_default():
         play_year(world, {"Africa": {"actions": orders}, "Asia": {"actions": [
             {"verb": "aid", "to": "Africa", "gift": "money", "size": "large", "words": "w"}]}})  # fmt: skip
         gains += [effect["points"] for effect in world.effects.values()]
-    assert gains == pytest.approx([0.3, 0.15])
+    assert gains[0] > 0 and gains[1] == pytest.approx(gains[0] / 2)
 
 
 def test_a_loan_needs_a_yes_and_the_borrower_pays_it_back():

@@ -4,6 +4,7 @@ A pair has one debt in each direction. The rates of 1987 to 1997 already hold wh
 years, so only the distance from the planned payments changes the growth of a player.
 """
 
+from aiun.rules.ledger import growth_from
 from aiun.rules.turn import Turn, quote
 from aiun.world import World
 
@@ -85,7 +86,7 @@ def pay(world: World, turn: Turn):
         paid = 0 if item["default"] or item["paused_until"] >= world.year else owed * rule["payment"] / 100
         extra = lent + item["planned"] * rule["payment"] / 100 - paid  # what the debtor has more than in the plan
         for player, sign in ((debtor, 1), (creditor, -1)):
-            points = sign * extra / 10 / world.players[player]["gdp"] * rule["growth"]
+            points = sign * growth_from(world, extra / 10 / world.players[player]["gdp"])
             if abs(points) >= 0.0005:
                 turn.growth[player].append((points, f"debt of {debtor} to {creditor}", None))
         if item["default"] and world.year < item["default"] + rule["default_years"]:

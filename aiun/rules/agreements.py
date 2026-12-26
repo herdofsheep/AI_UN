@@ -129,7 +129,7 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
         return
     if kind == "joint project":
         work = {"kind": kind, "name": "", "members": parties, "words": offer["words"], "since": world.year,
-                "status": "under way", "readers": None, "log": [], "goal": terms["goal"], "points": []}  # fmt: skip
+                "status": "under way", "readers": None, "log": [], "goal": terms["goal"], "paid": []}  # fmt: skip
         world.set(f"works/{event.public}", work, "an accepted offer", [event])
         for player, size in {offer["author"]: terms["size"], **sizes}.items():
             form = JointProject.model_construct(verb=kind, project=event.public, size=size, words=offer["words"])

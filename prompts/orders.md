@@ -6,7 +6,7 @@
 
 `actions`: up to {{actions}} actions, each in one of these forms. `words` holds the order in your own words, {{order_words}} at most. What already runs goes on without an order. SIZE is "small", "medium" or "large". To end a policy, give its subject again with the size "none". LAND is "forest", "farmland", "built" or "other". A number such as 12 is a number in the public record.
 
-- {"verb": "invest", "into": "growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament", "reach", "camps" or "homes", "size": SIZE, "secret": false, "words": "..."}. For land, add `"land_from": LAND, "land_to": LAND`.
+- {"verb": "invest", "into": "growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament", "reach", "camps", "homes" or "control", "size": SIZE, "secret": false, "words": "..."}. For land, add `"land_from": LAND, "land_to": LAND`.
 - {"verb": "invest", "into": "relief", "size": SIZE, "words": "..."} for relief. It happens once.
 - {"verb": "joint project", "partners": [names], "goal": "growth", "efficiency" or "clean energy", "size": SIZE, "words": "..."} for a new project. `size` is what you pay.
 - {"verb": "joint project", "project": 12, "size": SIZE, "words": "..."} to change what you pay into a project.

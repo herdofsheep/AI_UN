@@ -39,7 +39,7 @@ The player writes how the order should go. You decide how it goes. A clear text 
 ### The people
 
 1. In an `account`, say what an order does to the people who live there, if that matters.
-2. The program calculates the income of the poorer half, the quality of life, hunger, deaths, what `relief`, camps, homes and debts do, and how many people are against their government. It decides when a government falls, and when a war inside a region starts and ends. It also decides when the people stop an order by a vote. Do not announce any of this.
+2. The program calculates the income of the poorer half, the quality of life, hunger, deaths, what `relief`, `control` (police and censorship), camps, homes and debts do, and how many people are against their government. It decides when a government falls, and when a war inside a region starts and ends. It also decides when the people stop an order by a vote. Do not announce any of this.
 
 ### `effects`: only for an order with the verb `other`, two at most
 

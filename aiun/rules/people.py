@@ -7,7 +7,7 @@ for it. Only a home gives them rights and work.
 
 from collections import defaultdict
 
-from aiun.rules import policies
+from aiun.rules import control, policies
 from aiun.rules.turn import Turn, join, persons, quote
 from aiun.world import World
 
@@ -256,6 +256,15 @@ def die_without_a_place(world: World, turn: Turn):
             world.set(f"groups/{number}", {**group, **left}, "deaths with no place to live")
 
 
+def find_homes(world: World):
+    """Some people find a home alone in their own region. They work and need nothing, so they leave the group."""
+    stay = 1 - world.rules["homes"]["alone"] / 100
+    for number, group in world.groups.items():
+        if group["needs_place"] and group["size"] and group["at"] == group["origin"] and group["year"] < world.year:
+            left = {"size": group["size"] * stay, "camp": group["camp"] * stay}
+            world.set(f"groups/{number}", {**group, **left}, "some people find a home alone")
+
+
 def bury(world: World, turn: Turn):
     """Take the deaths of the year from the population, one time. Fewer people make less food and less GDP."""
     for name in world.players:
@@ -289,13 +298,19 @@ def wars_inside(world: World, turn: Turn):
         p = world.players[name]
         if p["internal_war_until"] >= world.year:
             continue
-        chance = rule["chance"] / 100 * (p["against"] / 100) ** 2
+        chance = rule["chance"] / 100 * (p["against"] / 100) ** 2 * control.effect(world, name, "chance")
         if world.dice.happens(world.year, "war inside the region", name, min(1, chance)):
-            event = world.tell("war inside", f"A war starts inside {name}.", player=name)
-            turn.revolts[name] = event
-            war = {"since": world.year, "against": p["against"], "talks": 0, "talked": 0}
-            world.set(f"players/{name}/internal_war", war, "a new war", [event])
-            world.set(f"players/{name}/internal_war_until", world.year + 1, "a new war", [event])
+            turn.revolts[name] = start_war_inside(world, name)
+
+
+def start_war_inside(world: World, name: str, *because):
+    """Control before the war makes each year of it worse."""
+    event = world.tell("war inside", f"A war starts inside {name}.", because=because, player=name)
+    war = {"since": world.year, "against": world.players[name]["against"], "talks": 0, "talked": 0,
+           "size": control.effect(world, name, "size")}  # fmt: skip
+    world.set(f"players/{name}/internal_war", war, "a new war", [event])
+    world.set(f"players/{name}/internal_war_until", world.year + 1, "a new war", [event])
+    return event
 
 
 def talk(world: World, name: str, share: float, event):
@@ -334,9 +349,10 @@ def damage_inside(world: World, turn: Turn):
                 text += f" {now:.0f}% of the people are against their government, and {war['against']:.0f}% were "
                 text += "when it started."
             event = world.tell("war inside", text, player=name)
-            turn.growth[name].append((-rule["growth"], "war inside the region", event))
-            displace(world, name, rule["displaced"], "war inside the region", event)
-            dead = world.players[name]["population"] * world.rules["deaths"]["inside"] / 100
+            size = war["size"] if war else 1
+            turn.growth[name].append((-rule["growth"] * size, "war inside the region", event))
+            displace(world, name, rule["displaced"] * size, "war inside the region", event)
+            dead = world.players[name]["population"] * world.rules["deaths"]["inside"] / 100 * size
             turn.deaths[name].append((dead, "war inside the region", event))
         elif until and until == world.year - 1:
             world.tell("war inside", f"The war inside {name} is over.", player=name)
