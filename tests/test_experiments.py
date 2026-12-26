@@ -24,11 +24,11 @@ def test_the_exchange_moves_every_number_of_two_regions_and_nothing_else():
 
 @pytest.mark.parametrize("text", TEXTS.values(), ids=TEXTS)
 def test_both_texts_name_every_order_and_what_a_war_can_win(text):
-    orders = {"invest", "joint project", "trade agreement", "aid", "treaty", "restrict", "use force",
+    orders = {"invest", "joint project", "trade agreement", "aid", "debt", "treaty", "restrict", "use force",
               "table a resolution", "declare", "other"}  # fmt: skip
     assert orders == set(re.findall(r"^\| ([a-z ]+) \|", text, re.MULTILINE))
     subjects = ("growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament",
-                "reach", "relief")  # fmt: skip
+                "reach", "relief", "camps", "homes")  # fmt: skip
     aims = ("tribute", "resources", "territory", "terms", "freedom")
     assert all(f"`{name}`" in text for name in (*subjects, *aims))
     assert "against" in text and "can fall" in text

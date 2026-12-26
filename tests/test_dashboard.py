@@ -69,7 +69,7 @@ def runs(tmp_path_factory) -> dict:
     live["quiet"] = played(folder, adapters=script({}), years=4, name="quiet")
     live["groups"] = played(folder, adapters=script(GROUPS), years=5, name="groups")
     live["random"] = new_run(folder, rules={"chance": True}, seed=3, years=8, name="random")
-    live["random"].calls.adapters = dict.fromkeys(("player", "referee"), Anybody(live["random"], 3, 0.02))
+    live["random"].calls.adapters = dict.fromkeys(("player", "referee"), Anybody(live["random"], 3, 0.05))
     live["random"].play()
     way = {"history": str(ROOT / "history"), "goals": {"way": "chosen"}}
     live["goals"] = new_run(folder, rules={"chance": True}, seed=3, years=6, name="goals", **way)
@@ -121,7 +121,7 @@ def test_the_causes_explain_each_change_in_the_share_against_a_government(saved)
     values = q.ledger(run.worlds).set_index(["year", "player"])["against"]
     fell = {(event.year, event.data["player"]) for event in run.of_kind("fall")}
     for (year, player), part in causes.groupby(["year", "player"]):
-        steady = part["cause"].isin(("inequality", "time"))
+        steady = part["cause"].isin(("inequality", "time", "new rules and powers"))
         moved = part.loc[steady, "points"].sum() + max(-15, min(15, part.loc[~steady, "points"].sum()))
         expected = max(0, min(100, values[year - 1, player] + moved))
         if (year, player) in fell:

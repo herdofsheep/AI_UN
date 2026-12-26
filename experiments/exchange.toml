@@ -53,3 +53,9 @@ energy = -2.13
 carbon = -0.9
 food = -0.08
 share = -1.71
+
+[world]               # the debts change places too
+debts = [
+  { debtor = "Europe", creditor = "Africa", billion = 136, since = 1996 },
+  { debtor = "Europe", creditor = "America", billion = 91, since = 1996 },
+]

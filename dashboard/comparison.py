@@ -179,7 +179,9 @@ def results(run: q.SavedRun, years) -> dict[str, int]:
     inside = {}  # the first year of each war inside a region, because the record names the war again in each year
     for event in run.of_kind("war inside"):
         me = event.data["player"]
-        inside.setdefault((me, run.worlds[event.year].players[me]["internal_war_until"]), event.year)
+        p = run.worlds[event.year].players[me]
+        war = p.get("internal_war") or {"since": p["internal_war_until"]}  # an older run knows only the end of a war
+        inside.setdefault((me, war["since"]), event.year)
     counts["wars inside a region"] = sum(since in years for since in inside.values())
     dead = sum(p.get("deaths", 0) for year in years if year in run.worlds for p in run.worlds[year].players.values())
     counts["deaths from war, hunger, disasters and lost homes (million)"] = round(dead)

@@ -90,7 +90,9 @@ class Anybody:
         number = rng.choice(list(world.record.public) or [None])
         promise = {"player": me, "value": rng.choice(("CO2", "forest", "warheads")), "must_be": "below", "limit": 9,
                    "year": world.year + 2}  # fmt: skip
-        into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach", "relief"))
+        into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach", "relief", "camps",
+                           "homes"))  # fmt: skip
+        secret = secret and into not in ("camps", "homes")
         wars = [war for war in active(world).values() if me not in war["attackers"] + war["defenders"]]
         policies = [item["form"] for item in world.policies_of(me).values()]
         if rng.random() < self.attacks:
@@ -112,7 +114,10 @@ class Anybody:
             {"verb": "trade agreement", "leave": trades[0]} if trades and rng.random() < 0.3 else None,
             {"verb": "aid", "to": other, "gift": rng.choice(("money", "food")), "size": size, "secret": secret,
              "once": rng.random() < 0.5},
-            rng.choice(policies) | {"size": rng.choice(("none", "none", *SIZES))} if policies else None,
+            {"verb": "aid", "to": other, "gift": "camps", "size": size},
+            {"verb": "invest", "into": rng.choice(("camps", "homes")), "size": size} if world.displaced(me) else None,
+            self._debt(me, other, rng),
+            rng.choice(policies) | {"size": rng.choice(("none", "none", "none", *SIZES))} if policies else None,
             {"verb": "treaty", "partners": [other], "promise": promise, "leaving_is_breach": secret,
              "bases": {"player": me, "host": other} if secret else None},
             {"verb": "treaty", "leave": treaties[0]} if treaties and rng.random() < 0.3 else None,
@@ -128,6 +133,15 @@ class Anybody:
             {"verb": "declare", "places_per_year": rng.randint(0, 3)},
             {"verb": "other", "secret": secret},
         ]  # fmt: skip
+
+    def _debt(self, me, other, rng) -> dict:
+        """Something about a debt that is there, or a loan."""
+        debts, order = self.world.debts, {"verb": "debt", "partner": other}
+        if debts.get(f"{me} to {other}", {}).get("billion"):
+            return order | {"act": "pay" if debts[f"{me} to {other}"]["default"] else "default"}
+        if debts.get(f"{other} to {me}", {}).get("billion"):
+            return order | {"act": rng.choice(("pause", "cancel")), "billion": 10, "years": 2}
+        return order | {"act": "lend", "billion": 5}
 
     def _groups(self) -> list[str]:
         return [n for n, group in self.world.groups.items() if group["size"]]
@@ -168,7 +182,8 @@ class Anybody:
             if order.get("secret"):
                 ruling["seen_by"] = [other for other in world.others(me) if rng.random() < 0.3]
             if order["verb"] == "other" and rng.random() < 0.6:
-                ruling["effects"] = [self._effect(rng)]
+                ruling["effects"] = [self._effect(rng, me)]
+                ruling["result"] = rng.choice(("full", "part"))
             elif order["verb"] == "other" and ruling["happens"]:
                 self._make_rule(rng, me, ruling, form)
             if order.get("size") == "nuclear":
@@ -197,28 +212,34 @@ class Anybody:
         return form
 
     def _make_rule(self, rng, me, ruling, form):
-        """Use an old rule or a new one, for homes if a group needs them."""
+        """Use an old rule or a new one."""
         world, old = self.world, [n for n, rule in self.world.made_rules.items() if rule["status"] == "in force"]
         name = f"{ruling['order']} rule"
         if not old or rng.random() < 0.3:
-            parts = dict.fromkeys(("case", "effect", "cost", "ends", "account"), self.words(rng))
+            parts = dict.fromkeys(("case", "effect", "cost", "risk", "ends", "sizes", "account"), self.words(rng))
             form["rules"].append({"source": ruling["order"], "name": name, **parts})
         else:
             name = rng.choice(old)
-        waiting = [(n, g) for n, g in world.groups.items() if g["at"] == me and g["needs_place"] and g["size"]]
-        use = {"rule": name, "player": me, "years": rng.randint(1, 4), "cost": rng.choice((None, "small"))}
-        if waiting:
-            number, group = waiting[0]
-            use |= {"value": "homes", "group": number, "change": min(group["size"], 1)}
+        value, helped = rng.choice(("GDP", "CO2", "food", "forest", "force", "against")), rng.random() < 0.6
+        use = {"rule": name, "player": me, "value": value, "years": 1 if value == "against" else rng.randint(1, 4)}
+        gain = -1 if value in ("CO2", "against") else 1
+        if value == "GDP" and helped:
+            use |= {"player": rng.choice(world.others(me)), "giver": me, "change": rng.choice((1, 5))}
+        elif helped:
+            use |= {"cost": "medium", "change": 2 * gain}
         else:
-            use |= {
-                "value": rng.choice(("GDP", "CO2", "food", "forest", "force")),
-                "change": rng.choice((-5, -1, 2, 5)),
-            }
-        ruling["uses"] = [use]
+            use |= {"change": rng.choice((-5, -1)) * gain}
+        ruling |= {"uses": [use], "result": rng.choice(("full", "part"))}
 
-    def _effect(self, rng) -> dict:
+    def _effect(self, rng, me) -> dict:
         world, (source, to) = self.world, rng.sample(LANDS, 2)
+        torn = [name for name in world.alive if world.players[name]["internal_war_until"] >= world.year]
+        if torn and rng.random() < 0.3:
+            return {"kind": "peace inside", "player": rng.choice(torn)}
+        if rng.random() < 0.15:
+            over = rng.choice(("war", "services", "local matters"))
+            held = bool(world.powers.get(me, {}).get(over))
+            return {"kind": "power", "player": me, "over": over, "loss": held and rng.random() < 0.5}
         player, giver = rng.sample(world.alive, 2)
         kind = rng.choice((*GOALS, "land", "food", "warheads", "forced move"))
         effect = {"kind": kind, "player": player, "size": rng.choice(SIZES), "loss": rng.random() < 0.3}

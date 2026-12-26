@@ -4,8 +4,21 @@ All of this follows from the sealed replies alone, so code settles it before the
 the orders. The referee can then cite a new treaty by its public number.
 """
 
-from aiun.replies import ABSENT, Aid, Aim, Declare, Invest, JointProject, Resolution, Restrict, Sealed, Trade, Treaty
-from aiun.rules import policies, war
+from aiun.replies import (
+    ABSENT,
+    Aid,
+    Aim,
+    Debt,
+    Declare,
+    Invest,
+    JointProject,
+    Resolution,
+    Restrict,
+    Sealed,
+    Trade,
+    Treaty,
+)
+from aiun.rules import debts, policies, war
 from aiun.rules.turn import Order, Turn, join, quote
 from aiun.world import World
 
@@ -70,6 +83,8 @@ def in_words(terms: dict) -> str:
         said += " To leave it is a breach."
     if goal := terms.get("goal"):
         said += f" The goal is {goal}. {terms['payer']} pays a {terms['size']} share."
+    if billion := terms.get("billion"):
+        said += f" The loan is {billion:,.0f} billion US$."
     if "matter" in terms:
         said += f" It covers #{terms['matter']}." if terms["matter"] else " It covers the whole war."
         said += f" It holds until {terms['until']}." if terms["until"] else ""
@@ -109,6 +124,9 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
     text = f"{join(parties)} agree on a {kind}: “{offer['words']}”{in_words(terms)}{added}"
     because = [offer["event"]] if offer.get("event") else []
     event = world.tell("agreement", text, because=because, form=kind, players=parties)
+    if kind == "loan":
+        debts.lend(world, turn, offer["author"], offer["to"][0], terms["billion"], event)
+        return
     if kind == "joint project":
         work = {"kind": kind, "name": "", "members": parties, "words": offer["words"], "since": world.year,
                 "status": "under way", "readers": None, "log": [], "goal": terms["goal"], "points": []}  # fmt: skip
@@ -186,6 +204,10 @@ def _record_words(world: World, label: str, order: Order):
         case Trade():
             terms = form.model_dump(include={"food"})
             _offer(world, label, "trade agreement", me, [form.partner], form.words, terms, order.event)
+        case Debt(act="lend"):
+            _offer(world, label, "loan", me, [form.partner], form.words, {"billion": form.billion}, order.event)
+        case Debt():
+            debts.change(world, me, form, because)
         case JointProject(project=None):
             terms = {"goal": form.goal, "payer": me, "size": form.size}
             _offer(world, label, "joint project", me, form.partners, form.words, terms, order.event)

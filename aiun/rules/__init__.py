@@ -7,12 +7,26 @@ A year has three parts for the rules:
 3. `apply`: RULES.md, "The order of events in a year".
 """
 
-from aiun.rules import actions, agreements, climate, force, government, ledger, made, people, policies, war
+from aiun.rules import (
+    actions,
+    agreements,
+    climate,
+    debts,
+    force,
+    government,
+    ledger,
+    made,
+    people,
+    policies,
+    powers,
+    war,
+)
 from aiun.rules.turn import Turn
 from aiun.world import World
 
 
 def settle(world: World, turn: Turn):
+    powers.ask_the_people(world, turn)
     agreements.settle(world, turn)
     people.answer_groups(world, turn)
     climate.draw(world, turn)
@@ -31,6 +45,7 @@ def apply(world: World, turn: Turn):
     actions.apply_orders(world, turn)
     policies.apply(world, turn)
     made.apply(world, turn)
+    debts.pay(world, turn)
     policies.complete_projects(world, turn)
     # 3. Births, then the losses from attacks, wars and the climate.
     ledger.grow_population(world)
@@ -41,10 +56,13 @@ def apply(world: World, turn: Turn):
     # 4. Food, after the losses, and the moves.
     supply = ledger.supply_food(world, turn)
     people.move(world, turn)
+    people.settle(world, turn)
+    people.shelter(world)
     ledger.share_food(world, turn, supply)
     # 5. Hunger, new wars inside regions, and the deaths of the year.
     people.die_without_a_place(world, turn)
     people.hunger(world, turn)
+    people.close_camps(world)
     people.wars_inside(world, turn)
     people.bury(world, turn)
     # 6. The ledger, who wins a war, what the winners hold, and what the people think of it all.
@@ -55,6 +73,7 @@ def apply(world: World, turn: Turn):
     war.pay_tribute(world)
     war.arm(world)
     government.judge(world, turn)
+    people.end_wars(world)
     government.start_work(world)
     agreements.check_promises(world)
     world.close_year()

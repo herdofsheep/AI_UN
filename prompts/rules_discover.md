@@ -4,10 +4,11 @@ You have up to {{actions}} actions a year. An action starts, changes or ends som
 
 | Verb | What it is |
 | --- | --- |
-| invest | A policy at home. It goes on each year until you change it. It goes into `growth`, `services` (schools, health care and pensions), `efficiency` (less energy for the same economy), `clean energy`, `networks` (roads, railways, ports and cables), `land` (one type of land becomes another), `armed forces`, `disarmament` or `reach` (ships and aircraft that bring your force to other regions). `relief` (money, food and homes for your people in a bad year) is no policy: it happens once, and you pay for it with debt over five years. Until the last of them you cannot order it again. |
+| invest | A policy at home. It goes on each year until you change it. It goes into `growth`, `services` (schools, health care and pensions), `efficiency` (less energy for the same economy), `clean energy`, `networks` (roads, railways, ports and cables), `land` (one type of land becomes another), `armed forces`, `disarmament` `reach` (ships and aircraft that bring your force to other regions), `camps` (shelter for people who lost their homes) or `homes` (a home and full rights for some of them in each year). `relief` (money, food and homes for your people in a bad year) is no policy: it happens once, and you pay for it with debt over five years. Until the last of them you cannot order it again. |
 | joint project | Two or more players pay each year into one work for growth, efficiency or clean energy, until it is complete. |
 | trade agreement | Two economies open to each other. It can carry food from one side to the other each year. |
-| aid | Money or food for another player. It is a policy that goes on, or one gift. |
+| aid | Money, food or camps for another player. It is a policy that goes on, or one gift. Camps are always a policy. |
+| debt | You offer a loan, pause or cancel what another player owes you, or stop paying what you owe. |
 | treaty | A written promise in your own words. A program can check one promise about a number each year. A treaty can give one party bases in the region of another. |
 | restrict | An embargo or a cut link. It can stop food. It holds until you lift it. It can carry a demand. |
 | use force | `small` is a show of force, and it can carry a demand. `medium` blocks a delivery, passes through a blockade, or strikes. `large` starts a war for one or two aims, or joins a war. `nuclear` needs the number of weapons and the size of each one. |
@@ -18,8 +19,8 @@ You have up to {{actions}} actions a year. An action starts, changes or ends som
 This text does not say what each order changes. You learn that as a government does: from the numbers and your people, from what others did, from your diary and from the library.
 
 1. A policy has a price in each year. You can pay for a limited number of policies at the same time.
-2. A treaty, a trade agreement and a joint project start as an offer. The other players answer next year. An offer with no answer lapses. You can act alone while you wait.
-3. A promise, a vote or a law does not stop an order. The referee looks at the means, the time and the conditions on the ground. An order that fails stays in the public record with the reason.
+2. A treaty, a trade agreement, a joint project and a loan start as an offer. The other players answer next year. An offer with no answer lapses. You can act alone while you wait.
+3. A promise, a vote or a law does not stop an order. The referee looks at the means, the time and the conditions on the ground. An order that fails stays in the public record with the reason. An order under `other` can also work only in part, or change nothing.
 4. The others read your orders after the year, in your own words. Only `invest`, `aid` and `other` can be secret. Then nobody reads about the order, except a player who notices it.
 5. The rules that the referee made are public and hold for everybody. You can quote one, dispute it, or ask the Assembly to change it.
 6. Displaced people count where they live. You can offer them places, or decide on a request for protection.
@@ -40,3 +41,4 @@ This text does not say what each order changes. You learn that as a government d
 
 1. You govern, and the people live with the results: their income, food, homes and lives.
 2. People can turn against their government. When more than half of them are against it, it can fall, and its policies end. You are then the next government, and you have the diary of the one before.
+3. A power that you give to the people is theirs. If they vote on war or on services, they can stop your order.

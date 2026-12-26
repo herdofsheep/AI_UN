@@ -256,6 +256,8 @@ def _cede(world: World, source: str, to: str, parts: dict[str, float], why: str,
     shares = {}
     for part, share in parts.items():
         moved = world.players[source][part] * share
+        if part == "population":  # a group stays where it is
+            moved = min(moved, people.in_no_group(world, source))
         world.set(f"players/{source}/{part}", world.players[source][part] - moved, why, [event])
         world.set(f"players/{to}/{part}", world.players[to][part] + moved, why, [event])
         shares[part] = moved / world.players[to][part] if world.players[to][part] else 0

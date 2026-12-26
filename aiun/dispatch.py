@@ -10,8 +10,8 @@ import re
 from pathlib import Path
 
 from aiun.replies import Aim
+from aiun.rules import debts, made, powers, war
 from aiun.rules import goals as wants
-from aiun.rules import made, war
 from aiun.rules.actions import needs_ruling
 from aiun.rules.agreements import in_words
 from aiun.rules.climate import next_tipping_point
@@ -30,6 +30,7 @@ ROWS = {  # a value of the ledger: its title and its form in a table
     "CO2": ("CO2 (Gt)", ",.2f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
     "displaced": ("Displaced people who need a place (million)", ",.1f"),
+    "camps": ("Displaced people who live in camps (million)", ",.1f"),
     "forest": ("Forest (% of land)", ".1f"),
     "farmland": ("Farmland (% of land)", ".1f"),
     "built": ("Built land (% of land)", ".1f"),
@@ -262,13 +263,14 @@ def registers(world: World, reader: str) -> str:
         if item["status"] == "active" and (not item["readers"] or reader in item["readers"])
     ]
     policies += [
-        _use(use)
+        _use(use, numbers=reader not in world.players)
         for use in made.running(world, world.year).values()
         if reader in world.record.events[use["event"] - 1].readers
     ]
     rules = [
         f"#{number} “{rule['name']}”, since {rule['since']}. Case: {rule['case']} Effect: {rule['effect']} "
-        f"Cost: {rule['cost']} Ends: {rule['ends']}"
+        f"Cost: {rule['cost']} Risk: {rule.get('risk', '')} Ends: {rule['ends']}"
+        + (f" Sizes, for you only: {rule['sizes']}" if reader == "referee" and rule.get("sizes") else "")
         for number, rule in world.made_rules.items()
         if rule["status"] == "in force"
     ]
@@ -282,6 +284,8 @@ def registers(world: World, reader: str) -> str:
         {
             "Policies that go on": _lines(policies),
             "Rules that the referee made": _lines(rules),
+            "What the people decide": _lines(powers.in_words(world)),
+            "Debts": _lines(debts.in_words(world)),
             "What winners hold": _lines(spoils),
             "Treaties, trade agreements and ceasefires": _lines(in_force),
             "Agreements that ended": ", ".join(ended),
@@ -296,12 +300,13 @@ def registers(world: World, reader: str) -> str:
     )
 
 
-def _use(use: dict) -> str:
-    """A change that an earlier order makes again this year."""
+def _use(use: dict, numbers: bool) -> str:
+    """A change that an earlier order still makes this year. The players read no size of it."""
     if not use["rule"]:
         return f"{use['player']} takes apart {-use['change']:,g} nuclear weapons a year, until {use['last']}."
-    change = f"{use['change']:+g}{' million people' if use['value'] == 'homes' else '%'} a year"
-    return f"Rule #{use['rule']}, by {use['author']}: {use['value']} of {use['player']}, {change} until {use['last']}."
+    size = f"{use['change']:+g}%" if numbers else "a rise" if use["change"] > 0 else "a fall"
+    change = f"{use['value']} of {use['player']}, {size}"
+    return f"Rule #{use['rule']}, by {use['author']}: {change} until {use['last']}."
 
 
 def _entries(register: dict, reader: str) -> str:
@@ -344,8 +349,9 @@ def groups(world: World) -> str:
         if not group["size"] or (place == origin and not group["needs_place"]):
             continue
         state = ""
+        camp = f"in a camp since {group['camp_since']}" if group.get("camp") else ""  # an older run has no camps
         if place == origin and wants == "a place" and group["year"] < since:
-            state = "still wait for a place"
+            state = f"still wait for a place, {camp}" if camp else "still wait for a place"
         elif place != origin and wants != "to return" and not group["needs_place"]:
             state = "have temporary protection" if group["protection"] == "temporary" else "have a place"
         if state and not group["danger"]:
@@ -353,6 +359,7 @@ def groups(world: World) -> str:
             continue
         text = f"Group #{number}: {size} from {origin}, now in {place}. "
         text += f"Displaced in {group['year']}: {group['cause']}. It wants {wants}."
+        text += f" {persons(group['camp'])} of it live {camp}." if camp else ""
         text += f" Protection: {group['protection']}." if group["protection"] else ""
         text += f" It reports danger: {group['danger']}" if group["danger"] else ""
         lines.append(text)

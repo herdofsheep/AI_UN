@@ -18,10 +18,12 @@ def rates(world: World, player: str) -> dict:
 # ---------------------------------------------------------------- effects on a rate
 
 
-def add_effect(world: World, player: str, goal: str, size: str, years: int, what: str, event, loss=False):
-    """What an investment, a project, aid or an act does: a small, medium or large change of one rate."""
+def add_effect(world: World, player: str, goal: str, size: str, years: int, what: str, event, loss=False, part=1.0):
+    """What an investment, a project, aid or an act does: a small, medium or large change of one rate.
+
+    `part` is below 1 if it works only in part."""
     rate, sign = GOALS[goal]
-    points = world.rules["sizes"][size]["change"] * (-sign if loss else sign)
+    points = world.rules["sizes"][size]["change"] * (-sign if loss else sign) * part
     change_rate(world, player, rate, points, years, what, event)
 
 
@@ -137,7 +139,7 @@ def close(world: World, turn: Turn):
             parts = [f"trend {rate['growth']:+g}", f"agreements and investments {change:+.2f}"]
             parts += [f"{why} {points:+g}" for points, why, _ in turn.growth[name]]
             parts += [f"deaths and attacks −{turn.gdp_lost[name]:.2g}% of GDP"] * (turn.gdp_lost[name] > 0)
-            reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name]]
+            reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name] if event]
             energy, co2 = energy_and_co2(world, name, gdp)
             share = p["share"] * (1 + (rate["share"] + change_in_rate(world, name, "share")) / 100)
             world.set(f"players/{name}/share", share, "trend, services and growth")

@@ -177,7 +177,7 @@ class Run:
         values |= {"start_year": setup["start_year"], "last_year": world.year - 1, "year": world.year}
         values |= {"players": join(setup["players"]), "player": actor, "most_change": setup["rules"]["made"]["most"]}
         if actor == "referee":
-            return values
+            return values | {f"{size}_gain": most for size, most in setup["rules"]["made"]["gain"].items()}
         if goals.are_chosen(world):
             values |= {"goal_count": setup["goals"]["count"], "goal_years": setup["goals"]["years"]}
         return values | {

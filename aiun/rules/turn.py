@@ -51,12 +51,15 @@ class Turn:
 
     killed: defaultdict = field(default_factory=lambda: defaultdict(float))  # million, by nuclear attacks
 
+    loans: defaultdict = field(default_factory=lambda: defaultdict(float))  # billion US$ lent this year, by debt
+
     relief: dict[str, float] = field(default_factory=dict)  # % of the GDP, by the player that pays it
 
     # Displaced people.
     places: defaultdict = field(default_factory=lambda: defaultdict(dict))  # group: {player: million places}
     moved: set[str] = field(default_factory=set)  # groups that moved this year
     newcomers: defaultdict = field(default_factory=lambda: defaultdict(float))  # million from another region, by player
+    settled: defaultdict = field(default_factory=lambda: defaultdict(float))  # million who got a home here, by player
 
 
 def join(names) -> str:

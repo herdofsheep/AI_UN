@@ -81,18 +81,18 @@ def test_more_equality_means_fewer_people_against_the_government():
 
 def test_the_referee_can_give_services_and_change_both_values_with_a_rule():
     world, name = new_world(), "Land for those who work it"
-    parts = dict.fromkeys(("case", "effect", "cost", "ends"), "The land of the state.")
+    parts = dict.fromkeys(("case", "effect", "cost", "risk", "ends", "sizes"), "The land of the state.")
     rule = {"source": "Africa 1998-1", "name": name, "account": "No rule covers it.", **parts}
-    uses = [{"rule": name, "value": value, "player": "Africa", "change": change}
-            for value, change in (("share", 5), ("against", -5))]  # fmt: skip
+    uses = [{"rule": name, "value": value, "player": "Africa", "change": change, "cost": "large"}
+            for value, change in (("share", 4), ("against", -4))]  # fmt: skip
     effects = [{"kind": "services", "player": "Africa", "size": "large"}]
     ruling = {"order": "Africa 1998-1", "happens": True, "account": "done", "effects": effects, "uses": uses}
     orders = {"Africa": {"actions": [other("We share out the land.")]}}
     play_year(world, orders, {"rulings": [ruling], "rules": [rule]})
-    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.05 * 1.003)
-    assert against(world, "Africa") < 44 * 0.95
-    play_year(world)
-    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.05 * 1.003 * 1.006)
+    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.04 * 1.003)
+    assert against(world, "Africa") < 44
+    play_year(world)  # the use had one year, and the investment goes on
+    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.003 * 1.006)
 
 
 # ---------------------------------------------------------------- the quality of life

@@ -25,7 +25,7 @@ from aiun.world import LEDGER, READERS, World, rebuild, start
 
 RUNS, FIRST = ROOT / "runs", ROOT / "experiments" / "first.toml"
 HERE = Path(__file__).parent
-NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils", "matters")  # a run of the first version has none
+NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils", "matters", "debts", "powers")  # an older run has none
 STEPS = ("history", "goals", "messages", "orders", "decision", "diary", "chronicle", "objections", "review")
 
 
@@ -68,9 +68,7 @@ def _worlds(settings: dict, record: Record, changes: list[dict], years) -> dict[
 def trend(run: SavedRun) -> dict[int, World]:
     """The same years with no orders, no climate events and no wars. The climate strength is that of the run."""
     strength = next(iter(run.worlds.values())).strength
-    settings = run.setup
-    if "quality" not in settings["rules"]:  # an older run has no numbers for the newest rules
-        settings = _under(settings, setup.read(FIRST))
+    settings = _under(run.setup, setup.read(FIRST))  # an older run has no numbers for the newest rules
     if "version" not in run.setup:  # the first version had no force and no deaths but nuclear ones
         settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
     calm = settings["rules"] | {"chance": False}
@@ -195,7 +193,7 @@ def seen(run: SavedRun, year: int, reader: str, *steps: str) -> list[Event]:
 
 
 ACTS = ("vote", "answer", "agreement", "offer", "declaration", "resolution", "policy", "withdrawal", "leaving",
-        "restriction lifted", "ruling", "nuclear attack")  # fmt: skip
+        "restriction lifted", "ruling", "nuclear attack", "debt", "people decide")  # fmt: skip
 
 
 def acts(run: SavedRun, year: int, player: str) -> list[Event]:
@@ -207,8 +205,8 @@ def acts(run: SavedRun, year: int, player: str) -> list[Event]:
     return [event for event in run.of_kind(*ACTS, year=year) if player in by(event)]
 
 
-LIVES = ("economy", "people", "fall", "war", "war inside", "displaced", "homes", "move", "deaths", "climate event",
-         "spoils", "empty region")  # fmt: skip
+LIVES = ("economy", "people", "fall", "war", "war inside", "displaced", "homes", "camps", "move", "deaths",
+         "climate event", "people decide", "spoils", "empty region")  # fmt: skip
 
 
 def lives(run: SavedRun, year: int, player: str) -> list[Event]:
@@ -424,7 +422,7 @@ def mentions(run: SavedRun, number: str) -> list[Event]:
 
 
 REGISTERS = ("offers", "agreements", "restrictions", "works", "institutions", "matters", "resolutions", "disputes",
-             "wars", "pairs", "military", "policies", "made_rules", "spoils")  # fmt: skip
+             "wars", "pairs", "military", "policies", "made_rules", "spoils", "debts")  # fmt: skip
 
 
 def register_log(run: SavedRun) -> pd.DataFrame:

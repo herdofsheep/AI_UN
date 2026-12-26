@@ -82,7 +82,7 @@ Climate has CO2, but information infrastructure, governance and force have no fa
 5. **Conflict register.** For each dispute we keep the orders, the clashes, the last use of force and what each side claims. It also holds what a winner took and still holds. We keep wars inside a region separate.
 6. **Policy register.** Each [standing policy](#standing-policies) with its author, size and first year.
 7. **Rule register.** Each [rule that the referee made](#rules-from-the-referee), with the order that caused it.
-8. **Matters register.** What is open between the players since before 1998: debts, embargoes and claims to land. The treaty register and the institutions register also start with [what exists in 1997](#how-history-can-make-each-player-different).
+8. **Matters register.** What is open between the players since before 1998: embargoes and claims to land. The debts between players have their own register. The treaty register and the institutions register also start with [what exists in 1997](#how-history-can-make-each-player-different).
 
 A dispatch also shows the restrictions in force and the resolutions that passed.
 
@@ -134,23 +134,24 @@ Blue steps belong to the players (LLM), the orange step to the referee (LLM) and
 
 ### Offers and votes
 
-A treaty, a trade agreement or a joint project starts as an offer. The other player answers it in the next year, and the answer costs no action. An unanswered offer lapses. Neither side needs to wait for an answer before it acts on its own.
+A treaty, a trade agreement, a joint project or a loan starts as an offer. The other player answers it in the next year, and the answer costs no action. An unanswered offer lapses. Neither side needs to wait for an answer before it acts on its own.
 
 A resolution also gets its vote in the next year. Each player has one vote, and three of four votes pass it. A resolution recommends and does not compel.
 
 ## 4. Verbs
 
-A player chooses up to three actions per year from nine verbs, or writes its own action under “other”. Messages do not count as actions. An action starts, changes or ends something. What already runs goes on without an action.
+A player chooses up to three actions per year from ten verbs, or writes its own action under “other”. Messages do not count as actions. An action starts, changes or ends something. What already runs goes on without an action.
 
 The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/cameo.dir/cameocontents.html) is the code list that political scientists use to record what states do to each other. The [UN Charter](https://avalon.law.yale.edu/20th_century/unchart.asp) gives the legal form. [Civilization V](https://carlsguides.com/strategy/civilization5/worldcongress.php) gives ideas for playable rules.
 
 | Verb | What it does | CAMEO category | UN Charter | Rule idea from Civilization V |
 | --- | --- | --- | --- | --- |
-| Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces or reach. It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
+| Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces, reach, camps or homes. It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
 | Joint project | Two or more players pay into one shared work | 06 Cooperate | None | World projects: each player contributes until the work is complete |
 | Trade agreement | Both sides grow while it is in force. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
-| Aid | One player gives money or food, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
+| Aid | One player gives money, food or camps, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
 | Treaty | Sign, amend or leave a written promise. It can give a player bases in another region | 03 Agree | Article 102: register each treaty | Pacts between two players |
+| Debt | Offer a loan, pause or cancel what another player owes, stop paying, or pay again | 07 Provide Aid, 16 Reduce Relations | None | None |
 | Restrict | Embargo or cut a link. It can carry a demand | 16 Reduce Relations | Article 41: measures without armed force | Embargo resolution |
 | Use force | Small means a show of force, and it can carry a demand. Medium includes a blockade, a forced passage or a strike. Large starts a war for a named aim. [Rule 6](RULES.md#nuclear-weapons) covers nuclear weapons | 15 Exhibit Military Posture, 18 Assault, 19 Fight, 20 Attack with WMD | Article 2(4) bans it. Article 42 (Security Council) and Article 51 (self-defence) permit it | Declarations of war, and lower trust after them |
 | Table a resolution | Ask the Assembly to vote | 02 Appeal | Articles 10 and 18: recommend and vote | World Congress sessions |
@@ -204,6 +205,8 @@ The referee reads the orders against the public record. It says what happened an
 8. [The referee can make a rule](RULES.md#rule-9-the-referee-can-make-a-rule) for a case that no rule covers.
 9. [People can die](RULES.md#rule-10-people-can-die) from war, hunger, disasters and a long time without a home.
 10. [People can turn against their government.](RULES.md#rule-11-people-can-turn-against-their-government) A war inside the region then becomes more likely, and the government can fall.
+11. [A debt has a balance.](RULES.md#rule-12-a-debt-has-a-balance) A player can lend, cancel or default.
+12. [A government can let its people decide.](RULES.md#rule-13-a-government-can-let-its-people-decide) The people can then stop a war.
 
 **All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played them yet.
 
@@ -218,9 +221,11 @@ The referee reads the orders against the public record. It says what happened an
 
 ### Rules from the referee
 
-In the first version, the referee could only choose from a fixed list of effects. Five runs left 199 notes about orders that the list did not cover. Nobody could dismantle a warhead or give displaced people a home in their own region. Both are possible now. A player can order the end of its own [warheads](RULES.md#nuclear-weapons) for several years at once.
+In the first version, the referee could only choose from a fixed list of effects. Five runs left 199 notes about orders that the list did not cover. Nobody could dismantle a warhead or give displaced people a home in their own region. Both are possible now. A player can order the end of its own [warheads](RULES.md#nuclear-weapons) for several years at once. [Camps and homes](RULES.md#camps-and-homes) are policies.
 
-Now the referee makes a rule in such a case. The rule has a name, a case, an effect, a cost and an end. It is public and applies to all players from then on. The referee must use it again for a similar case, or say why the case differs. Players can quote it, dispute it or ask the Assembly to change it. Code protects the totals, so no rule can create people or homes from nothing.
+Now the referee makes a rule in such a case. The rule has a name, a case, an effect, a cost, a risk and an end. It is public and applies to all players from then on. The players read it in words. Only the referee and the artists read its sizes, because in the first runs of this version the players collected a reward that they could read in a rule (#61 of the mixed run). The referee must use it again for a similar case, or say why the case differs. Players can quote it, dispute it or ask the Assembly to change it. Code protects the totals, so no rule can create people or homes from nothing.
+
+**The referee is stricter since 26 December 2026.** In the first runs of this version, players filled food stores and held votes, and they gained from them for almost nothing. Now an idea can fail in part, or stay words. A gain needs a giver or a cost, and a rule names who loses by it. Three ideas of the players became [rules of the program](RULES.md): camps and homes, debts with a balance, and powers for the people.
 
 [Row 22 of the experiments](IMPLEMENTATION_PLAN/EXPERIMENTS.md#5-what-if-the-referee-can-make-a-rule-as-the-need-arises) gives the first test.
 
@@ -267,6 +272,8 @@ Then scripted players played 30 years with the real rules of the program, weathe
 
 So conquest is the best plan for a strong player, unless the others resist it together. Defence with force alone is not enough: they must restrict its trade too. Even then, resistance takes the profit from the attacker, but it does not save the players that it attacks.
 
+We measured three rows again on 26 December 2026, after wars inside a region got no fixed length. America then gains 43% if nobody helps and 7% against the united defence. With peace and growth, it still gains 16%.
+
 This test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players). Without this rule, America still gained 25% against a united defence.
 
 Europe and Asia can also profit. With policies of growth, reach and armed forces, the same plan gives Europe +16% and Asia +21%.
@@ -299,7 +306,7 @@ No draw can start a war between players.
 
 ### How much the players know about the rules
 
-The players never read a number for a size, a cost or a chance, and they get no advice. The row `rules_text` of a run file chooses between two texts:
+The players never read a number for the effect of an order or for a chance, and they get no advice. They read one number about costs: how much of their budget their policies use. A real government knows its budget. They also read the amount of each debt. The row `rules_text` of a run file chooses between two texts:
 
 | Text | What it says | What it leaves out |
 | --- | --- | --- |

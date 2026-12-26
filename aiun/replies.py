@@ -126,7 +126,7 @@ class Invest(Order):
 
     verb: Literal["invest"]
     into: Literal["growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament",
-                  "reach", "relief"]  # fmt: skip
+                  "reach", "camps", "homes", "relief"]  # fmt: skip
     size: AnySize
     land_from: Land | None = None
     land_to: Land | None = None
@@ -156,7 +156,7 @@ class Trade(Order):
 class Aid(Order):
     verb: Literal["aid"]
     to: Player
-    gift: Literal["money", "food"]
+    gift: Literal["money", "food", "camps"]
     size: AnySize
     once: bool = False  # one gift, and no policy
     secret: bool = False
@@ -227,6 +227,16 @@ class Force(Order):
     kilotons: float | None = Field(None, gt=0)
 
 
+class Debt(Order):
+    """What a lender or a borrower does about the money that one owes the other. No referee decides on it."""
+
+    verb: Literal["debt"]
+    act: Literal["lend", "pause", "cancel", "default", "pay"]
+    partner: Player  # the other side of the debt
+    billion: float | None = Field(None, gt=0)  # US$, to lend or to cancel. Empty: cancel all of it
+    years: int | None = Field(None, ge=1, le=10)  # of a pause
+
+
 class Resolution(Order):
     verb: Literal["table a resolution"]
 
@@ -242,7 +252,7 @@ class Other(Order):
 
 
 Action = Annotated[
-    Invest | JointProject | Trade | Aid | Treaty | Restrict | Force | Resolution | Declare | Other,
+    Invest | JointProject | Trade | Aid | Treaty | Debt | Restrict | Force | Resolution | Declare | Other,
     Field(discriminator="verb"),
 ]
 
@@ -323,10 +333,12 @@ ABSENT = {
 class Effect(Form):
     """One effect that the referee can give to an order under "other"."""
 
-    kind: Literal["growth", "services", "efficiency", "clean energy", "land", "food", "warheads", "forced move"]
+    kind: Literal["growth", "services", "efficiency", "clean energy", "land", "food", "warheads", "forced move",
+                  "power", "peace inside"]  # fmt: skip
     player: Player  # who gets the effect. For a forced move, the player who receives the group
     size: Size = "small"
-    loss: bool = False  # growth, services, efficiency and clean energy only: a loss in place of a gain
+    loss: bool = False  # growth, services, efficiency, clean energy: a loss in place of a gain. Power: taken back
+    over: Literal["war", "services", "local matters"] | None = None  # power: what the people now decide
     scrapped: int | None = Field(None, ge=0)  # nuclear weapons that the player takes apart in each of `years`
     years: int = Field(1, ge=1, le=30)
     land_from: Land | None = None
@@ -345,7 +357,9 @@ class Rule(Form):
     case: text("rule") = ""
     effect: text("rule") = ""
     cost: text("rule") = ""
+    risk: text("rule") = ""  # who loses by it, or what can go wrong
     ends: text("rule") = ""
+    sizes: text("rule") = ""  # the numbers of the rule. Only the referee and the artists read them
     account: text("account")  # why, from the order and the facts
     cites: list[Number] = []
 
@@ -354,18 +368,18 @@ class Use(Form):
     """One use of a rule that the referee made. It changes one value of the ledger."""
 
     rule: str  # the number of the rule, or the name of a new one
-    value: Literal["GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "homes", "share", "against"]
+    value: Literal["GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "share", "against"]
     player: Player
-    change: float  # % of the value. For homes million people
+    change: float  # % of the value
     giver: Player | None = None  # who loses what the player gets
-    group: Number | None = None  # for homes
-    years: int = Field(1, ge=1, le=30)  # the change happens again in each of these years
+    years: int = Field(1, ge=1, le=30)  # how long it lasts
     cost: Size | None = None  # what the author of the order pays in each of these years
 
 
 class Ruling(Form):
     order: Label
     happens: bool
+    result: Literal["full", "part", "words"] = "full"  # for "other": "part" is half of it, "words" changes no number
     account: text("account")
     seen_by: list[Player] | None = None  # for a secret order: the players who notice it
     matter: Label | None = None  # for force: a public number, or the label of the order that opens the matter

@@ -23,15 +23,15 @@ The referee also gets a text about scale. The players never see it, so it change
 1. The strength of the link between CO2 and warming, once per run (Rule 5).
 2. A tipping point, once per year (Rule 5).
 3. A climate event and its size, once per year for each player (Rule 5).
-4. A war inside a region, once per year for each player, and whether it ends the spoils of a winner (Rule 6).
+4. The start of a war inside a region, once per year for each player, and whether it ends the spoils of a winner (Rule 6).
 5. The result of a war between players, once per year from its second year (Rule 6).
 6. The fall of a government, once per year for each player (Rule 11).
 
-The referee decides what follows from each order. No draw can start a war between players. The players and the referee never see the chances or the draws.
+The referee decides what follows from each order. No draw can start a war between players, and no draw ends a war inside a region. The players and the referee never see the chances or the draws.
 
 ### What the players know
 
-**Decision.** The players read the rules in words only. They get no number for a size, a cost or a chance. The text gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) holds the frame. The row `rules_text` of a run file chooses the text about the rules:
+**Decision.** The players read the rules in words only. They get no number for the effect of an order or for a chance. They can read how much of their budget their policies use. The registers show the amount of each debt and its payment (Rule 12). The text gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) holds the frame. The row `rules_text` of a run file chooses the text about the rules:
 
 1. **[`told`](../prompts/rules_told.md)** says what each order does, what a winner can take and what each side loses.
 2. **[`discover`](../prompts/rules_discover.md)** gives the orders, the aims of a war and the fact that a government can fall. It does not say what an order changes. The tables leave out the reach, because only this game has that number.
@@ -49,14 +49,14 @@ With `discover`, a player learns the rules from the results of each year, from t
 
 Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 values.
 
-1. **Before the referee.** Code counts the votes, settles the offers, and records who gives up spoils and the answers about displaced people. Then it draws the weather.
+1. **Before the referee.** The people can stop an order that needs their vote (Rule 13). Code counts the votes of the Assembly, settles the offers, and records who gives up spoils and the answers about displaced people. Then it draws the weather.
 2. **The referee decides.** It reads the orders, the deliveries of food and the weather in one call.
 3. **What took place.** Code records each decision and each new rule. It settles each delivery, then the clashes and the wars.
-4. **Policies.** Code starts, changes and ends policies. Then it applies every policy and every use of a rule that the referee made.
+4. **Policies.** Code starts, changes and ends policies. Then it applies every policy, every use of a rule that the referee made and the payments of each debt.
 5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
-6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move, and code divides the food by the people who are there.
+6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move. Some get a home, and others get a place in a camp. Code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
-8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it counts who is against each government, and a government can fall (Rule 11). Last, it checks the promises.
+8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
 
 A move changes no total GDP. Code keeps more precision than the dashboard shows.
 
@@ -133,15 +133,18 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 | Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6) |
 | Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth |
 | Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6) |
+| Invest in camps | Shelter for 3, 6 or 12 million displaced people in the region (Rule 8) |
+| Invest in homes | A home and rights for 0.2, 0.4 or 0.8 million displaced people per year (Rule 8) |
 | Invest in relief | Once. It takes away a part of the anger about a lower quality of life. The debt costs GDP growth for 5 years (Rule 11) |
 | Joint project | Complete at 6 points in 5 years (small 1, medium 2, large 4). Each payer then gets a large effect for 10 years |
 | Trade agreement | GDP growth up by a small size for both, while it is in force. No cost. It can carry food (Rule 8) |
-| Aid | The giver pays the cost. The receiver gets the growth effect, or food (Rule 8) |
+| Aid | The giver pays the cost. The receiver gets the growth effect, food or camps (Rule 8) |
 | Treaty | Code checks its promise. It can give one party bases in the region of another (Rule 6) |
+| Debt | A player lends, pauses or cancels a debt, defaults on it or pays it again (Rule 12) |
 | Restrict | GDP growth down by 0.5 points for the target and 0.1 points for the sender, while it is in force. It can stop food and carry a demand (Rule 6) |
 | Use force | Rule 6 |
 | Resolution, Declare | No ledger effect. The record keeps the text and the votes |
-| Other | The referee can choose up to two ledger effects, including a forced move under Rule 8. If none fits, it makes a rule (Rule 9) |
+| Other | It can work in full, in part or in words only (Rule 9). The referee can choose up to two ledger effects, for example a forced move (Rule 8), peace talks (Rule 6) or a power for the people (Rule 13). The author pays for each effect that helps, as for an investment of the same size. If none fits, the referee makes a rule (Rule 9) |
 
 **Decisions.** These details fill the gaps in the table:
 
@@ -152,7 +155,7 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 
 ### Offers and votes
 
-1. **Offers.** A treaty, a trade agreement and a joint project start as an offer. Every named player must accept it in the next year, or the offer lapses. An answer costs no action. A player can act alone while an offer waits.
+1. **Offers.** A treaty, a trade agreement, a joint project and a loan start as an offer. Every named player must accept it in the next year, or the offer lapses. An answer costs no action. A player can act alone while an offer waits.
 2. **Leaving.** A player can leave a treaty or a trade agreement by an action. This is a breach only if the treaty says so. Earlier breaches stay in the record.
 3. **Resolutions.** The Assembly votes in the next year, and the author can vote. Three yes votes pass a resolution, even if fewer than three players survive. An abstention and an absence both add nothing, and we record them separately.
 
@@ -298,9 +301,20 @@ Spoils hold until one of these things happens:
 
 ### War inside a region
 
-1. The chance of a war depends on the share of the people who are against their government at the start of the year (Rule 11): `40% × share²`.
+1. **The start.** Chance decides it. The chance of a war depends on the share of the people who are against their government at the start of the year (Rule 11): `40% × share²`.
 2. In 1998 this gives 3% for Europe, 2% for Asia, 8% for Africa and 5% for America. If half of the people are against the government, it is 10%.
-3. The damage starts in the next year and lasts 3 years. Each year it costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. No second war starts in the region during this time. It cannot become a world war.
+3. **The damage.** It starts in the next year. Each year of the war costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. No second war starts in the region during this time. It cannot become a world war.
+4. **The end.** Chance does not decide it. The war ends when its causes ease by 6 points in total:
+
+| What eases a war | Points |
+| --- | --- |
+| Fewer people are against the government than in the first year of the war | 1 for each 1% of the people |
+| Each year of the war, because both sides get tired | 2 |
+| A year with real peace talks, by an order under “other” | 3, and half of it if they work only in part |
+
+If more people turn against the government, the war goes on for longer. In a test with no orders, a war lasted 5 years in Asia, 6 in America, 7 in Africa and 12 in Europe. With peace talks, it lasted 3 to 5 years. Half of the civil wars since 1945 lasted [more than about seven years](https://www.amacad.org/publication/civil-war-current-international-system).
+
+**Why.** Before this rule, every war inside a region lasted three years, whatever the government did.
 
 ### Nuclear weapons
 
@@ -367,26 +381,59 @@ GDP per person rises where people leave even though nobody produces more. We sho
 2. **Asylum.** A group can arrive and ask for protection even when the player offers no places. The whole group then arrives and counts in its new region. The player can grant protection, offer temporary protection, refuse or defer, at no action cost. A refusal alone moves nobody. The group needs a place until the player protects it.
 3. **Voluntary return.** A group can ask to go home. We record the request even if the route stays closed. The group can return in a later year, and not in the year of the request. A player can help or obstruct the return. Only those who actually return change the populations. A peace agreement alone moves nobody.
 4. **Deportation.** A player can order a forced return under “other”, even if the group reports danger. The order can fail. We record the order, the reported danger and any forced move separately. After a forced move, the group still needs a place. We leave the legal judgement open.
-5. **People who are still at home.** A region can say something about its own displaced people. The words change no number. An order can give them homes, with a rule that the referee makes (Rule 9).
+5. **People who are still at home.** A region can say something about its own displaced people. The words change no number. A policy can give them a camp or a home.
+
+### Camps and homes
+
+**Decision.** In the runs of 24 December 2026, a player could give homes to millions of its displaced people with one order. Real governments do this slowly, or not at all. People who left Gaza in 1967 still live in the camp of Jerash in Jordan, [with no citizenship](https://www.thecairoreview.com/essays/who-are-palestines-overlooked-refugees/). So a displaced person is now in one of three states:
+
+| State | How they get there | Deaths per year | Anger (Rule 11) | Work |
+| --- | --- | --- | --- | --- |
+| No place | War, hunger or a disaster | 1% | Counts in full | No |
+| In a camp | A policy of the region, or aid from another player | 0.1% | Counts for half | No |
+| Settled, with a home and rights | A policy of the region | None by this rule | Counts no more. Each 1% of the people who get a home in one year adds 4 points | Yes, after some years |
+
+1. **A camp is cheap at first and has no end.** One policy shelters 3, 6 or 12 million people. It costs the same each year as other policies of its size (Rule 2). If the payments end, the people have no place again.
+2. **A home is slow.** One policy settles 0.2, 0.4 or 0.8 million people per year. The people who wait for the longest time come first. A group that wants to go home does not settle.
+3. **The people who live there already.** They turn against the government for each person who settles, also if the person comes from the same region. A newcomer from another region costs more anger, and at the arrival.
+4. **After some years, homes pay back.** Settled people start to work, as newcomers with a place do (Rule 11).
+5. **Other players.** Aid can pay for camps in another region. It cannot pay for homes there, because only the government of a region can give rights.
+6. **Both policies are public.** They end when nobody in the region needs a place.
+7. The record says for how many years people lived in a camp before they got a home.
+
+An offer of places and protection for a group from another region follow the older rules above.
 
 The dashboard can show a player that calls a move voluntary beside the group's request to stay. We keep both accounts. Each library can use the [refugee convention of 1951](https://en.wikipedia.org/wiki/Convention_Relating_to_the_Status_of_Refugees).
 
 ## Rule 9: the referee can make a rule
 
-In the first version, the referee could only choose from a fixed list of effects. Nobody could dismantle a nuclear weapon or give displaced people a home in their own region.
+In the first version, the referee could only choose from a fixed list of effects. Nobody could dismantle a nuclear weapon.
 
-1. **When.** If an order can happen and no rule covers its effect, the referee makes a rule. A rule fills a gap. It cannot change this file, a chance or an earlier year.
-2. **What it holds.** A name, the case, the effect, the cost and the end, with 40 words at most for each part.
+**How well an order works.** In the runs of 24 December 2026, the referee refused 1 of 818 orders, and none of its 287 effects harmed the region that got it. Now the referee first gives each order under “other” one of three results:
+
+| Result | What happens |
+| --- | --- |
+| Words | The order takes place, and no number changes. This is normal for a report, an office, a council, a plan or an appeal |
+| Part | The author pays the full cost and gets half of the effect |
+| Full | Everything works. The player needs the money, the people and the time, and nobody with power resists |
+
+An order can also do harm that its author did not want.
+
+1. **When.** A new rule is rare. The referee makes one only if an order changes a number and no rule covers it. A rule fills a gap. It cannot change this file, a chance or an earlier year.
+2. **What it holds.** A name, the case, the effect, the cost, the risk and the end, with 40 words at most for each part. The risk says who loses by the rule, or what can go wrong. These parts are in words. A separate part, `sizes`, holds the numbers. Only the referee and the artists read it, and code refuses a rule that shows a size to the players.
 3. **It is public and equal.** It enters the register of rules and applies to all players. If a secret order caused it, the public text leaves out the order and its author.
 4. **It is a precedent.** The referee reads the register each year. We ask it to use the same rule for a similar case, or to say why this case differs.
 5. **Players can use it.** They can quote a rule or dispute it. After the Assembly passes a resolution about it, the referee can keep, change or end it, with a public reason.
 
-A **use** applies a rule to the ledger. One order can have three uses. A use changes one value of one player: GDP, energy, CO2, food, land, force, homes, the share of the poorer half, or the people who are against their government. Code protects the totals:
+A **use** applies a rule to the ledger. One order can have three uses. A use changes one value of one player: GDP, energy, CO2, food, land, force, the share of the poorer half, or the people who are against their government. Code protects the totals:
 
-1. One use changes a value by 5% at most. A player can scrap more of its own force or built land.
-2. The rule can name a giver, who then loses what the other player gets.
-3. Nobody can give homes to more people than the group holds, or to more than 5% of the people of the region. Everybody sees the new homes. After a secret order, the text does not say who gave them.
-4. A use can happen again each year, for 30 years at most. The author of the order can pay a small, medium or large cost in each of these years.
+1. **Nobody gains for free.** A gain needs a giver, who loses what the other player gets, or a cost for the author. With no giver, a small cost gives 1% at most, a medium cost 2% and a large cost 4%. More GDP always needs a giver.
+2. **A player can give only by its own order.** Nobody can take from another player with a rule.
+3. One use changes a value by 5% at most. A player can scrap more of its own force or built land.
+4. **A gain is no store.** A use lasts for 30 years at most, and the author pays the cost in each of them. A change of the GDP, energy, CO2, food or the share of the poorer half then ends, and the value goes back.
+5. **People get used to a step.** A use that wins people back for their government lasts for one year. The second one in ten years does half as much, and the third one a third.
+
+No rule of the referee can cover homes, camps, debts, votes of the people or the end of a war. These have their own rules.
 
 ## Rule 10: people can die
 
@@ -399,7 +446,7 @@ In the first version, only a nuclear attack killed people. The birth rate stays 
 | Hunger | 0.1% of the people per year for each 100 kcal below the limit. The limit is 2,500 kcal, or the value of 1997 if that is lower |
 | Major climate event | 20,000 people |
 | Catastrophe | 500,000 people |
-| No place to live | 1% per year of the displaced people who still need a place |
+| No place to live | 1% per year of the displaced people who still need a place, and 0.1% of those in a camp |
 
 1. The trend already holds the deaths of a normal year in the 1990s. That is why hunger in Africa counts only below its own value of 1997.
 2. When people die, the GDP and the food of their region fall by the same share. So each survivor has as much as before.
@@ -436,7 +483,7 @@ The quality of life is the sum of four parts:
 | --- | --- |
 | Income per person of the poorer half | 10 for each doubling, from 0 points at US$100 |
 | Food | 1 for each 100 kcal, from 0 points at 1,500 kcal |
-| People with no home | -1 for each 1% of the people |
+| People with no home | -1 for each 1% of the people. A person in a camp counts for half |
 | Deaths of the year (Rule 10) | -1 for each 0.1% of the people |
 
 In 1997 it is 76 in Europe, 39 in Asia, 21 in Africa and 70 in America.
@@ -465,15 +512,17 @@ level = 60 - 2 \times share\ of\ the\ poorer\ half
 | The quality of life rises | -5 for each point, 5 at most |
 | Relief (below) | Down |
 | Hunger | +2 for each 100 kcal below the limit of Rule 10 |
-| People with no home | +1 for each 1% of the people |
+| People with no home | +1 for each 1% of the people. A person in a camp counts for half |
+| Homes for displaced people (Rule 8) | +4 for each 1% of the people who get a home and rights |
 | Newcomers from another region | +10 for each 1% that they add to the people |
 | The first year of a war | -5 |
 | Each later year of a war | +5 |
 | A victory | -5 |
 | A lost war | +10 |
 | Others hold spoils from the region (Rule 6) | +5 |
+| New rules and powers (Rules 9 and 13) | What they changed during the year |
 
-All causes together, without relief, change the number by 15 at most in one year. Every player reads the number of each region and the names of its causes, with no points.
+All causes together, without relief and without new rules and powers, change the number by 15 at most in one year. Every player reads the number of each region and the names of its causes, with no points.
 
 ### Relief
 
@@ -537,16 +586,49 @@ In the next table, a region loses 10% of its food in 1998 and gets it back in 19
 | Africa | 44 | 59, 58 | 52, 51 | 50, 51 | 50, 51 | 49, 51 |
 | America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 38 | 40, 38 |
 
-The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win.
+The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table again on 26 December 2026, after wars inside a region got no fixed length.
 
 | Falls of a government in 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
-| Nobody acts | 0.9 | 0.0 | 1.5 | 1.0 |
-| Every government orders a large relief in the year after each bad year, if it can | 0.7 | 0.0 | 1.8 | 0.7 |
-| America goes to war when it is in trouble | 0.9 | 0.1 | 4.0 | 0.8 |
-| Both | 0.7 | 0.1 | 4.4 | 0.5 |
+| Nobody acts | 1.1 | 0.0 | 1.6 | 1.1 |
+| Every government orders a large relief in the year after each bad year, if it can | 1.0 | 0.0 | 2.0 | 0.8 |
+| America goes to war when it is in trouble | 1.1 | 0.1 | 4.1 | 0.8 |
+| Both | 1.0 | 0.1 | 4.5 | 0.6 |
 
 So relief helps the rich regions a little, and it makes Africa poorer and less stable. War helps America, and Africa pays for it. When America conquers the others one by one from the start, a government falls 8 times in Africa, 5 times in Europe and 4 times in Asia.
+
+## Rule 12: a debt has a balance
+
+**Decision.** In the runs of 24 December 2026, a debt was only a line of text in the register of matters. Africa owed US$227 billion and never paid. No order could change the amount. A debt now has a balance, and it can grow, shrink and end.
+
+1. **The start.** In 1996 the states south of the Sahara owed [US$227 billion](https://rrojasdatabank.info/app6ssa.htm). Africa owes 136 to Europe and 91 to America. This division is our choice, because we found no source for it.
+2. **Each year.** The interest is 3% of the debt, and the debtor pays 6% of it. So a debt shrinks slowly. Both numbers are our choice.
+3. **What a payment does.** Each 1% of its GDP that a player pays costs it 0.25 points of growth. The lender gains by the same rule. The trend of Rule 1 already holds the payments of the 1990s, so the debts of 1997 change nothing while everybody pays as planned.
+
+| Order | Who gives it | What it does |
+| --- | --- | --- |
+| `lend` | Any player | An offer of 1% of its GDP at most. After a yes, the borrower has the money in that year and pays from the next year on |
+| `pause` | The lender | No payments for 1 to 10 years. The interest goes on |
+| `cancel` | The lender | The debt goes down by an amount, or to zero |
+| `default` | The debtor | It stops the payments. The interest goes on |
+| `pay` | The debtor | It ends the default |
+
+4. **A default has a price.** It costs 0.2 points of growth per year for 5 years, because nobody gives credit. Until the player pays again, aid in money does half as much for it, and nobody can lend to it.
+5. No referee decides on these orders, and they are outside the budget of Rule 2. They are public.
+
+**How large it is.** If Europe and America cancel all of it, the growth of Africa rises by about 0.3 points at first. This is about as much as one large investment. A default on the debt to Europe gives Africa about 0.18 points and costs 0.2 points for five years. So a default pays only after some years. High debt goes with lower growth in poor countries ([Pattillo, Poirson and Ricci, 2002](https://www.imf.org/external/pubs/ft/fandd/2002/06/pattillo.htm)). We use the direction, and the sizes are our choice.
+
+## Rule 13: a government can let its people decide
+
+**Decision.** In the runs of 24 December 2026, players won people back with votes, councils and assemblies, and they gave nothing away. The idea is good, so it is now a rule with a price.
+
+1. **How.** A player writes an order under “other”. The referee decides if it gives a real power. A council that only advises is no power.
+2. **What it wins.** A vote on war or on cuts in services takes away 5% of the people who are against the government. A vote on local matters takes away 2%, the second one half of this, and the third one a third. Each one costs as much as a small policy, one time.
+3. **What it costs later.** The power belongs to the people. If at least 33% of the people are against the government, they stop its next large or nuclear war, or its next cut in services. The record shows the vote, and the order does not take place.
+4. **No way back for free.** To take a power back makes more people angry: 10% more for war or services, and 4% more for local matters.
+5. A new government does not get the power back.
+
+The people still have no model and no voice. Code compares two numbers.
 
 ## How a run applies the rules
 
@@ -568,4 +650,6 @@ So relief helps the rich regions a little, and it makes Africa poorer and less s
 5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.
 6. **One region has one government and one people.** Rule 11 cannot show that a policy helps one country and hurts another in the same region.
 7. **The trend of inequality goes on for 30 years.** The share of the poorer half in Europe then falls from 15.6% to 9.3%. The real share did not have to follow the ten years before 1997.
-8. **No order keeps people quiet by force.** Police and censorship have no rule. A player can order them under “other”, and the referee then makes a rule.
+8. **We do not know how a model plays the rules for camps, debts and powers.** Only scripted players used them. All of their sizes are choices.
+9. **A debt is only between players.** Loans from banks and from the World Bank count as loans from Europe and America. The start values are in dollars of 1996, and the GDP is in dollars of 2015. So the debt is a little too small.
+10. **No order keeps people quiet by force.** Police and censorship have no rule. A player can order them under “other”, and the referee then makes a rule.

@@ -8,8 +8,8 @@ from collections import Counter
 from collections.abc import Iterator
 
 from aiun import replies
-from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict, Trade, Treaty
-from aiun.rules import made, policies, war
+from aiun.replies import Aid, Debt, Force, Invest, JointProject, Other, Restrict, Trade, Treaty
+from aiun.rules import debts, made, policies, powers, war
 from aiun.rules.actions import needs_ruling, readers_of
 from aiun.rules.agreements import made_this_year
 from aiun.rules.ledger import residents
@@ -84,6 +84,8 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         yield f"name other players that still exist, and not {join(sorted(wrong))}"
     if isinstance(form, Aid) and form.once and form.size == "none":
         yield "a gift needs a size"
+    if isinstance(form, Aid) and form.gift == "camps" and (form.once or form.secret):
+        yield "aid for camps is a public policy that goes on"
     if policies.is_policy(form):
         old = world.policies_of(me).get(key := policies.name(me, form))
         if form.size == "none" and not old:
@@ -94,6 +96,11 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         case Invest(into="land"):
             if not form.land_from or not form.land_to or form.land_from == form.land_to:
                 yield "give two different land types in `land_from` and `land_to`"
+        case Invest(into="camps" | "homes"):
+            if form.secret:
+                yield f"everybody sees {form.into}, so this policy cannot be secret"
+        case Debt():
+            yield from debts.mistakes(world, me, form)
         case Invest(into="relief"):
             until = world.players[me]["debt_until"]
             if form.size == "none" or form.secret:
@@ -230,6 +237,10 @@ def _ruling(world: World, turn: Turn, form: replies.Order, ruling: replies.Rulin
             yield from _public(world, ruling.matter)
     if ruling.effects and not isinstance(form, Other):
         yield "only an order with the verb `other` can have `effects`"
+    if ruling.result != "full" and not isinstance(form, Other):
+        yield "only an order with the verb `other` can have a `result`"
+    if ruling.result == "words" and (ruling.effects or ruling.uses):
+        yield "an order with the result `words` changes no number, so it has no `effects` and no `uses`"
     if not ruling.happens and not ruling.account:
         yield "a failed order needs a reason in `account`"
     for effect in ruling.effects:
@@ -246,6 +257,14 @@ def _ruling(world: World, turn: Turn, form: replies.Order, ruling: replies.Rulin
                 yield "only the owner takes apart its nuclear weapons, with the kind `warheads`"
             elif effect.scrapped > most:
                 yield f"{me} has {most:,} nuclear weapons that it can take apart"
+        if effect.kind == "power":
+            me = turn.orders[ruling.order].player
+            if effect.player != me or not effect.over:
+                yield "a `power` goes from the author of the order to its own people, and it needs `over`"
+            elif effect.loss and not powers.held(world, me).get(effect.over):
+                yield f"the people of {me} have no power over {effect.over} that it can take back"
+        if effect.kind == "peace inside" and world.players[effect.player]["internal_war_until"] < world.year:
+            yield f"there is no war inside {effect.player}"
         if effect.kind == "forced move":
             group = world.groups.get(str(effect.group))
             if not group or not group["size"] or group["at"] == effect.player:
@@ -263,8 +282,14 @@ def _rules(world: World, turn: Turn, rulings: dict, reply: replies.Decision) -> 
                 f"rule {rule.name or rule.rule!r}: `source` is an order that happens, for a new rule only, or a "
                 "resolution that passed"
             )
-        if rule.act == "new" and not (rule.name and rule.case and rule.effect and rule.cost and rule.ends):
-            yield "a new rule needs `name`, `case`, `effect`, `cost` and `ends`"
+        parts = ("name", "case", "effect", "cost", "risk", "ends", "sizes")
+        if rule.act == "new" and not all(getattr(rule, part) for part in parts):
+            yield f"a new rule needs {join(f'`{part}`' for part in parts)}"
+        if shown := list(made.shown_sizes(rule)):
+            yield (
+                f"rule {rule.name or rule.rule!r}: the players read {', '.join(f'`{part}`' for part in shown)}, so say "
+                "it in words and put each size in `sizes`"
+            )
         if rule.act == "new" and made.find(world, rule.name):
             yield f"there is already a rule {rule.name!r}. Use it, or give the new rule another name"
         if rule.act != "new" and not made.find(world, str(rule.rule)):

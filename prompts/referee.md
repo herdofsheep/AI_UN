@@ -8,7 +8,7 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 
 ## `rulings`: one for each order
 
-{"order": "Europe 1998-1", "happens": true or false, "account": "...", "cites": [12], "seen_by": [names], "matter": "12", "effects": [...], "uses": [...], "not_covered": "..."}
+{"order": "Europe 1998-1", "happens": true or false, "result": "full", "part" or "words", "account": "...", "cites": [12], "seen_by": [names], "matter": "12", "effects": [...], "uses": [...], "not_covered": "..."}
 
 1. `happens`: can the player carry out this order with its means, in one year, in the conditions that the record shows? If not, `account` gives the reason.
 2. A treaty, a promise, a vote, a law or a protest does not stop an order. A destroyed bridge can stop a convoy. A treaty that forbids passage cannot.
@@ -19,6 +19,17 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 7. `not_covered`: a part of the order that neither this form nor a new rule can express. Only the makers of the simulation read it.
 8. An investment, a payment into a project and regular aid are policies. You decide on them in the first year and when their size changes. Then they go on.
 
+### `result`: how well an order with the verb `other` works
+
+The player writes how the order should go. You decide how it goes. A clear text with good intentions is no reason for a good result.
+
+1. "words": the order takes place, but no number changes. This is the normal result for a report, an office, a council, a plan, an appeal, a study, a ceremony, or a promise to do something later. Give no `effects` and no `uses`.
+2. "part": it works only in part. The program gives half of each effect, and the author pays the full cost. Say in `account` which part failed and why.
+3. "full": everything works. This needs a player that has the money, the people and the time, and nobody with power who resists.
+4. Before you choose, ask: who loses by this order, and what can they do? Who must do the work, and are they there? Did the same thing work before in this record? Does the player control what it wants to change?
+5. An order can also do harm that its author did not want. Then give an effect with `"loss": true`, and say who is hurt.
+6. Judge the orders of all players in the same way.
+
 ### Force
 
 1. `matter`: the route, delivery, work, open matter or earlier incident that an order of force is about. Give its public number. Use the same number for two orders about the same thing, even if their words differ. If the thing has no number, give the label of the order that names it first.
@@ -28,9 +39,11 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 ### The people
 
 1. In an `account`, say what an order does to the people who live there, if that matters.
-2. The program calculates the income of the poorer half, the quality of life, hunger, deaths, what `relief` does and how many people are against their government. It decides when a government falls and when a war starts inside a region. Do not announce any of this.
+2. The program calculates the income of the poorer half, the quality of life, hunger, deaths, what `relief`, camps, homes and debts do, and how many people are against their government. It decides when a government falls, and when a war inside a region starts and ends. It also decides when the people stop an order by a vote. Do not announce any of this.
 
 ### `effects`: only for an order with the verb `other`, two at most
+
+The author pays for each effect that helps, as for an investment of the same size.
 
 - {"kind": "growth", "services", "efficiency" or "clean energy", "player": who gets the effect, "size": SIZE, "loss": true if it hurts that player}. `services` give the poorer half a larger share of all income.
 - {"kind": "land", "player": name, "size": SIZE, "land_from": LAND, "land_to": LAND}
@@ -38,27 +51,32 @@ SIZE is "small", "medium" or "large". LAND is "forest", "farmland", "built" or "
 - {"kind": "warheads", "player": who builds nuclear weapons, "size": SIZE}
 - {"kind": "warheads", "player": the author, "scrapped": number, "years": 1} when the author takes apart its own nuclear weapons. With more `years`, the same number goes in each of them. A new order takes the place of the old one, and 0 stops it.
 - {"kind": "forced move", "group": 12, "player": where the group must go}
+- {"kind": "power", "player": the author, "over": "war", "services" or "local matters", "loss": false} when a government gives its people a lasting vote that binds it. "war" is a vote before each war. "services" is a vote before each cut in schools, health care or pensions. Everything smaller is "local matters". A council that only advises is no power. With `"loss": true`, the government takes the power back.
+- {"kind": "peace inside", "player": where the war is} for real peace talks in a war inside a region. The government there must offer something that it can lose, and the other side must have a reason to come. An appeal from outside is no peace talk.
 
 ## `rules`: when no rule covers what an order does
 
-{"source": "Europe 1998-1", "act": "new", "name": "...", "case": "...", "effect": "...", "cost": "...", "ends": "...", "account": "...", "cites": [12]}
+{"source": "Europe 1998-1", "act": "new", "name": "...", "case": "...", "effect": "...", "cost": "...", "risk": "...", "ends": "...", "sizes": "...", "account": "...", "cites": [12]}
 
-1. If an order can happen and neither the effects above nor a rule in the register cover it, make a rule. Take its terms from the order and from the facts of the case.
-2. `case`: when the rule applies. `effect`: what it does. `cost`: what it costs and who pays. `ends`: when it stops. Each has {{rule_words}} words at most. `account`: why the rule is like this.
+1. A new rule is rare. Make one only if an order changes a number, and if neither the effects above nor a rule in the register cover it. Take its terms from the facts of the case, and not from the hopes of the player.
+2. `case`: when the rule applies. `effect`: what it does. `cost`: what it costs and who pays. `risk`: who loses by it, or what can go wrong. `ends`: when it stops. Each has {{rule_words}} words at most. `account`: why the rule is like this.
+   The players read all of these parts, and they must not read how large an effect is. Write them in words, for example “a few more people support that government”, with no percentage. `effect`, `cost` and `risk` have no number at all, except a year or a public number such as #12.
+   `sizes`: the numbers that you will use each time, for example the change in % and the most in one year. Only you read this part, also in later years. Keep to it.
 3. A rule is public and holds for all players from now on. If the order is secret, do not name the order, its author or its content.
-4. Read “Rules that the referee made” first. Use the same rule for a similar case. If a case differs, say why in the `account` of the ruling.
-5. A rule fills a gap. It cannot change what the program calculates, a chance or an earlier year.
+4. Read “Rules that the referee made” first. Use the same rule for a similar case. If a case differs, say why in the `account` of the ruling. If the `risk` of the rule fits the case, it happens: give the result "part" or an effect with a loss.
+5. A rule fills a gap. It cannot change what the program calculates, a chance or an earlier year. Homes, camps, debts, votes of the people and the end of a war have their own rules, so make no rule about them.
 6. You can keep, change or end a rule only after the Assembly passed a resolution about it. Then you must answer: {"source": number of the resolution, "act": "keep", "change" or "end", "rule": 12, "account": "..."}, with the parts that change.
 
 ### `uses`: in the ruling of an order with the verb `other`, three at most
 
-{"rule": "12" or the name of a new rule, "value": VALUE, "player": name, "change": number, "giver": name, "group": 12, "years": 1, "cost": SIZE}
+{"rule": "12" or the name of a new rule, "value": VALUE, "player": name, "change": number, "giver": name, "years": 1, "cost": SIZE}
 
-1. VALUE is "GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "homes", "share" (of all income that the poorer half gets) or "against" (the people who are against their government).
-2. `change`: a percentage of the value now, with a minus sign for a loss. For "homes" it is the million people of `group` who get a home in the region where they are.
+1. VALUE is "GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "share" (of all income that the poorer half gets) or "against" (the people who are against their government).
+2. `change`: a percentage of the value now, with a minus sign for a loss. The players do not read this number, so do not write it in an `account`.
 3. One use changes a value by {{most_change}}% at most. A player can scrap more of its own force or built land.
-4. `giver`: the player who loses what `player` gets. If nobody loses it, the rule says where it comes from.
-5. `years`: in how many years the change happens. `cost`: what the author of the order pays in each of them.
+4. Nobody gains for free. A gain has a `giver`, or its author pays a `cost`. With no `giver`, a small cost gives {{small_gain}}% at most, a medium one {{medium_gain}}% and a large one {{large_gain}}%. More GDP always needs a `giver`.
+5. `giver`: the player who loses what `player` gets. A player can give only by its own order.
+6. `years`: how long the change lasts. A change of the GDP, energy, CO2, food or the share then ends, and the value goes back. `cost`: what the author of the order pays in each of these years. A use on "against" has one year, and each more use in ten years does less.
 
 ## `stopped`: policies that a new event makes impossible
 
@@ -92,7 +110,7 @@ The size and the region are fixed. Say what the event is, for example a flood, a
 
 {"source": "Europe 1998-1", "into": "institutions", "works" or "matters", "act": "new", "join", "leave", "change" or "end", "name": "...", "entry": "12"}
 
-1. An institution is a body, a doctrine, an office or a rule. A work is something that people built. A matter is something that stays open between players: a debt, an embargo by law, a claim to land or goods, or a dispute.
+1. An institution is a body, a doctrine, an office or a rule. A work is something that people built. A matter is something that stays open between players: an embargo by law, a claim to land or goods, or a dispute.
 2. `source`: the order that makes the change, or the number of an agreement of this year. The author or the parties become the members. One player cannot commit another. The members of a matter are those who hold it. It ends when they all give it up, or when an agreement settles it.
 3. `name`: {{name_words}} words at most. Use the name that the player gave. If it gave none, use a few of its own words.
 4. `entry`: the number of the line in the register, for every act except "new".

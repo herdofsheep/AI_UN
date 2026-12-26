@@ -284,3 +284,55 @@ def test_a_climate_event_is_not_a_port_order():
     delivery = {"delivery": number, "account": "Stopped.", "stopped_by": [str(event.public)]}
     with pytest.raises(InvalidReply, match="cannot stop it"):
         play_year(world, decision={"deliveries": [delivery]})
+
+
+def with_war_inside(**changes):
+    """A war inside America from 1998, with nobody else in trouble."""
+    world = new_world(**changes)
+    play_year(world)
+    war = {"since": 1998, "against": world.players["America"]["against"], "talks": 0, "talked": 0}
+    world.set("players/America/internal_war", war, "a test")
+    world.set("players/America/internal_war_until", 1999, "a test")
+    return world
+
+
+def years_of_war(world, each_year=None) -> int:
+    while world.players["America"]["internal_war_until"] > world.year and world.year < 2030:
+        play_year(world, *(each_year(world) if each_year else ()))
+    return world.year - 1998
+
+
+def test_a_war_inside_a_region_goes_on_until_its_causes_ease():
+    alone = years_of_war(with_war_inside())
+    calm = with_war_inside()
+
+    def content(world):
+        world.set("players/America/against", 25, "a test")
+        return ()
+
+    assert 5 <= alone <= 9  # RULES.md: a war that nobody answers
+    assert years_of_war(calm, content) == 1
+    play_year(calm)
+    assert "The war inside America is over." in public(calm, "war inside")[-1].text
+
+
+def test_real_peace_talks_end_a_war_inside_a_region_sooner():
+    def talks(result):
+        def each_year(world):
+            label = f"America {world.year + 1}-1"
+            effects = [{"kind": "peace inside", "player": "America"}] if result != "words" else []
+            ruling = {"order": label, "happens": True, "account": "They talk.", "result": result, "effects": effects}
+            return {"America": {"actions": [{"verb": "other", "words": "Talk."}]}}, {"rulings": [ruling]}
+
+        return years_of_war(with_war_inside(), each_year)
+
+    full, part, words = map(talks, ("full", "part", "words"))
+    assert full < part < words == years_of_war(with_war_inside())
+
+
+def test_peace_talks_need_a_war():
+    order = {"verb": "other", "words": "Talk."}
+    ruling = {"order": "Asia 1998-1", "happens": True, "account": "a", "effects": [{"kind": "peace inside",
+              "player": "Asia"}]}  # fmt: skip
+    with pytest.raises(InvalidReply, match="there is no war inside Asia"):
+        play_year(new_world(), {"Asia": {"actions": [order]}}, {"rulings": [ruling]})

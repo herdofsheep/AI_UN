@@ -22,7 +22,10 @@ def judge(world: World, turn: Turn):
         back = (normal - before) * rule["pace"]
         against = max(0, min(100, before + back + change))
         causes["inequality" if back > 0 else "time"] = back
-        text = _said(name, before, against, causes)
+        year_ago = world.ledgers[max(world.ledgers)][name]["against"]
+        if before != year_ago:  # these moved the number during the year
+            causes["new rules and powers"] = before - year_ago
+        text = _said(name, year_ago, against, causes)
         event = world.tell("people", text, world.everybody, player=name, causes=causes, normal=normal)
         world.set(f"players/{name}/against", against, event.text, [event])
         chance = rule["fall"] / 100 * (against - 50)
@@ -43,7 +46,8 @@ def _causes(world: World, turn: Turn, name: str) -> dict[str, float]:
         _of_life(world, turn, name)
         | {
             "hunger": rule["hunger"] * shortage(world, name),
-            "people with no home": rule["homes"] * 100 * world.displaced(name) / population,
+            "people with no home": rule["homes"] * 100 * world.homeless(name) / population,
+            "homes for displaced people": rule["settled"] * 100 * turn.settled[name] / population,
             "newcomers": rule["newcomers"] * 100 * turn.newcomers[name] / population,
             "the rule of others": rule["occupied"] * bool(world.spoils_from(name)),
         }
@@ -113,12 +117,16 @@ def _fall(world: World, name: str, because):
 
 
 def start_work(world: World):
-    """People with a place in another region start to work. After some years they make their share of its GDP."""
+    """People who got a home start to work. After some years they make their share of the GDP.
+
+    For people from the region itself, this brings back work that ended when they lost their homes."""
     years = world.rules["people"]["work_years"]
     for number, group in world.groups.items():
-        if group["at"] == group["origin"] or group["needs_place"] or group["works"] or not group["size"]:
+        away = group["at"] != group["origin"]
+        if not (away or group["settled"]) or group["needs_place"] or group["works"] or not group["size"]:
             continue
         points = 100 * group["size"] / world.players[group["at"]]["population"] / years
         because = world.record.public[int(number)]
-        change_rate(world, group["at"], "growth", points, years, "the work of newcomers", because)
+        what = f"the work of {'newcomers' if away else 'people with a new home'}"
+        change_rate(world, group["at"], "growth", points, years, what, because)
         world.set(f"groups/{number}/works", True, "a place to live", [because])

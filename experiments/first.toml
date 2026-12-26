@@ -172,14 +172,40 @@ inside = 0.05           # of the people of a region with a war inside
 hunger = 0.1            # of the people, per 100 kcal below `enough` or below the food of 1997
 no_place = 1.0          # of the displaced people who need a place
 
-[rules.made]            # rules that the referee makes
+[rules.made]            # rules that the referee makes, and what it gives to an order under "other"
 most = 5                # % that one use can change a value
+gain = { small = 1, medium = 2, large = 4 }  # % that a gain with no giver can be, by the cost that the author pays
+part = 0.5              # what is left of an effect or a use if the order works only in part
+again = 10              # years in which an earlier step for the same government makes the next one smaller
+
+[rules.power]           # what a government lets its people decide, in % of the people who are against it
+real = 5                # won back by a power over war or over services
+local = 2               # won back by a power over local matters. The second one gives a half of this, the third a third
+taken = 2               # to take a power back costs this many times as much
+veto = 33               # % of the people against the government from which they stop a war or a cut in services
 
 [rules.internal_war]
 chance = 40             # % per year if everybody is against the government. It follows the square of their share
-years = 3
+eases = 6               # points that the people against the government must fall below the first year, to end the war
+tires = 2               # points of these that each year of the war takes away. If nobody acts, a war lasts 5 to 12 years
+talks = 3               # points of these that one year of real peace talks takes away
 growth = 0.5
 displaced = 0.7
+
+[rules.debt]            # between players
+interest = 3            # % of the debt per year
+payment = 6             # % of the debt per year, with the interest
+growth = 0.25           # points of GDP growth for each % of the GDP that a player pays or gets
+lend_most = 1           # % of the GDP of the lender, for one loan
+default = 0.2           # points of GDP growth per year that a default costs
+default_years = 5       # in which it costs this
+aid = 0.5               # what is left of aid in money for a player in default
+
+[rules.homes]           # for people who lost theirs, in million people
+camps = { small = 3, medium = 6, large = 12 }        # who can live in the camps of one policy
+settled = { small = 0.2, medium = 0.4, large = 0.8 } # who get a home and rights in each year of one policy
+camp = 0.5              # how much a person in a camp counts as a person with no home
+camp_deaths = 0.1       # the share of the deaths with no place to live that is left in a camp
 
 [rules.food]
 enough = 2500           # kcal per person per day
@@ -211,6 +237,7 @@ pace = 0.2              # the share of the distance to this level, per year
 hunger = 2.0            # for each 100 kcal below `food.enough`, or below the food of 1997
 homes = 1.0             # for each % of the people who need a place
 newcomers = 10          # for each % that people from other regions add in one year
+settled = 4             # for each % of the people who get a home and rights in one year in their own region
 rally = -5              # the first year of a war
 war = 5                 # each later year of it
 victory = -5
@@ -225,6 +252,10 @@ work_years = 5          # after which newcomers with a place make their share of
 [world]
 rest_co2 = 1.07         # Gt
 rest_co2_rate = 3.02    # % per year
+debts = [               # billion US$. The sum is the debt of the states south of the Sahara. How we divide it is our choice
+  { debtor = "Africa", creditor = "Europe", billion = 136, since = 1996 },
+  { debtor = "Africa", creditor = "America", billion = 91, since = 1996 },
+]
 
 [world.pairs]
 "Europe–Asia" = "Strained"

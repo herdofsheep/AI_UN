@@ -5,6 +5,7 @@ for each subject, so a new order about the same subject takes the place of the o
 """
 
 from aiun.replies import Aid, Invest, JointProject
+from aiun.rules import debts
 from aiun.rules.ledger import add_effect, change_rate, move_land
 from aiun.rules.turn import Turn, join
 from aiun.world import World
@@ -116,7 +117,8 @@ def carry_out(world: World, turn: Turn, me: str, form, event):
         case Aid():
             what = f"{form.size} aid to {form.to}"
             if form.gift == "money":
-                add_effect(world, form.to, "growth", form.size, years, f"{form.size} aid from {me}", event)
+                part = world.rules["debt"]["aid"] if debts.in_default(world, form.to) else 1
+                add_effect(world, form.to, "growth", form.size, years, f"{form.size} aid from {me}", event, part=part)
         case JointProject():
             what = f"{form.size} share of project #{form.project}"
             _pay(world, turn, str(form.project), me, form.size, event)
@@ -132,7 +134,8 @@ def carry_out(world: World, turn: Turn, me: str, form, event):
                     add_effect(world, me, form.into, form.size, years, what, event)
                     if form.into == "growth":  # its gains go first to those who own more
                         add_effect(world, me, "services", "small", years, what, event, loss=True)
-    # `war.arm` applies armed forces, disarmament and reach. Disarmament gives its cost back as growth.
+    # `people` applies camps and homes, and `war.arm` armed forces, disarmament and reach.
+    # Disarmament gives its cost back as growth.
     gain = getattr(form, "into", None) == "disarmament"
     turn.growth[me].append((size["cost"] if gain else -size["cost"], what, event))
 

@@ -4,7 +4,7 @@ import pytest
 from helpers import InvalidReply, growth, invest, last, new_world, play_year, public
 
 from aiun import dispatch
-from aiun.rules import war
+from aiun.rules import people, war
 
 SURRENDER = {"act": "surrender", "words": "We cannot go on."}
 
@@ -209,3 +209,11 @@ def test_only_a_holder_can_give_up_spoils():
     with pytest.raises(InvalidReply, match="does not hold"):
         item = {"to": "Africa", "act": "give up", "matter": last(world, "spoils"), "words": "w"}
         act(world, "Asia", peace=[item])
+
+
+def test_land_that_goes_to_a_winner_takes_nobody_out_of_a_group():
+    world = new_world()
+    people.displace(world, "Africa", 769, "an attack")
+    war._cede(world, "Africa", "America", {"population": 0.05}, "land", None)
+    assert people.in_no_group(world, "Africa") == 0
+    assert world.players["Africa"]["population"] == pytest.approx(769)

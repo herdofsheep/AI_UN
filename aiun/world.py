@@ -34,18 +34,21 @@ UNITS = {
     "warming": "°C since 1997",
     "strength": "°C per 1,000 Gt of carbon",
     "size": "million people",
+    "camp": "million people",
 }
 LAND = ("forest", "farmland", "built", "other")
 LEDGER = ("population", "GDP", "GDP per person", "poorer income", "quality", "share", "against", "energy", "CO2",
-          "food", "displaced", *LAND, "tribute", "force", "reach", "deaths")  # fmt: skip
+          "food", "displaced", "camps", *LAND, "tribute", "force", "reach", "deaths")  # fmt: skip
 # offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
 # agreements: treaties, trade agreements and ceasefires that all parties accepted.
 READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
 # policies: what a player does each year until it changes. made_rules: the rules that the referee made.
 # uses: each use of such a rule. spoils: what a winner took and still holds.
-# matters: what stays open between players, for example a debt, an embargo or a claim to land.
+# matters: what stays open between players, for example an embargo or a claim to land.
+# debts: what one player owes another one. powers: what the people of a region decide by a vote.
 REGISTERS = ("effects", "offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes",
-             "wars", "groups", "policies", "made_rules", "uses", "spoils", "matters")  # fmt: skip
+             "wars", "groups", "policies", "made_rules", "uses", "spoils", "matters",
+             "debts", "powers")  # fmt: skip
 
 
 class World:
@@ -133,6 +136,15 @@ class World:
         """Million people in this region who still need a place."""
         return sum(g["size"] for g in self.groups.values() if g["at"] == player and g["needs_place"])
 
+    def in_camps(self, player: str) -> float:
+        """Million people in this region who live in a camp. They still need a place."""
+        return sum(g.get("camp", 0) for g in self.groups.values() if g["at"] == player and g["needs_place"])
+
+    def homeless(self, player: str) -> float:
+        """The displaced people, and a person in a camp counts only in part."""
+        camp = self.rules.get("homes", {}).get("camp", 1)  # an older run has no camps
+        return self.displaced(player) - (1 - camp) * self.in_camps(player)
+
     def warheads(self, player: str, reader: str = "all") -> int:
         """The stock that a reader knows of. Weapons that nobody noticed are not in the public number."""
         p = self.players[player]
@@ -156,6 +168,8 @@ class World:
                 return self.quality(player)
             case "displaced":
                 return self.displaced(player)
+            case "camps":
+                return self.in_camps(player)
         return p.get(name.lower())  # a run of the first version has no force, reach, tribute or deaths
 
     def quality(self, player: str) -> float | None:
@@ -166,7 +180,7 @@ class World:
         return (
             rule["income"] * log2(income / rule["poorest"])
             + rule["food"] * (p["food"] - rule["least_food"]) / 100
-            - rule["homes"] * 100 * self.displaced(player) / p["population"]
+            - rule["homes"] * 100 * self.homeless(player) / p["population"]
             - rule["deaths"] * 100 * p["deaths"] / p["population"]
         )
 
@@ -182,13 +196,16 @@ def start(world: World):
         ledger["food_total"] = p["population"] * p["food"] / 1000
         rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "tribute": 0, "deaths": 0,
                 "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
-                "share": p["share"], "against": p["against"], "internal_war_until": 0,
+                "share": p["share"], "against": p["against"], "internal_war_until": 0, "internal_war": None,
                 "anger": 0, "debt_until": 0,
                 "places_per_year": None}  # fmt: skip
         for key, value in {**ledger, **rest}.items():
             world.set(f"players/{name}/{key}", value, "start value")
     for pair, word in setup["world"]["pairs"].items():
         world.set(f"pairs/{pair}", {"word": word, "year": world.year}, "start value")
+    for item in setup["world"]["debts"]:  # `planned` is what is left of a debt if everybody pays as agreed
+        debt = {**item, "planned": item["billion"], "paused_until": 0, "default": None}
+        world.set(f"debts/{item['debtor']} to {item['creditor']}", debt, "start value")
     world.set("rest_co2", setup["world"]["rest_co2"], "start value")
     world.set("warming", 0, "start value")
     world.set("tipping_points", 0, "start value")

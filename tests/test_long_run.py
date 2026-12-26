@@ -80,13 +80,14 @@ def test_every_clash_and_war_leads_back_to_orders(run):
 
 def test_the_script_exercises_all_verbs_and_the_expected_events(run):
     verbs = {event.data["form"]["verb"] for event in found(run, "order")}
-    assert len(verbs) == 10
+    assert len(verbs) == 11
     kinds = {event.kind for event in run.record.events}
     expected = {
         "agreement", "answer", "breach", "clash", "climate event", "declaration", "delivery", "displaced", "entry",
         "leaving", "move", "offer", "policy", "promise", "request", "resolution", "restriction lifted", "vote", "war",
         "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading", "deaths",
         "policy ended", "rule", "spoils", "past", "position", "people", "economy", "fall", "goals", "demands",
+        "debt", "homes", "camps",
     }  # fmt: skip
     assert expected <= kinds
     assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 5)

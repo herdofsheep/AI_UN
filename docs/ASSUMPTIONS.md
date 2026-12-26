@@ -28,7 +28,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | 6 | Inequality decides how angry people are in a normal year (H4) | Peace at home depends on something that no player can see |
 | 7 | One number holds the feelings of all people, and every government knows it exactly (H1, H3) | No government can be wrong about its own people |
 | 8 | The weather hits each region equally hard (E5) | The rich regions pay too much for warming, and the poor regions too little |
-| 9 | An order with a good intention has a good result (J3) | Our world has no unintended harm, except where a rule holds it |
+| 9 | A model can say when a good intention has a bad result (J3) | Our world has less unintended harm than the real one |
 | 10 | The model can forget what happened after 1997 (K3) | The players repeat the real history |
 
 ## A. Who acts
@@ -86,6 +86,9 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | D7 | A promise binds nobody. A broken promise goes in the record and has no other price | Choice | Rule 4 |
 | D8 | Each region has one vote. The 3.6 billion people of Asia count as much as the 770 million of Africa | Choice | Rule 3 |
 | D9 | A resolution compels nobody | Choice | Rule 3 |
+| D10 | In 1997, only Africa has a debt to another player. It owes 60% to Europe and 40% to America | Choice. The sum is data | Rule 12 |
+| D11 | What a debtor pays comes back to the lender as growth. A cancelled debt costs the lender only this | Simple | Rule 12 |
+| D12 | A default costs credit for five years, and nobody uses force to get the money | Choice | Rule 12 |
 
 ## E. Climate and land
 
@@ -137,6 +140,8 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | G6 | People leave only after war, hunger or disaster. Nobody moves for work, study or love | Simple | Rule 8 |
 | G7 | People who lose their home in their own region never find a new one alone. They wait until somebody acts, and some of them die each year | **Side effect** | Rules 8 and 10 |
 | G8 | Nobody dies of an epidemic. The deaths of a normal year stay in the trend | Simple | Rule 10 |
+| G9 | A camp keeps people alive and gives them no work and no rights. It stays for as long as somebody pays | Evidence | Rule 8 |
+| G10 | A home for a displaced person is a decision of the government. It takes many years for millions of people, and money cannot make it faster | Choice | Rule 8 |
 
 ## H. People and their government
 
@@ -157,8 +162,11 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | H13 | A fall is peaceful. It ends the policies, and nobody dies | Side effect | Rule 11 |
 | H14 | The next government has the same character and the same memory, because it is the same model | Choice | [Design](DESIGN.md#a-player-is-a-government) |
 | H15 | Anger makes a war inside a region more likely. The force of the government does not matter | Choice | Rule 6 |
-| H16 | A war inside a region lasts three years and does the same damage everywhere. It ends alone, and nobody wins | Choice | Rule 6 |
+| H16 | A war inside a region ends when fewer people are against the government, when both sides talk, or when they get tired. It does the same damage everywhere, and nobody wins | Choice. The length has evidence | Rule 6 |
 | H17 | Police, censorship and propaganda do nothing by a rule. Crime has no number | Simple | Rules, “Weak points” |
+| H18 | People also turn against the government when it gives homes to displaced people of their own region, but less than for newcomers | Choice | Rules 8 and 11 |
+| H19 | People like to decide, and they always vote no if a third of them are against the government | Choice | Rule 13 |
+| H20 | A government keeps its word about a vote. It can take the power back only in public | Simple | Rule 13 |
 
 ## I. Goals
 
@@ -173,11 +181,12 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 
 | No. | We assume that | Kind | Where |
 | --- | --- | --- | --- |
-| J1 | Chance decides six things only. Most of history comes from decisions | Choice | “What chance decides” |
+| J1 | Chance decides six things only. It starts a war inside a region and never ends one. Most of history comes from decisions | Choice | “What chance decides” |
 | J2 | A model can judge if an order is possible. In the last three runs it refused 1 of 818 orders | Choice | Rule 7 |
-| J3 | A model can judge what a new idea does. In the last three runs it gave 287 effects, and none did harm to the region that got it | **Side effect** | Rule 9 |
+| J3 | A model can judge what a new idea does. In the last three runs it gave 287 effects, and none did harm to the region that got it. Since 26 December 2026, a stricter text and limits in code ask for a cost and a risk. No model has played with them yet | Choice | Rule 9 |
 | J4 | One case makes a rule for all later cases, as in a court | Choice | Rule 9 |
 | J5 | Large events are normal. We tell the referee to use two world wars and the depression as its scale | Choice | Rules, “The referee and the code” |
+| J6 | Nobody gains for free. Each gain by a new idea has a price or a loser | Choice | Rule 9 |
 
 ## K. The players and their past
 
