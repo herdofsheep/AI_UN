@@ -1,1 +1,1 @@
-The history of {{player}} up to {{start_year}} is below. Use it as precedent when something new happens, and decide for yourself what it means.
+Your diary starts long before this simulation. Its first entries come from the governments before you, and you decide what they mean.

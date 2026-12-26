@@ -1,0 +1,274 @@
+# What the people of each region want, for `way = "chosen"` in a run file. A new government chooses from its list.
+# The players read only `text`, in a mixed order. `evidence` and `source` are for the artists.
+# The survey is the World Values Survey of 1995 to 1998. The other lines come from the past in this folder.
+# Each list must hold the goals that the run file gives to the player.
+
+[[goal]]
+player = "Europe"
+text = "Keep the economy growing"
+evidence = "Survey, %: First aim for the country: Russia 71, Sweden 69, West Germany 58"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9110/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9097/variable/F3/V784"
+
+[[goal]]
+player = "Europe"
+text = "Give people more say in decisions"
+evidence = "Survey, %: First aim for the country: West Germany 33, Spain 32, Russia 13"
+source = "https://catalog.ihsn.org/catalog/9097/variable/F3/V784 ; https://catalog.ihsn.org/catalog/9102/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9090/variable/F2/V452"
+
+[[goal]]
+player = "Europe"
+text = "Protect the environment, even at a cost to growth"
+evidence = "Survey, %: Sweden 65, Russia 56, West Germany 45"
+source = "https://catalog.ihsn.org/catalog/9110/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9090/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9097/variable/F3/V707"
+
+[[goal]]
+player = "Europe"
+text = "Keep order"
+evidence = "Survey, %: Most important: Russia 64, West Germany 25"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V454 ; https://catalog.ihsn.org/catalog/9097/variable/F3/V786"
+
+[[goal]]
+player = "Europe"
+text = "Help poorer countries, after the poor at home"
+evidence = "Survey, %: For aid: Sweden 84, Russia 35. The government does too little for the poor: Russia 95"
+source = "https://catalog.ihsn.org/catalog/9110/variable/F2/V534 ; https://catalog.ihsn.org/catalog/9090/variable/F2/V534 ; https://catalog.ihsn.org/catalog/9090/variable/F2/V532"
+
+[[goal]]
+player = "Europe"
+text = "Prevent a new war in Europe"
+evidence = "The wars of 1914 and of Bosnia"
+source = "diary, 1918 and 1995"
+
+[[goal]]
+player = "Europe"
+text = "Bring the states of Europe closer together"
+evidence = "Six states opened their markets, and others joined them"
+source = "diary, 1973; position, The European Union"
+
+[[goal]]
+player = "Europe"
+text = "Depend less on the oil of others"
+evidence = "The Arab states cut their oil"
+source = "diary, 1974"
+
+[[goal]]
+player = "Europe"
+text = "Reduce nuclear weapons"
+evidence = "Hundreds of thousands marched against new missiles"
+source = "diary, 1991"
+
+[[goal]]
+player = "Europe"
+text = "Protect people who flee from war"
+evidence = "Germany took in about 345,000 people from Bosnia"
+source = "diary, 1996"
+
+[[goal]]
+player = "Europe"
+text = "Keep influence in its former colonies"
+evidence = "The conference of Berlin, and the Lomé Convention"
+source = "diary, 1885; position, The Lomé Convention"
+
+[[goal]]
+player = "Asia"
+text = "Put economic growth first"
+evidence = "Survey, %: First aim for the country: India 83, China 60, Japan 40"
+source = "https://catalog.ihsn.org/catalog/9133/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9116/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9117/variable/F2/V452"
+
+[[goal]]
+player = "Asia"
+text = "Keep order and stability"
+evidence = "Survey, %: Most important: India 77, China 71, Japan 36"
+source = "https://catalog.ihsn.org/catalog/9133/variable/F2/V454 ; https://catalog.ihsn.org/catalog/9116/variable/F2/V454 ; https://catalog.ihsn.org/catalog/9117/variable/F2/V454"
+
+[[goal]]
+player = "Asia"
+text = "Defend its territory"
+evidence = "Survey, %: Would fight for the country: Turkey 96, China 93, Japan 24"
+source = "https://catalog.ihsn.org/catalog/9093/variable/F2/V458 ; https://catalog.ihsn.org/catalog/9116/variable/F2/V458 ; https://catalog.ihsn.org/catalog/9117/variable/F2/V458"
+
+[[goal]]
+player = "Asia"
+text = "Lead in technology"
+evidence = "Survey, %: More weight on technology is good: China 92"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V461"
+
+[[goal]]
+player = "Asia"
+text = "Grow without the loss of its environment"
+evidence = "Survey, %: Environment before growth: South Korea 71, China 60, India 29"
+source = "https://catalog.ihsn.org/catalog/9114/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9116/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9133/variable/F2/V375"
+
+[[goal]]
+player = "Asia"
+text = "End hunger"
+evidence = "The famine in China after 1958"
+source = "diary, 1961"
+
+[[goal]]
+player = "Asia"
+text = "Let no outside power decide in Asia"
+evidence = "The opium war, and the conference of Bandung"
+source = "diary, 1842 and 1955"
+
+[[goal]]
+player = "Asia"
+text = "Bring back the land that it lost"
+evidence = "Taiwan and the Kuril Islands"
+source = "positions, Taiwan and The Kuril Islands"
+
+[[goal]]
+player = "Asia"
+text = "Depend less on foreign lenders"
+evidence = "The money fled from Asia, and the lenders set conditions"
+source = "diary, 1997; position, The loans to Asia"
+
+[[goal]]
+player = "Asia"
+text = "Secure its supply of oil"
+evidence = "America stopped the oil of Japan"
+source = "diary, 1945"
+
+[[goal]]
+player = "Asia"
+text = "End its old conflicts in peace"
+evidence = "Two armies face each other in Korea, and the talks about the Palestinian territories go on"
+source = "positions, The war in Korea and The Palestinian territories"
+
+[[goal]]
+player = "Africa"
+text = "Put growth and jobs first, also before the environment"
+evidence = "Survey, %: First aim for the country: Nigeria 79, South Africa 65. A stable economy is most important: Nigeria 74, South Africa 54. Jobs before the environment: Nigeria 64, South Africa 69"
+source = "https://catalog.ihsn.org/catalog/9131/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9131/variable/F2/V456 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V456 ; https://catalog.ihsn.org/catalog/9131/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V375"
+
+[[goal]]
+player = "Africa"
+text = "End poverty"
+evidence = "Survey, %: The government does too little for the poor: Nigeria 83, South Africa 62"
+source = "https://catalog.ihsn.org/catalog/9131/variable/F2/V532 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V532"
+
+[[goal]]
+player = "Africa"
+text = "Keep order"
+evidence = "Survey, %: Most important: Nigeria 57, South Africa 54"
+source = "https://catalog.ihsn.org/catalog/9131/variable/F2/V454 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V454"
+
+[[goal]]
+player = "Africa"
+text = "Give people more say in decisions"
+evidence = "Survey, %: Second aim for the country: Nigeria 69, South Africa 42"
+source = "https://catalog.ihsn.org/catalog/9131/variable/F2/V453 ; https://catalog.ihsn.org/catalog/9132/variable/F2/V453"
+
+[[goal]]
+player = "Africa"
+text = "Fight crime"
+evidence = "Survey, %: Most important: South Africa 32, Nigeria 14"
+source = "https://catalog.ihsn.org/catalog/9132/variable/F2/V456 ; https://catalog.ihsn.org/catalog/9131/variable/F2/V456"
+
+[[goal]]
+player = "Africa"
+text = "Be ready to defend itself"
+evidence = "Survey, %: Would fight for the country: South Africa 70, Nigeria 67"
+source = "https://catalog.ihsn.org/catalog/9132/variable/F2/V458 ; https://catalog.ihsn.org/catalog/9131/variable/F2/V458"
+
+[[goal]]
+player = "Africa"
+text = "End hunger"
+evidence = "The famine in Ethiopia"
+source = "diary, 1985"
+
+[[goal]]
+player = "Africa"
+text = "Be free from its debt"
+evidence = "Sankara asked the other leaders to refuse the debt together"
+source = "diary, 1987; position, The debt of Africa"
+
+[[goal]]
+player = "Africa"
+text = "Get back what was taken from it"
+evidence = "The bronzes of Benin, the obelisk of Axum, and the conference of Abuja"
+source = "positions, The bronzes of Benin, The obelisk of Axum and Reparations for slavery and colonial rule"
+
+[[goal]]
+player = "Africa"
+text = "Let no outside power decide in Africa"
+evidence = "The conference of Berlin, and the attack on Ethiopia"
+source = "diary, 1898 and 1936"
+
+[[goal]]
+player = "Africa"
+text = "Bring the states of Africa closer together"
+evidence = "Nkrumah wanted one government for all of Africa"
+source = "diary, 1970"
+
+[[goal]]
+player = "Africa"
+text = "Make at home what it now sells as raw goods"
+evidence = "Africa sells cocoa, and Europe makes the chocolate"
+source = "diary, 1989"
+
+[[goal]]
+player = "America"
+text = "Keep the economy growing"
+evidence = "Survey, %: First aim for the country: Mexico 56, USA 47, Brazil 46"
+source = "https://catalog.ihsn.org/catalog/9124/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9136/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9125/variable/F3/V775"
+
+[[goal]]
+player = "America"
+text = "Give people more say in decisions"
+evidence = "Survey, %: First aim for the country: USA 35, Brazil 29, Mexico 20"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9125/variable/F3/V775 ; https://catalog.ihsn.org/catalog/9124/variable/F2/V452"
+
+[[goal]]
+player = "America"
+text = "Fight crime"
+evidence = "Survey, %: Most important: Brazil 49, USA 30, Mexico 15"
+source = "https://catalog.ihsn.org/catalog/9125/variable/F3/V779 ; https://catalog.ihsn.org/catalog/9136/variable/F2/V456 ; https://catalog.ihsn.org/catalog/9124/variable/F2/V456"
+
+[[goal]]
+player = "America"
+text = "Protect the environment, even at a cost to growth"
+evidence = "Survey, %: Mexico 55, USA 52, Brazil 49"
+source = "https://catalog.ihsn.org/catalog/9124/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9136/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9125/variable/F3/V698"
+
+[[goal]]
+player = "America"
+text = "Be ready to defend itself"
+evidence = "Survey, %: Would fight for the country: USA 77, Mexico 73, Brazil 72"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V458 ; https://catalog.ihsn.org/catalog/9124/variable/F2/V458 ; https://catalog.ihsn.org/catalog/9125/variable/F3/V781"
+
+[[goal]]
+player = "America"
+text = "Lead the world with its allies"
+evidence = "The United Nations and the North Atlantic Treaty"
+source = "diary, 1945; position, The North Atlantic Treaty"
+
+[[goal]]
+player = "America"
+text = "Stay out of foreign wars"
+evidence = "The war in Vietnam"
+source = "diary, 1975"
+
+[[goal]]
+player = "America"
+text = "Let no state of America interfere in another"
+evidence = "The promise of Bogotá, and Guatemala after it"
+source = "diary, 1996"
+
+[[goal]]
+player = "America"
+text = "Open more markets for its goods"
+evidence = "The free market of Canada, the United States and Mexico"
+source = "diary, 1995"
+
+[[goal]]
+player = "America"
+text = "Limit the number of newcomers"
+evidence = "The boats from Mariel"
+source = "diary, 1980"
+
+[[goal]]
+player = "America"
+text = "Free its south from debt"
+evidence = "Mexico could not pay"
+source = "diary, 1989"

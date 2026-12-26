@@ -5,7 +5,7 @@ for each subject, so a new order about the same subject takes the place of the o
 """
 
 from aiun.replies import Aid, Invest, JointProject
-from aiun.rules.ledger import add_effect, move_land
+from aiun.rules.ledger import add_effect, change_rate, move_land
 from aiun.rules.turn import Turn, join
 from aiun.world import World
 
@@ -18,6 +18,8 @@ def is_policy(form) -> bool:
             return not form.once
         case JointProject():
             return form.project is not None
+        case Invest(into="relief"):
+            return False
     return isinstance(form, Invest)
 
 
@@ -126,11 +128,21 @@ def carry_out(world: World, turn: Turn, me: str, form, event):
                 case "networks":
                     add_effect(world, me, "growth", form.size, years, what, event)
                     add_effect(world, me, "efficiency", "small", years, what, event, loss=True)
-                case "growth" | "efficiency" | "clean energy":
+                case "growth" | "efficiency" | "clean energy" | "services":
                     add_effect(world, me, form.into, form.size, years, what, event)
+                    if form.into == "growth":  # its gains go first to those who own more
+                        add_effect(world, me, "services", "small", years, what, event, loss=True)
     # `war.arm` applies armed forces, disarmament and reach. Disarmament gives its cost back as growth.
     gain = getattr(form, "into", None) == "disarmament"
     turn.growth[me].append((size["cost"] if gain else -size["cost"], what, event))
+
+
+def relieve(world: World, turn: Turn, me: str, form, event):
+    """Help for the people in a bad year, one time. It is outside the budget, and the debt costs growth for years."""
+    rule = world.rules["relief"]
+    turn.relief[me], years = rule["cost"][form.size], rule["years"]
+    change_rate(world, me, "growth", -turn.relief[me] / years, years, f"the debt of {form.size} relief", event)
+    world.set(f"players/{me}/debt_until", world.year + years, "the debt of relief", [event])
 
 
 def size_of(world: World, me: str, into: str, value: str) -> float:

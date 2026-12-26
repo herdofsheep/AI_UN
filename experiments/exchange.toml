@@ -1,0 +1,55 @@
+# Europe and Africa change places: each starts with the numbers of the other one.
+# Names, diaries, goals, agreements and open matters stay. Compare the orders with the orders of a run from test.toml.
+# If they follow the name, history decides. If they follow the numbers, position decides.
+base = "test.toml"
+name = "exchange"
+
+[players.Europe]      # the numbers of Africa in first.toml
+population = 770
+gdp = 1.13
+energy = 2.86
+co2 = 0.9
+food = 2350
+refugees = 3.7
+migrants = 16.7
+forest = 26
+farmland = 36
+built = 0.1
+force = 13
+reach = 0.05
+warheads = 0
+share = 7.9
+against = 44
+
+[players.Europe.rates]
+population = 2.66
+growth = -0.22
+energy = -0.17
+carbon = 0.51
+food = 0.54
+share = 0.3
+
+[players.Africa]      # the numbers of Europe in first.toml
+population = 730
+gdp = 13.98
+energy = 29.54
+co2 = 6.27
+food = 3170
+refugees = 1.5
+migrants = 56.5
+forest = 45
+farmland = 22
+built = 0.6
+force = 203
+reach = 0.4
+warheads = 16100
+share = 15.6
+against = 27
+
+[players.Africa.rates]
+population = 0.2
+growth = 2
+energy = -2.13
+carbon = -0.9
+food = -0.08
+share = -1.71

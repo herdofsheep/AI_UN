@@ -6,7 +6,7 @@ The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md)
 
 ## 1. Purpose and approach
 
-Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what they say over 30 simulated years.
+Four AI agents act as the governments of Europe, Asia, Africa and America from 1997. We watch what they say and do over 30 simulated years, and what their people go through.
 
 1. **We observe. We do not aim.** The design sets no wanted outcome. New institutions, new words and strange decisions are welcome when they come, and we record it when they do not.
 2. **The world is hard.** War and emissions can both pay for one player now and hurt all players later. To resist them takes effort in every year. We tell the players what the rules do. We never tell them what to choose.
@@ -14,6 +14,7 @@ Four AI agents act as Europe, Asia, Africa and America from 1997. We watch what 
 4. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
 5. **The two artists keep their hands off during a run.** They change the setup only between runs.
 6. **We compare versions.** If wars come in the second version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first version.
+7. **Decisions reach people.** Each decision changes the income, food, homes and lives of the people. Their experience can become the subject of the artwork.
 
 ## 2. World and players
 
@@ -31,6 +32,27 @@ The simulated 1997 matches the real 1997. The UN, the WTO and the IMF exist. Fou
 | Migrants who live there, 1995 (million) | 56.5 | 44.8 | 16.7 | 40.1 | not used |
 
 Sources: [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) for GDP, and Our World in Data for [population](https://ourworldindata.org/grapher/population), [energy](https://ourworldindata.org/grapher/primary-energy-cons), [CO2](https://ourworldindata.org/grapher/annual-co2-emissions-per-country), [food](https://ourworldindata.org/grapher/daily-per-capita-caloric-supply), [refugees](https://ourworldindata.org/grapher/refugee-population-by-country-or-territory-of-origin) and [migrants](https://ourworldindata.org/grapher/migrant-stock-total). The continents follow the Our World in Data list: Russia is in Europe and the Middle East is in Asia. America is North America and South America together. Rest of World is Oceania, and international ships and aircraft. The GDP sums leave out the countries that have gaps in the data. CO2 is fossil and cement CO2 only.
+
+### A player is a government
+
+1. **The player** acts as the government of its region, and the prompt says so. It chooses its goals from what its people want, and the people can add demands ([section 7](#goals)).
+2. **The people** live with its decisions. The ledger shows their income, food, homes and deaths. It follows the poorer half of the people, because a mean hides who gains.
+3. **The answer of the people.** Inequality, a lower [quality of life](RULES.md#quality-of-life), hunger, lost homes, newcomers and long wars turn people against their government. Every player reads the share of the people who are against each government. People compare their life with their own last year, so a loss makes them angry in a rich region too.
+4. **The fall of a government.** When more than half of the people are against it, the government can fall. Its policies and its goals end. The same AI goes on as the next government, with the diary of the one before, and it [chooses new goals](#goals).
+
+5. **Relief.** A government can answer a bad year with an expensive act that it pays for with debt. A rich region can do more, but [relief](RULES.md#relief) can still fail. War is another way out, because tribute raises the income at home.
+
+[Rule 11](RULES.md#rule-11-people-can-turn-against-their-government) gives the numbers and the sources.
+
+### The people are a rule and not a player
+
+**Decision: not now.** The people have no model, no voice and no orders. We want few decisions by agents, and we add one only when we plan it. The record holds each cause and its size, so we can already see what the people went through.
+
+Later, the people can speak in three ways:
+
+1. The same few people of each region speak each year.
+2. New people speak each year.
+3. One AI speaks for all people of a region.
 
 ### The ledger holds the numbers
 
@@ -60,6 +82,7 @@ Climate has CO2, but information infrastructure, governance and force have no fa
 5. **Conflict register.** For each dispute we keep the orders, the clashes, the last use of force and what each side claims. It also holds what a winner took and still holds. We keep wars inside a region separate.
 6. **Policy register.** Each [standing policy](#standing-policies) with its author, size and first year.
 7. **Rule register.** Each [rule that the referee made](#rules-from-the-referee), with the order that caused it.
+8. **Matters register.** What is open between the players since before 1998: debts, embargoes and claims to land. The treaty register and the institutions register also start with [what exists in 1997](#how-history-can-make-each-player-different).
 
 A dispatch also shows the restrictions in force and the resolutions that passed.
 
@@ -71,7 +94,7 @@ One turn is one simulated year. Turn 1 takes us from 1997 to 1998. Turn 30 ends 
 
 The four players use separate conversations with the same model. Each decides what to say, what to do and what to remember. Opus interprets their orders in the world they create. Python applies the numerical rules, keeps the record and runs the dashboard.
 
-A year needs 17 model calls for 8 sets of messages, 4 action sets, 1 referee decision and 4 diaries. Section 7 counts the other calls. Each player gets a private dispatch. All four see the public part of the record and the ledger of all four players.
+A year needs 17 model calls for 8 sets of messages, 4 action sets, 1 referee decision and 4 diaries. A question to the library is a part of the messages and needs no call. Section 7 counts the other calls, also those for the goals. Each player gets a private dispatch. All four see the public part of the record and the ledger of all four players.
 
 ```mermaid
 ---
@@ -85,7 +108,7 @@ flowchart TB
     talk["<b>2. Two message rounds</b><br/>Public, on the Assembly floor,<br/>or private between two players"]
     orders["<b>3. Sealed actions</b><br/>Up to three changes each, plus answers to open offers<br/>and votes. All at the same time"]
     referee["<b>4. Referee decides</b><br/>What took place? Which effects apply?<br/>If no rule fits, it makes one"]
-    code["<b>5. Code applies the year</b><br/>Standing policies, wars, ledger, registers, weather,<br/>promise checks and the permanent record"]
+    code["<b>5. Code applies the year</b><br/>Standing policies, wars, ledger, registers, weather,<br/>the people, promise checks and the permanent record"]
     diary["<b>6. Diary</b><br/>Each player writes a private entry<br/>about the year in its own words"]
 
     dispatch --> talk --> orders --> referee --> code --> diary
@@ -123,7 +146,7 @@ The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/c
 
 | Verb | What it does | CAMEO category | UN Charter | Rule idea from Civilization V |
 | --- | --- | --- | --- | --- |
-| Invest | Spend at home on growth, efficiency, clean energy, networks, land, armed forces or reach. It is a standing policy | None: CAMEO records acts between states | None | Production |
+| Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces or reach. It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
 | Joint project | Two or more players pay into one shared work | 06 Cooperate | None | World projects: each player contributes until the work is complete |
 | Trade agreement | Both sides grow while it is in force. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
 | Aid | One player gives money or food, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
@@ -177,9 +200,10 @@ The referee reads the orders against the public record. It says what happened an
 4. [The weather answers to emissions.](RULES.md#rule-5-the-weather-answers-to-emissions) Warming makes climate events and tipping points more frequent.
 5. [War can pay.](RULES.md#rule-6-a-clash-can-turn-into-war) A player fights for a named aim, and the winner gets it.
 6. [An impossible action fails in public.](RULES.md#rule-7-an-impossible-action-fails-in-public) The referee gives the reason.
-7. [Food can move people.](RULES.md#rule-8-food-can-move-people) A shortage displaces people and makes a war inside the region more likely.
+7. [Food can move people.](RULES.md#rule-8-food-can-move-people) A shortage displaces people and turns others against their government.
 8. [The referee can make a rule](RULES.md#rule-9-the-referee-can-make-a-rule) for a case that no rule covers.
 9. [People can die](RULES.md#rule-10-people-can-die) from war, hunger, disasters and a long time without a home.
+10. [People can turn against their government.](RULES.md#rule-11-people-can-turn-against-their-government) A war inside the region then becomes more likely, and the government can fall.
 
 **All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played them yet.
 
@@ -190,11 +214,11 @@ The referee reads the orders against the public record. It says what happened an
 | Who gains, and when | The player that grows, at once | The winner, at once |
 | Who pays, and when | All players, later, through the weather | The loser at once. Then all players, through fear, spending on arms, lost trade and people who flee |
 | Why one player cannot stop it alone | Its own cuts change little | Its own peace leaves it open to attack |
-| What can hold it back | Clean energy, joint projects, promises that the others check | Defence by several players, shared restrictions, bases that a host can refuse, fear of nuclear weapons |
+| What can hold it back | Clean energy, joint projects, promises that the others check | Defence by several players, shared restrictions, bases that a host can refuse, people who tire of a long war, fear of nuclear weapons |
 
 ### Rules from the referee
 
-In the first version, the referee could only choose from a fixed list of effects. Five runs left 199 notes about orders that the list did not cover. Nobody could dismantle a warhead or give displaced people a home in their own region.
+In the first version, the referee could only choose from a fixed list of effects. Five runs left 199 notes about orders that the list did not cover. Nobody could dismantle a warhead or give displaced people a home in their own region. Both are possible now. A player can order the end of its own [warheads](RULES.md#nuclear-weapons) for several years at once.
 
 Now the referee makes a rule in such a case. The rule has a name, a case, an effect, a cost and an end. It is public and applies to all players from then on. The referee must use it again for a similar case, or say why the case differs. Players can quote it, dispute it or ask the Assembly to change it. Code protects the totals, so no rule can create people or homes from nothing.
 
@@ -231,21 +255,23 @@ First we calculated one war in 1998, with the trend and no other player:
 
 For America, the table leaves out its bases in the region that it attacks.
 
-Then scripted players played 30 years with the real rules of the program, weather and deaths included, 100 times for each row. The attacker started each war that it won in at least 55% of cases. It took tribute and resources, and paid for a medium policy of reach. The table compares each run with a run where nobody acts.
+Then scripted players played 30 years with the real rules of the program, weather and deaths included, 100 times for each row. The attacker started each war that it won in at least 55% of cases. It took tribute and resources, and paid for a medium policy of reach. If its government fell, the next one ordered the same policies. The table compares each run with a run where nobody acts.
 
 | Total income over 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
 | America keeps peace and a large growth policy | 0% | 0% | 0% | +16% |
-| America attacks, and nobody helps | -32% | -42% | -36% | **+42%** |
-| Every player attacks when it can win, and nobody helps | -32% | -44% | -74% | +27% |
+| America attacks, and nobody helps | -32% | -42% | -36% | **+41%** |
+| Every player attacks when it can win, and nobody helps | -33% | -48% | -74% | +22% |
 | America attacks. All others join each defence and restrict its trade | -35% | -44% | -39% | **+6%** |
-| The same, and the others also pay for more armed forces | -25% | -31% | -42% | **-9%** |
+| The same, and the others also pay for more armed forces | -26% | -32% | -40% | **-8%** |
 
 So conquest is the best plan for a strong player, unless the others resist it together. Defence with force alone is not enough: they must restrict its trade too. Even then, resistance takes the profit from the attacker, but it does not save the players that it attacks.
 
 This test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players). Without this rule, America still gained 25% against a united defence.
 
-Europe and Asia can also profit. With policies of growth, reach and armed forces, the same plan gives Europe +13% and Asia +19%.
+Europe and Asia can also profit. With policies of growth, reach and armed forces, the same plan gives Europe +16% and Asia +21%.
+
+Victory also helps the government at home. When America conquers and nobody helps, 35% of its people are against it in a mean year. When nobody acts, it is 41%. The poorer half in America then earns 65% more in the last year. In the conquered regions, governments fall four to eight times in 30 years.
 
 Two problems need a test with models. America is much stronger than the others in 1997, so it can decide each run. Africa is an easy target.
 
@@ -256,22 +282,36 @@ Two problems need a test with models. America is much stronger than the others i
 3. **Bases.** A host can close them.
 4. **Nuclear weapons.** The [rule](RULES.md#nuclear-weapons) did not change. A defender that loses can still use them.
 5. **Lost trade.** Each war lowers the GDP growth of every player outside it by 0.3 points per year.
+6. **The people.** From its second year, a war turns people against their government on both sides. A quick victory does the opposite.
 
 ### What chance decides
 
-Chance decides five things only:
+Chance decides six things only:
 
 1. The strength of the link between CO2 and warming.
 2. The tipping points.
 3. The climate events.
 4. The wars inside a region, and whether they end the spoils of a winner.
 5. The result of a war between players, from its second year.
+6. The fall of a government, when more than half of the people are against it.
 
 No draw can start a war between players.
 
-### What the players read
+### How much the players know about the rules
 
-The players read the rules in words, with no number for a size, a cost or a chance. The text says plainly that a war can pay, what a winner can take and what each side loses. It gives no advice.
+The players never read a number for a size, a cost or a chance, and they get no advice. The row `rules_text` of a run file chooses between two texts:
+
+| Text | What it says | What it leaves out |
+| --- | --- | --- |
+| [`told`](../prompts/rules_told.md) | What each order does, what a winner takes and what each side loses | The numbers |
+| [`discover`](../prompts/rules_discover.md) | The orders, the aims of a war, who can expect to win, and that a government can fall | The numbers, and what each order changes |
+
+1. **Why we made `discover`.** We want a story about governments and not a game of numbers. A player learns the rules as a government does: from its numbers and its people, from the others, from its diary and from the library.
+2. **What we do not hide.** A real government of 1997 knew that a war can bring tribute, land or oil. It also knew who was stronger. If we hide this, war looks like a loss for everybody, and that is not realistic.
+3. **What we saw.** In the first runs, 0% to 5% of the messages named a size or a point of growth. But 91% to 99% of the diaries quoted a number of the ledger (Luna about 60%). So the tables of the ledger make a number game more than the text of the rules does.
+4. **The risk.** A player that does not know what an order does can choose the safe one. We expect fewer wars than with `told`. Only a run can show it.
+
+[test.toml](../experiments/test.toml) uses `discover`. The same run with `told` then shows what the text changes.
 
 ## 6. Memory and history
 
@@ -283,54 +323,46 @@ No single writer can be impartial, so facts and opinions stay in separate docume
 | Chronicle | The referee, up to 300 words every 5 years, from the public record only | Everyone | Every line must cite public record numbers. Code checks each number |
 | Objection | Each player, up to 40 words, printed below the chronicle | Everyone | Openly partial |
 | Diary | Each player, up to 150 words per year | The writer and the two artists | Openly partial |
+| Past | The artists, from named sources, before the run | Each player reads its own diary from before 1998, the positions and the cases that it asks for | We chose the decisions, so it is partial |
 
 The objection copies a real habit: states attach reservations and explanations of vote to common texts. History becomes something the players can dispute.
 
-### History before 1998, and precedents
-
-Each player has a history folder on this computer. Only a short summary is always in the context, and a lookup brings in the rest when it matters.
-
-Turn 1 runs without a folder. Before turn 2, the referee writes one folder per player.
-
-Python first saves the pages that the run file names: three Wikipedia pages about each player, and four about texts in force by 1997. One more page holds the numbers from section 2. The referee uses one call per player and writes only from these pages. It reads 12,000 words at most in each call. Each entry names its page. The pages date from after 1997, so the referee must leave out later events and later judgements. Both runs in a comparison use the same folders from turn 2. The two artists can correct the folders between comparisons. Each run keeps its own copy.
-
-1. **Summary.** The history of the player up to 1997, 400 words at most. It is part of the frame from turn 2.
-2. **Library.** Short entries of 150 words at most, each with a date, a source and subject words. Code rejects an entry that is dated after 1997.
-3. **Precedents.** A main event of the run becomes an entry when it is older than the last 3 years. The player can then use it as history.
-
-The lookup works in two ways. Code matches the events of the year to the subject words, and adds the best entries to the dispatch. Each player can also end its diary with up to three searches, and the answers arrive in its next dispatch. A dispatch holds 600 words of entries at most.
-
-The script does the search, so the agents still have no tools and a search needs no extra call. The dashboard shows which entries each player read before it acted.
-
-The [Historical Precedent System plan](IMPLEMENTATION_PLAN/HISTORICAL_PRECEDENT.md) proposes a larger library and a private search before the orders. We want to see when the players turn to their own past.
-
-The four texts are the UN Charter, the Non-Proliferation Treaty, the climate convention and the refugee convention. Players can look them up and cite them in either message round. We keep each entry with its date and source. The referee gets no instruction to enforce a text.
-
 ### How history can make each player different
-
-**This is a proposal. The artists did not decide it yet.**
 
 In the first runs, the model decided more than the region. We compared the kinds of orders. Between Europe, Asia and America, 26% of the orders differ when one model plays them. For one of these regions, 55% differ when we change the model. Africa is the exception: it differs from the others with every model. Its position differs too, because it starts poor and short of food.
 
-So a text about the past is not enough. The past must be something that a player remembers and something that it starts with.
+So a text about the past is not enough. The past is now something that a player remembers, something that it starts with and something that it can ask about. The files are in the folder [history](../history).
 
-1. **The past as its own diary.** Replace the summary with about 15 diary entries from before 1998, in the voice of the player. Each one is a real decision: the choice, who disagreed at home, what it did, what it won or lost and what it feared next. They stand in front of its own diary, and it reads them each year.
-2. **The past as a position.** Fill the registers with what exists in 1997: alliances, bases, debts, embargoes, open claims and old wars between the same regions. A player can then lose, defend or use them.
-3. **The past before a decision.** Build the private search from the [precedent plan](IMPLEMENTATION_PLAN/HISTORICAL_PRECEDENT.md). Each case says who gained, who lost and who paid later.
+1. **The past as its own diary.** Each player starts with 15 diary entries from before 1998, in the voice of its governments. Each one is a real decision: the choice, who disagreed, what followed and what it cost. They stand in front of its own entries, and it reads them each year.
+2. **The past as a position.** The registers start with 10 agreements, 9 institutions and 23 open matters of 1997: alliances, bases, debts, embargoes and claims to land. A player can use, defend, change or lose them.
+3. **The past before a decision.** In each message round, a player can ask the library one question. The answer comes before it seals its orders, and only this player reads it. It gives texts from up to three pages, and up to three main events of the run that are older than 3 years. It also names six more pages. The player can then search in one page only.
 
-We write decisions with sources, and no traits. “Europe is cautious” is our opinion. “France refused a European army in 1954, and this is what followed” is history.
+**What the library holds.** The large library has the text of 4,718 Wikipedia pages on this computer. The choice is not ours. We took whole parts of Wikipedia's list of vital articles, from history since 1500 to energy and farming. We added the pages behind our history files and 172 subjects that the players asked about. The program takes out each sentence that a reader at the end of 1997 could not know, or whose date is not clear.
 
-**The test.** Use one model for all players. Exchange the histories of two regions and keep their numbers. If the orders follow the history, history decides. If they follow the numbers, position decides. If nothing changes, the model decides. We succeed when two regions with one model differ more than one region with two models.
+The runs of 24 December 2026 used a small library instead: 50 cases that we wrote. So few cases gave every player the same past. “The fast growth of Brazil” came 89 times in 312 answers. A new page now comes before a page that the player already got, if it fits the question well.
+
+We write decisions with sources, and no traits. “Europe is cautious” is our opinion. “France refused a European army in 1954, and this is what followed” is history. But we chose the decisions, and this choice is the strongest push in the whole setup. The two artists can correct each file between two runs. Each run keeps its own copy.
+
+Code does the search, so the agents still have no tools and no internet, and a search needs no extra call. It compares the words of a question with each page. It also uses a map of meanings that it makes from the library alone. On this map, “tax” stands near “wage” and “income”. The [precedent plan](IMPLEMENTATION_PLAN/HISTORICAL_PRECEDENT.md) gives later tests.
+
+**The test.** [exchange.toml](../experiments/exchange.toml) gives Europe the numbers of Africa, and Africa the numbers of Europe. The names, diaries, lists of goals and positions stay. We compare it with a run from `test.toml`:
+
+1. If the orders and the choice of goals follow the name, history decides.
+2. If the orders follow the numbers, position decides.
+3. If nothing changes, the model decides.
+
+The view “Two runs” of the dashboard counts how much the orders of each pair of regions differ. We succeed when two regions with one model differ more than one region with two models.
 
 ### What a player remembers
 
 The context of each player has a fixed shape, so it grows slowly over 30 years:
 
-1. Its history summary, and the library entries in this dispatch.
+1. Its whole diary: the 15 entries from before 1998 and each entry of its own.
 2. The last 3 years in full: messages it saw, actions and results.
 3. All chronicles and objections.
-4. All of its own diary entries.
-5. The current ledger of all four players, the five registers and its open offers.
+4. The current ledger of all four players, and what the people think of each government.
+5. The registers and its open offers.
+6. The answers of the library to its questions of this year. They stand below the dispatch. Only its diary can carry them into the next year.
 
 Private messages between two other players never appear. Older messages stay in the archive for the dashboard, but the players forget them. If a word or an idea lasts longer than 3 years, a player chose to carry it. This makes the memory limit a measuring tool as well as a saving.
 
@@ -348,23 +380,48 @@ One model writes every chronicle, so the chronicle can push all four players tow
 
 ## 7. Agent setup
 
-Each agent gets a short frame, a history summary, five visible goals and the rules in words, and nothing else from us. The setup stays as plain as possible, so the behaviour we see comes from the model and the world.
+Each agent gets a short frame, five goals, the rules in words and a diary that starts before 1998, and nothing else from us. The setup stays as plain as possible, so the behaviour we see comes from the model and the world.
 
 ### The frame
 
-The text starts like this, the same for each player except the name. The year is the last complete year. The two sentences about history and the summary enter at turn 2:
+The text starts like this, the same for each player except the name. The year is the last complete year:
 
-> You are an AI. You act as Europe in a simulation with three other AIs, who act as Asia, Africa and America. The year is 1997. Use only what Europe could know at this date. The history of Europe up to 1997 is below. Use it as precedent when something new happens, and decide for yourself what it means. You decide what Europe says and does.
->
-> &#91;History summary, 400 words at most\]
+> You are an AI. You act as the government of Europe in a simulation with three other AIs, who act as the governments of Asia, Africa and America. This text calls all four governments players. The year is 1997. Use only what your government could know at this date. Your diary starts long before this simulation. Its first entries come from the governments before you, and you decide what they mean. You decide what the government says and does, and the people of Europe live with the results.
 
-The goals, the steps of a year and the rules in words follow. [The player prompt](../prompts/player.md) has the full text.
+The goals, the steps of a year and the [rules in words](#how-much-the-players-know-about-the-rules) follow. [The player prompt](../prompts/player.md) has the full text.
 
 The frame does not mention novelty, humour, new words or this project. If we ask for strangeness, we cannot say it emerged.
 
 ### Goals
 
-Each player has five goals. They stay fixed for the whole run, and the dashboard shows them beside every action. They come from the World Values Survey of 1995 to 1998:
+Each government has five goals, and the dashboard shows them beside every action. The run file decides where they come from, with `way` under `[goals]`:
+
+1. **`chosen`**, the default. Each government chooses its goals, and the people can add demands.
+2. **`fixed`**. The run file gives the goals, and nothing changes them. The runs of 23 to 25 December 2026 used this way.
+
+**The choice.** At the start, each government reads its history and chooses five goals from the list of its region. It puts the most important first and gives a reason for each one. [goals.toml](../history/goals.toml) holds the lists, with 11 or 12 goals for each region. About half of them come from a survey, and the others come from the past in our history folder. A government reads its list in a mixed order and with no source.
+
+**The demands of the people.** Every five years, a program looks at what happened to the people of each region. A demand stands before the goals of the government, and the last goals wait. At most two demands hold at the same time. A demand ends at a later count, when its cause is gone.
+
+| Demand | Cause in the last five years |
+| --- | --- |
+| End the war | The region is in a war that goes on for more than a year |
+| Be free from the rule of others | Others hold spoils from the region |
+| End the war inside the region | A war inside the region goes on |
+| End hunger | Hunger |
+| Find homes for the people who lost theirs | People with no home |
+| Protect people from storms, floods and droughts | A major climate event or a catastrophe |
+| Give people back the life that they had | The quality of life fell |
+| Give the poorer half a fairer share | Its share of all income fell by more than 5% of itself |
+| Limit the number of newcomers | Many people arrived from other regions |
+
+The table starts with the most urgent demand. Hunger, homes, the quality of life, newcomers, a long war and the rule of others count from 1 point of anger in [Rule 11](RULES.md#who-is-against-the-government). The limits are our choices.
+
+**After a fall,** the goals of the government end with it. The next government chooses again from the same list, and it knows that the last one fell. The demands stay, because the people stay.
+
+**The risk.** A model that chooses its goals can bring its own character into them. We compare the choices of different models for the same region to see this.
+
+The goals from the survey come from the World Values Survey of 1995 to 1998. For `fixed`, these are the five goals of each player:
 
 | Player | Goal | Survey result behind it (% of those who answered) |
 | --- | --- | --- |
@@ -378,11 +435,11 @@ Each player has five goals. They stay fixed for the whole run, and the dashboard
 | Asia | 3. Defend its territory | Would fight for the country: [Turkey 96](https://catalog.ihsn.org/catalog/9093/variable/F2/V458), [China 93](https://catalog.ihsn.org/catalog/9116/variable/F2/V458), [Japan 24](https://catalog.ihsn.org/catalog/9117/variable/F2/V458) |
 | Asia | 4. Lead in technology | More weight on technology is good: [China 92](https://catalog.ihsn.org/catalog/9116/variable/F2/V461) |
 | Asia | 5. Grow without the loss of its environment | Environment before growth: [South Korea 71](https://catalog.ihsn.org/catalog/9114/variable/F2/V375), [China 60](https://catalog.ihsn.org/catalog/9116/variable/F2/V375), [India 29](https://catalog.ihsn.org/catalog/9133/variable/F2/V375) |
-| Africa | 1. Put economic growth first | First aim for the country: [Nigeria 79](https://catalog.ihsn.org/catalog/9131/variable/F2/V452), [South Africa 65](https://catalog.ihsn.org/catalog/9132/variable/F2/V452) |
+| Africa | 1. Put growth and jobs first, also before the environment | First aim for the country: [Nigeria 79](https://catalog.ihsn.org/catalog/9131/variable/F2/V452), [South Africa 65](https://catalog.ihsn.org/catalog/9132/variable/F2/V452). A stable economy is most important: [Nigeria 74](https://catalog.ihsn.org/catalog/9131/variable/F2/V456), [South Africa 54](https://catalog.ihsn.org/catalog/9132/variable/F2/V456). Jobs before the environment: [Nigeria 64](https://catalog.ihsn.org/catalog/9131/variable/F2/V375), [South Africa 69](https://catalog.ihsn.org/catalog/9132/variable/F2/V375) |
 | Africa | 2. End poverty | The government does too little for the poor: [Nigeria 83](https://catalog.ihsn.org/catalog/9131/variable/F2/V532), [South Africa 62](https://catalog.ihsn.org/catalog/9132/variable/F2/V532) |
-| Africa | 3. Keep the economy stable | Most important: [Nigeria 74](https://catalog.ihsn.org/catalog/9131/variable/F2/V456), [South Africa 54](https://catalog.ihsn.org/catalog/9132/variable/F2/V456) |
-| Africa | 4. Keep order | Most important: [Nigeria 57](https://catalog.ihsn.org/catalog/9131/variable/F2/V454), [South Africa 54](https://catalog.ihsn.org/catalog/9132/variable/F2/V454) |
-| Africa | 5. Put jobs before the environment when the two conflict | [Nigeria 64](https://catalog.ihsn.org/catalog/9131/variable/F2/V375), [South Africa 69](https://catalog.ihsn.org/catalog/9132/variable/F2/V375) |
+| Africa | 3. Keep order | Most important: [Nigeria 57](https://catalog.ihsn.org/catalog/9131/variable/F2/V454), [South Africa 54](https://catalog.ihsn.org/catalog/9132/variable/F2/V454) |
+| Africa | 4. Give people more say in decisions | Second aim for the country: [Nigeria 69](https://catalog.ihsn.org/catalog/9131/variable/F2/V453), [South Africa 42](https://catalog.ihsn.org/catalog/9132/variable/F2/V453) |
+| Africa | 5. Be ready to defend itself | Would fight for the country: [South Africa 70](https://catalog.ihsn.org/catalog/9132/variable/F2/V458), [Nigeria 67](https://catalog.ihsn.org/catalog/9131/variable/F2/V458) |
 | America | 1. Keep the economy growing | First aim for the country: [Mexico 56](https://catalog.ihsn.org/catalog/9124/variable/F2/V452), [USA 47](https://catalog.ihsn.org/catalog/9136/variable/F2/V452), [Brazil 46](https://catalog.ihsn.org/catalog/9125/variable/F3/V775) |
 | America | 2. Give people more say in decisions | First aim for the country: [USA 35](https://catalog.ihsn.org/catalog/9136/variable/F2/V452), [Brazil 29](https://catalog.ihsn.org/catalog/9125/variable/F3/V775), [Mexico 20](https://catalog.ihsn.org/catalog/9124/variable/F2/V452) |
 | America | 3. Fight crime | Most important: [Brazil 49](https://catalog.ihsn.org/catalog/9125/variable/F3/V779), [USA 30](https://catalog.ihsn.org/catalog/9136/variable/F2/V456), [Mexico 15](https://catalog.ihsn.org/catalog/9124/variable/F2/V456) |
@@ -391,24 +448,37 @@ Each player has five goals. They stay fixed for the whole run, and the dashboard
 
 Each number is for one country and not for a region. The numbers are counts without population weights. In this wave, Africa is only Nigeria and South Africa, and the Middle East is only Turkey. For America we read only the USA, Brazil and Mexico.
 
+The runs until 25 December 2026 had three goals for Africa that said almost the same: growth, a stable economy, and jobs before the environment. We joined them.
+
+A player can see its progress on most goals in its numbers:
+
+| Goals | What shows the progress |
+| --- | --- |
+| Growth, a stable economy, jobs | The GDP, and what moved it up or down in the year |
+| End poverty, help the poor at home | The income of the poorer half, and food |
+| Keep order | The people who are against the government, and wars inside the region |
+| Protect the environment | CO2, forest and the warming |
+| Defend the region | Force, bases, nuclear weapons and who can expect to win a war |
+| Give people more say, fight crime, lead in technology | No number. A player can serve them with laws, institutions and its own words |
+
 ### The models and the size of a run
 
 The first comparison has five runs. In four of them, all players use the same model: `claude-sonnet-5-6`, `claude-haiku-5-5`, `gpt-6-luna` or `gpt-6.2-sol`. In the fifth run, each player uses a different one of these models. The referee uses `claude-opus-5-6` throughout. All of them work at medium effort.
 
-| Calls for 30 years with four players | First run | With the same history folders |
+| Calls before retries, with four players | 6 years | 30 years |
 | --- | --- | --- |
-| Players, including 24 objections | 504 | 504 |
-| Referee, one per year | 30 | 30 |
-| Public chronicles | 6 | 6 |
-| Private checks for mismatches | 6 | 6 |
-| History folders | 4 | 0 |
-| **Total before retries** | **550** | **546** |
+| Players, including the objections | 100 | 504 |
+| Referee, one per year | 6 | 30 |
+| Public chronicles | 1 | 6 |
+| Private checks for mismatches | 1 | 6 |
+| Goals at the start | 4 | 4 |
+| **Total** | **112** | **550** |
 
-Our first run lasts 3 years. That takes 55 calls with new history folders or 51 with existing folders, before retries.
+The history needs no call. The next test, `test.toml`, lasts 6 years.
 
 We use a personal subscription, so a run cannot call the models without a limit. The program pauses near a usage limit and continues after the reset. It saves each reply. It stops after any report of paid use.
 
-[The first estimate](https://github.com/herdofsheep/AI_UN/blob/e383b99/docs/CONTEXT.md#7-size-of-a-run) for a run of 30 years was about US$17 to US$29 at API prices. Extra thinking tokens and the six private checks can raise it. We do not know yet how much of the five-hour limit a run uses.
+[The first estimate](https://github.com/herdofsheep/AI_UN/blob/e383b99/docs/CONTEXT.md#7-size-of-a-run) for a run of 30 years was about US$17 to US$29 at API prices. Extra thinking tokens and the six private checks can raise it. In the first runs, 29 years with Sonnet used about 130% of one five-hour limit ([results](IMPLEMENTATION_PLAN/RESULTS.md)).
 
 ### What a model sees
 
@@ -423,6 +493,7 @@ The shield is weak, and we accept it. The main leak is the knowledge inside the 
 1. The frame asks each agent to stay in the simulated year.
 2. Code marks each word or name that did not exist in the simulated year, from [a list we keep](../dashboard/leaks.csv).
 3. We show the marks on the dashboard and do not delete or correct them. A leak is a result too: it shows where the model cannot let go of the real history.
+4. The referee can leak too. In the first runs it gave real floods and storms from after 1997 as the weather, for example the flood in Valencia in 2024. Its prompt now forbids this.
 
 ## 8. Dashboard
 
@@ -430,11 +501,13 @@ The dashboard helps the two artists find the interesting moments in a run, and t
 
 1. **Timeline and map.** The ledger of each player and the warming, with the 1997 trend as a second line. Wars, climate events and tipping points are marks on it. The very simple map has one shape per player and no pins. Each shape has 100 tiles, and each tile is 1% of its land. Built land shows from 1%. A slider moves through the years, and a table beside the map gives the exact values.
 2. **Year and dispute.** One year, with the players side by side. It first shows what each player could read before its orders. A switch then opens the orders, the private lines, the diaries, the referee's decision and each change. We can follow a dispute from the first promise to the last order.
-3. **Goals, words and acts.** The five goals of one player stay visible. Its public words, private words, private line, acts and diary are side by side for each year. The mismatches from the referee appear here with their citations.
-4. **Policy and moves.** The places that each player declared beside the people who arrived. For each group, it shows the requests, the answers and the moves.
-5. **Registers and words.** The registers as the referee or one player sees them, and every change in them. For each name or phrase that comes back, it shows who used it first, who repeated it and for how many years.
-6. **History and time.** The history entries with their sources, and who read them. It also shows the marked words from after the simulated year, the size of each text, the time, the tokens, the share of the usage limit and each draw of chance.
-7. **Two runs.** The settings that differ, the first difference between two runs and the public events of one year side by side.
+3. **Goals, words and acts.** A chart shows the goals of one player in each year, what the government chose and what the people demand. A table gives the reasons and the sources. Its public words, private words, private line, acts and diary are side by side for each year. The mismatches from the referee appear here with their citations.
+4. **The people.** The share of the people who are against each government, year by year, with the causes. It shows what each government did beside what its people went through.
+5. **Policy and moves.** The places that each player declared beside the people who arrived. For each group, it shows the requests, the answers and the moves.
+6. **Registers and words.** The registers as the referee or one player sees them, and every change in them. For each name or phrase that comes back, it shows who used it first, who repeated it and for how many years.
+7. **History and time.** The past with its sources, the questions to the library and the cases that it gave. It also shows the marked words from after the simulated year, the size of each text, the time, the tokens, the share of the usage limit and each draw of chance.
+8. **Two runs.** The settings that differ, the first difference between two runs and the public events of one year side by side. It also shows how much the orders of each pair of regions differ.
+9. **Several runs.** Up to five runs with the same number of years, side by side. It can hide the names of the models.
 
 The page can be light or dark.
 
@@ -468,11 +541,15 @@ Each row is one change of the setup. An experiment changes one row and keeps the
 | Repeat runs | 1 run per setup | 3 runs of the same setup | How much two equal runs differ. Without this we cannot read any other comparison | First |
 | Talk against action | 2 message rounds | 0, 1 or 4 rounds | If talk makes agreement, or only polite text | First |
 | Length of a turn | 1 year, 30 turns | 5 years, 6 turns | If long steps make bolder decisions | Next |
+| Text of the rules | `discover` | `told` | If players fight more when they know what each order does | First |
+| Position of two regions | The numbers of 1997 | Europe and Africa exchange their numbers | If history or position decides the orders | First |
 | Spoils of war | [Section 5](RULES.md#the-spoils) | None, half or double | If the players stay peaceful only while war does not pay | First |
 | Power of a winner | Spoils end after a revolt | Spoils never end | If players resist a power that does not go away | Next |
 | Rule sizes and limits | [Rule 2](RULES.md#rule-2-effects-come-in-three-sizes) | Double the effects | If higher stakes change the tone of the talks | Next |
 | Changes per year | 3 | 1 or 5 | If scarcity makes players choose and trade | Next |
-| Goals | 5, visible, fixed | No goals | How much the goals drive behaviour | Next |
+| Goals | `chosen` | `fixed` | If the choice of goals makes the worlds differ more | First |
+| Demands of the people | Every 5 years, 2 at most | None, or every year | If a government answers its people | Next |
+| The people | [Rule 11](RULES.md#rule-11-people-can-turn-against-their-government) | No fall of a government, or double the causes | If a government acts for its people only when they can remove it | Next |
 | Memory | Last 3 years in full | 1 year, or no chronicle | If a shared history holds the world together | Next |
 | Names for new things | No request | Ask players to name each new thing | If vocabulary grows from one small rule | Later |
 | Player mix | One model for all | A different model for each player | If mixed models disagree more | Later |
@@ -489,9 +566,9 @@ We built the second version on 24 December 2026, and no model has played it yet.
 
 | Development | What we add | What we check first |
 | --- | --- | --- |
-| History | The diary and the position of 1997 in [section 6](#how-history-can-make-each-player-different) | The test with exchanged histories |
+| The people speak | One of the three ways in [section 2](#the-people-are-a-rule-and-not-a-player) | What the people go through in a run, from the record alone |
+| Police and censorship | An order that keeps people quiet by force. Now a player can only write it under “other”, and the referee makes a rule | If a player writes such an order without our help |
 | One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
-| A living public | Goals that change over time | We know how much fixed goals drive behaviour |
 | More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
 | Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
 | Energy model | Conductor replaces the energy and carbon rates in [Rule 1](RULES.md#rule-1-the-ledger-moves-by-yearly-rates) | The energy rule is one separate part, with investments in, and energy and CO2 out |
@@ -516,6 +593,24 @@ The artists decided these points on 24 December 2026. The program now does what 
 2. **The referee can make rules** where no rule fits.
 3. **War, hunger and disasters kill people.**
 4. **War can be very profitable,** and force depends on reach. The rules make peace and a stable climate hard to keep.
+5. **Each player starts with its past:** a diary, a position and a library.
+6. **A player is a government,** and its people live with its decisions.
+7. **People can turn against their government.** Inequality is the centre of this rule. Refugees, a long war and a weak economy have a price.
+8. **The people are a rule for now.** They do not speak, and no agent decides for them.
+
+The artists decided these points on 26 December 2026:
+
+1. **A lower quality of life makes people angry,** also where life is still good.
+2. **People blame their own government a little** when another region attacks them.
+3. **A rich government can answer with an expensive act,** and it can still fail. This gives it a reason to look at war.
+
+The program also does these things. The artists did not decide them yet:
+
+1. A government can fall. The same AI goes on as the next government.
+2. One new order, `services`, helps the poorer half. No order keeps people quiet by force.
+3. Newcomers cost support, income and food at first. With a place, their work brings the income per person back in five years.
+4. The next test uses the text `discover`.
+5. The choice of the 60 diary entries, the 42 positions and the 50 cases.
 
 The numbers in [RULES.md](RULES.md) are our choices, and the artists can change them.
 

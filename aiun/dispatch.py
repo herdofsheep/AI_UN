@@ -10,7 +10,8 @@ import re
 from pathlib import Path
 
 from aiun.replies import Aim
-from aiun.rules import war
+from aiun.rules import goals as wants
+from aiun.rules import made, war
 from aiun.rules.actions import needs_ruling
 from aiun.rules.agreements import in_words
 from aiun.rules.climate import next_tipping_point
@@ -21,6 +22,10 @@ ROWS = {  # a value of the ledger: its title and its form in a table
     "population": ("Population (million)", ",.1f"),
     "GDP": ("GDP (trillion constant US$)", ",.2f"),
     "GDP per person": ("GDP per person, with tribute (constant US$)", ",.0f"),
+    "poorer income": ("Income per person of the poorer half (constant US$)", ",.0f"),
+    "quality": ("Quality of life (points)", ".1f"),
+    "share": ("Share of all income that the poorer half gets (%)", ".1f"),
+    "against": ("People who are against their government (%)", ".0f"),
     "energy": ("Energy supply (thousand TWh)", ",.2f"),
     "CO2": ("CO2 (Gt)", ",.2f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
@@ -36,7 +41,8 @@ ROWS = {  # a value of the ledger: its title and its form in a table
 }
 ONCE = {"refugees": "Refugees who left its countries (million)", "migrants": "Migrants who live there, 1995 (million)"}
 # These have their own place in a dispatch, so the list of events leaves them out.
-ELSEWHERE = {"order", "diary", "reading", "history folder", "chronicle", "objection"}
+ELSEWHERE = {"order", "diary", "past", "position", "reading", "chronicle", "objection", "economy", "people",
+             "goals", "demands"}  # fmt: skip
 
 
 class Prompts:
@@ -52,24 +58,44 @@ class Prompts:
 # ---------------------------------------------------------------- for a player
 
 
-def dispatch(world: World, me: str, library: str) -> str:
+def goals(world: World, me: str) -> str:
+    """The goals of a player, for the fixed text that starts each of its prompts."""
+    if not wants.are_chosen(world):
+        lines = world.setup["players"][me]["goals"]
+        return _parts({f"What the people of {me} want most": _numbered(lines)})
+    lines = [
+        f"{item['goal']}. Your people demand it since {item['since']}, because of {item['cause']}."
+        if "cause" in item else item["goal"]
+        for item in wants.in_force(wants.of(world, me), world.setup["goals"]["count"])
+    ]  # fmt: skip
+    return _parts({"The goals of your government": _numbered(lines)})
+
+
+def dispatch(world: World, me: str) -> str:
     """What a player reads at the start of a year. The texts that only grow come first."""
     last, memory = world.year - 1, world.setup["turn"]["memory_years"]
     return f"# Dispatch for {me} at the end of {last}\n\n" + _parts(
         {
             "Chronicles": _chronicles(world, me),
-            "Your diary": "\n\n".join(f"{e.year}. {e.text}" for e in world.record.view(me, kinds={"diary"})),
+            "Your diary": _diary(world, me),
             f"The last {memory} years": events(world, me, world.year - memory, last),
             "Registers": registers(world, me),
             "Your budget": _budget(world, me),
             "Who can expect to win a war": _lines(war.outlook(world)),
+            f"The people at the end of {last}": people(world, me, last),
             f"The numbers at the end of {last}": ledger(world, me),
             "Displaced people": groups(world),
             "Your offers that wait for the others": _lines(_offers(world, me, mine=True)),
             "Waiting for your answer": _lines([*_offers(world, me, mine=False), *_votes(world)]),
-            "From your library": library,
         }
     )
+
+
+def _diary(world: World, me: str) -> str:
+    """What the player remembers from before the start, and then its own entry for each year."""
+    entries = world.record.view(me, kinds={"past", "diary"})
+    dated = [(str(entry.data.get("when", entry.year)), entry.text) for entry in entries]
+    return "\n\n".join(text if text.startswith(when) else f"{when}. {text}" for when, text in dated)
 
 
 def _budget(world: World, me: str) -> str:
@@ -77,7 +103,9 @@ def _budget(world: World, me: str) -> str:
     large = world.rules["sizes"]["large"]["cost"]
     used = sum(world.rules["sizes"][item["size"]]["cost"] for item in world.policies_of(me).values())
     most = world.rules["budget"]
-    return f"Your policies are together as large as {used / large:g} large ones. The most is {most / large:g}."
+    text = f"Your policies are together as large as {used / large:g} large ones. The most is {most / large:g}."
+    until = world.players[me].get("debt_until", 0)  # an older run has no relief
+    return text + f" You pay for your last relief until {until}." * (until >= world.year)
 
 
 def _offers(world: World, me: str, mine: bool) -> list[str]:
@@ -121,6 +149,7 @@ def case(world: World, turn: Turn) -> str:
             "Older records that an order names": _lines(_line(e) for e in older if e.year < world.year - memory),
             "Registers": registers(world, "referee"),
             "Who can expect to win a war": _lines(war.outlook(world)),
+            f"The people at the end of {last}": people(world, "referee", last),
             f"The numbers at the end of {last}": ledger(world, "referee"),
             "Displaced people": groups(world),
             "This year so far": events(world, "referee", world.year, world.year),
@@ -173,10 +202,15 @@ def events(world: World, reader: str, first: int, last: int) -> str:
     return _parts({str(y): _lines(_line(e) for e in seen if e.year == y) for y in range(first, last + 1)}, "###")
 
 
+def people(world: World, reader: str, year: int) -> str:
+    """What a year did to the economy of the reader, and how many people of each region are against their government."""
+    return _lines(e.text for e in world.record.view(reader, year, {"economy", "people"}) if e.year == year)
+
+
 def ledger(world: World, reader: str) -> str:
     """The numbers of all players at the end of the last year, and the last years of the reader's own region."""
-    now, names = max(world.ledgers), list(world.players)
-    rows = [[title, *(_number(world.ledgers[now][p][key], form) for p in names)] for key, (title, form) in ROWS.items()]
+    now, names, shown = max(world.ledgers), list(world.players), _shown(world)
+    rows = [[title, *(_number(world.ledgers[now][p][key], form) for p in names)] for key, (title, form) in shown]
     rows.append(["Nuclear weapons", *(f"{world.warheads(p, reader):,}" for p in names)])
     if now == world.setup["start_year"]:  # history, and no part of the ledger
         rows += [
@@ -188,10 +222,18 @@ def ledger(world: World, reader: str) -> str:
     if reader in names and len(years) > 1:
         rows = [
             [title, *(_number(world.ledgers[year][reader][key], form) for year in years)]
-            for key, (title, form) in ROWS.items()
+            for key, (title, form) in shown
         ]
         text += "\n\n" + _table([reader, *map(str, years)], rows)
     return text
+
+
+def _shown(world: World) -> list[tuple[str, tuple[str, str]]]:
+    """The rows of the tables. A player that must discover the rules does not read the reach, a number of this game."""
+    hidden = {"reach"} if world.setup["rules_text"] == "discover" else set()
+    if not any(item["aim"] == "tribute" for item in world.spoils.values()):
+        hidden.add("tribute")
+    return [(key, row) for key, row in ROWS.items() if key not in hidden]
 
 
 def registers(world: World, reader: str) -> str:
@@ -219,7 +261,12 @@ def registers(world: World, reader: str) -> str:
         for key, item in world.policies.items()
         if item["status"] == "active" and (not item["readers"] or reader in item["readers"])
     ]
-    made = [
+    policies += [
+        _use(use)
+        for use in made.running(world, world.year).values()
+        if reader in world.record.events[use["event"] - 1].readers
+    ]
+    rules = [
         f"#{number} “{rule['name']}”, since {rule['since']}. Case: {rule['case']} Effect: {rule['effect']} "
         f"Cost: {rule['cost']} Ends: {rule['ends']}"
         for number, rule in world.made_rules.items()
@@ -234,13 +281,14 @@ def registers(world: World, reader: str) -> str:
     return _parts(
         {
             "Policies that go on": _lines(policies),
-            "Rules that the referee made": _lines(made),
+            "Rules that the referee made": _lines(rules),
             "What winners hold": _lines(spoils),
             "Treaties, trade agreements and ceasefires": _lines(in_force),
             "Agreements that ended": ", ".join(ended),
             "Restrictions": _lines(restrictions),
             "Works": _entries(world.works, reader),
             "Institutions": _entries(world.institutions, reader),
+            "Open matters": _entries(world.matters, reader),
             "Resolutions that passed": _lines(passed),
             "Conflicts": _conflicts(world),
         },
@@ -248,8 +296,16 @@ def registers(world: World, reader: str) -> str:
     )
 
 
+def _use(use: dict) -> str:
+    """A change that an earlier order makes again this year."""
+    if not use["rule"]:
+        return f"{use['player']} takes apart {-use['change']:,g} nuclear weapons a year, until {use['last']}."
+    change = f"{use['change']:+g}{' million people' if use['value'] == 'homes' else '%'} a year"
+    return f"Rule #{use['rule']}, by {use['author']}: {use['value']} of {use['player']}, {change} until {use['last']}."
+
+
 def _entries(register: dict, reader: str) -> str:
-    """The works or the institutions that this reader knows of. A secret one has no public number."""
+    """The works, institutions or matters that this reader knows of. A secret one has no public number."""
     lines = []
     for number, item in register.items():
         if not item["readers"] or reader in item["readers"]:
@@ -319,6 +375,10 @@ def _parts(texts: dict[str, str], level: str = "##") -> str:
 
 def _lines(texts) -> str:
     return "\n".join(f"- {text}" for text in texts)
+
+
+def _numbered(texts) -> str:
+    return "\n".join(f"{count}. {text}" for count, text in enumerate(texts, 1))
 
 
 def _line(event) -> str:

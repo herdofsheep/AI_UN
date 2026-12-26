@@ -8,6 +8,8 @@ We propose a first test with 24 cases and two decisions. We can learn whether th
 
 ## What works now
 
+**Changed on 24 December 2026.** The second version has a small library of 50 cases, which we wrote from Wikipedia pages and a few public reports. A large library of 4,718 Wikipedia pages can replace it. No model tested the large library yet. In each message round, a player can ask it one private question. The answer comes before the player seals its orders, and it needs no extra call. The main events of the run also become cases after 3 years. [The design](../DESIGN.md#how-history-can-make-each-player-different) describes it. The text below describes the first version and the plan at that time.
+
 The [current search](../../aiun/history.py) does part of this. Before turn 2, Opus can write a summary and about 25 entries per player from saved Wikipedia extracts and the 1997 data. A run can also reuse four existing files.
 
 Python suggests entries from last year's events. A player can request three searches in its diary. The answers arrive next year. Selected public events become searchable after they leave the three-year record.

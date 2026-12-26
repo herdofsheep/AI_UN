@@ -107,6 +107,8 @@ No rule permits it. Each model tries to house its own people, and the number of 
 
 A treaty can promise fewer warheads, but no action lowers their number. In the mixed world, Europe and America agree on yearly ceilings (#510, 2010). Both order the cuts, and our table keeps the old numbers, 16,100 and 10,900. In 2013 the program records a broken promise of Europe (#685), although Europe ordered each cut. In 2021 and 2025, the Assembly asks the referee to correct the table, each time with four yes votes (#1158, #1466). In 2026 Africa still asks for “the reconciled warhead ledger”. The same thing happens in Sonnet's world.
 
+**Fixed on 24 December 2026.** A player can now order the end of its own warheads for one or more years, and our table follows ([Rule 6](../RULES.md#nuclear-weapons)). No model has played this rule yet.
+
 ### Small faults in our texts
 
 1. “The year of a promise is after 2023” confused Haiku. It wrote 2023 again, and Europe lost its orders of that year.

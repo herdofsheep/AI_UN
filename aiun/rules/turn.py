@@ -44,17 +44,19 @@ class Turn:
     # What the year adds to the ledger. Each part is (points or %, reason, event).
     growth: defaultdict = field(default_factory=lambda: defaultdict(list))  # costs and shocks, outside the limits
     food_lost: defaultdict = field(default_factory=lambda: defaultdict(list))
-    gdp_lost: defaultdict = field(default_factory=lambda: defaultdict(float))  # %, nuclear attacks only
+    gdp_lost: defaultdict = field(default_factory=lambda: defaultdict(float))  # %, from deaths and nuclear attacks
     transfers: list[tuple[str, str, float, Event]] = field(default_factory=list)  # sender, receiver, % of its food
 
     deaths: defaultdict = field(default_factory=lambda: defaultdict(list))  # (million, reason, event)
 
     killed: defaultdict = field(default_factory=lambda: defaultdict(float))  # million, by nuclear attacks
 
+    relief: dict[str, float] = field(default_factory=dict)  # % of the GDP, by the player that pays it
+
     # Displaced people.
     places: defaultdict = field(default_factory=lambda: defaultdict(dict))  # group: {player: million places}
     moved: set[str] = field(default_factory=set)  # groups that moved this year
-    hunger: dict[str, float] = field(default_factory=dict)  # 100 kcal below the limit, by player
+    newcomers: defaultdict = field(default_factory=lambda: defaultdict(float))  # million from another region, by player
 
 
 def join(names) -> str:

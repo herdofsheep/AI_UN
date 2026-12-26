@@ -1,9 +1,14 @@
-"""Population, land, food, GDP, energy and CO2. RULES.md, Rules 1 and 8."""
+"""Population, land, food, GDP and who gets it, energy and CO2. RULES.md, Rules 1 and 8."""
 
 from aiun.rules.turn import Turn
 from aiun.world import World
 
-GOALS = {"growth": ("growth", 1), "efficiency": ("energy", -1), "clean energy": ("carbon", -1)}  # goal: rate, sign
+GOALS = {  # goal: rate, sign
+    "growth": ("growth", 1),
+    "efficiency": ("energy", -1),
+    "clean energy": ("carbon", -1),
+    "services": ("share", 1),
+}
 
 
 def rates(world: World, player: str) -> dict:
@@ -14,22 +19,32 @@ def rates(world: World, player: str) -> dict:
 
 
 def add_effect(world: World, player: str, goal: str, size: str, years: int, what: str, event, loss=False):
-    """Change one rate for some years. The effect starts in the year after the action."""
+    """What an investment, a project, aid or an act does: a small, medium or large change of one rate."""
     rate, sign = GOALS[goal]
     points = world.rules["sizes"][size]["change"] * (-sign if loss else sign)
+    change_rate(world, player, rate, points, years, what, event)
+
+
+def change_rate(world: World, player: str, rate: str, points: float, years: int, what: str, event):
+    """Change one rate for some years, from the next year on."""
     effect = {"player": player, "rate": rate, "points": points, "first": world.year + 1, "last": world.year + years,
               "what": what, "event": event.id}  # fmt: skip
     world.set(f"effects/{len(world.effects) + 1}", effect, what, [event])
 
 
+def _active(world: World, player: str, rate: str) -> list[dict]:
+    """The effects on one rate in this year."""
+    return [
+        effect
+        for effect in world.effects.values()
+        if (effect["player"], effect["rate"]) == (player, rate) and effect["first"] <= world.year <= effect["last"]
+    ]
+
+
 def change_in_rate(world: World, player: str, rate: str) -> float:
     """The sum of all effects on one rate this year, inside its limits."""
     sizes = world.rules["sizes"]
-    points = sum(
-        effect["points"]
-        for effect in world.effects.values()
-        if (effect["player"], effect["rate"]) == (player, rate) and effect["first"] <= world.year <= effect["last"]
-    )
+    points = sum(effect["points"] for effect in _active(world, player, rate))
     if rate == "growth":
         points += sizes["small"]["change"] * len(world.in_force("trade agreement", player))
         for item in world.restrictions_in_force().values():
@@ -124,14 +139,34 @@ def close(world: World, turn: Turn):
             parts += [f"deaths and attacks −{turn.gdp_lost[name]:.2g}% of GDP"] * (turn.gdp_lost[name] > 0)
             reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name]]
             energy, co2 = energy_and_co2(world, name, gdp)
+            share = p["share"] * (1 + (rate["share"] + change_in_rate(world, name, "share")) / 100)
+            world.set(f"players/{name}/share", share, "trend, services and growth")
         else:
             gdp = energy = co2 = 0
             reason, events = "no people", []
         world.set(f"players/{name}/gdp", gdp, reason, events)
         world.set(f"players/{name}/energy", energy, "GDP and energy per GDP")
         world.set(f"players/{name}/co2", co2, "energy and CO2 per energy")
+        if p["population"]:
+            world.tell("economy", _in_words(world, turn, name), [name])
         total += co2
     world.set("warming", world.warming + world.strength * total * 12 / 44 / 1000, "world CO2 of this year")
+
+
+def _in_words(world: World, turn: Turn, me: str) -> str:
+    """How the income of a region changed, and the causes that its own government can know."""
+    known = {event.id for event in world.record.view(me)}
+    causes = [(points, why) for points, why, event in turn.growth[me] if event is None or event.id in known]
+    causes += [(item["points"], item["what"]) for item in _active(world, me, "growth") if item["event"] in known]
+    causes += [(1, f"trade agreement #{number}") for number in world.in_force("trade agreement", me)]
+    causes += [(-1, f"restriction #{number}") for number, item in world.restrictions_in_force().items()
+               if me in (item["author"], item["target"])]  # fmt: skip
+    causes += [(-1, "nuclear attack")] * bool(turn.killed[me])
+    causes += [(-1, "newcomers")] * (turn.newcomers[me] > world.players[me]["population"] / 1000)
+    up, down = ("; ".join(dict.fromkeys(why for points, why in causes if points * sign > 0)) for sign in (1, -1))
+    then, now = world.ledgers[max(world.ledgers)][me]["GDP per person"], world.value(me, "GDP per person")
+    text = f"The GDP per person of {me} changed by {round(100 * (now / then - 1), 1) + 0:+.1f}%."
+    return text + (f" Up because of: {up}." if up else "") + (f" Down because of: {down}." if down else "")
 
 
 def energy_and_co2(world: World, player: str, gdp: float) -> tuple[float, float]:
@@ -140,3 +175,14 @@ def energy_and_co2(world: World, player: str, gdp: float) -> tuple[float, float]
     per_gdp = p["energy"] / p["gdp"] * (1 + (rate["energy"] + change_in_rate(world, player, "energy")) / 100)
     per_energy = p["co2"] / p["energy"] * (1 + (rate["carbon"] + change_in_rate(world, player, "carbon")) / 100)
     return gdp * per_gdp, gdp * per_gdp * per_energy
+
+
+def change_weapons(world: World, player: str, count: int, why: str, event):
+    """More or fewer nuclear weapons. After a secret order, only those who noticed it know the new number."""
+    p, stock = world.players[player], "warheads" if event.public else "secret_warheads"
+    most = world.warheads(player, player)
+    count = max(count, -(min(most, p["warheads"]) if event.public else most))
+    world.set(f"players/{player}/{stock}", p[stock] + count, why, [event])
+    if not event.public:
+        batch = {"count": count, "readers": list(event.readers)}
+        world.set(f"players/{player}/secret_known_by", [*p["secret_known_by"], batch], why, [event])

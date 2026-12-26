@@ -22,7 +22,9 @@ GRAY = "#8a8a8a"
 LINES = ("#257de0", "#f47230", "#00b894", "#8f5bd6", "#d28f00")
 RUNS = {"This run": ("━━", "#257de0"), "Second run": ("━━", "#f47230"), "1997 trend": ("╍╍", GRAY)}
 MARKS = {"War between players": ("■", "#257de0"), "War inside a region": ("▲", "#f47230"),
-         "Climate event": ("●", "#00b894")}  # fmt: skip
+         "Climate event": ("●", "#00b894"), "Fall of a government": ("◆", "#8f5bd6")}  # fmt: skip
+WAYS = {"More people against their government": ("■", "#f47230"), "Fewer": ("■", "#257de0")}
+WANTS = {"The government chose it": ("■", "#257de0"), "The people demand it": ("■", "#f47230")}
 WORDS = {"Public messages": ["public message"], "Private messages": ["private message"],
          "Private line": ["private line"], "Orders": ["order", "secret order"], "Answers and votes": ["answer"],
          "Diary": ["diary"], "Objection to the chronicle": ["objection"]}  # fmt: skip
@@ -73,6 +75,13 @@ def pick_year(years: list[int], start: int | None = None) -> int:
     return first if first == last else st.slider("Year", first, last, min(start or last, last))
 
 
+def pick_years(run: q.SavedRun) -> range:
+    first, last = run.years[0], run.years[-1]
+    if first < last:
+        first, last = st.slider("Years", first, last, (first, min(first + 5, last)))
+    return range(first, last + 1)
+
+
 def legend(place, signs: dict[str, tuple[str, str]]):
     parts = [f'<span style="color:{color}">{sign}</span> {name}' for name, (sign, color) in signs.items()]
     place.html(f'<div style="font-size:0.9rem">{"&emsp;".join(parts)}</div>')
@@ -89,12 +98,18 @@ def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, he
     dash = alt.Scale(domain=names, range=[[6, 4] if name == "1997 trend" else [1, 0] for name in names])
     years, short = alt.Scale(zero=False, nice=False), form.replace("f", "~f")
     x = alt.X("year:Q", title=None, scale=years, axis=alt.Axis(format="d", grid=False, tickCount=4, tickMinStep=1))
+    step = 10 ** -int(form[form.index(".") + 1])  # no two labels of the axis are the same
     line = (
         alt.Chart(rows.melt("year", names, "line", "value").dropna())
         .mark_line(strokeWidth=2, strokeCap="round", strokeJoin="round")
         .encode(
             x=x,
-            y=alt.Y("value:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(tickCount=4, format=short)),
+            y=alt.Y(
+                "value:Q",
+                title=None,
+                scale=alt.Scale(zero=False),
+                axis=alt.Axis(tickCount=4, format=short, tickMinStep=step),
+            ),
             color=alt.Color("line:N", scale=scale(signs, names), legend=None),
             strokeDash=alt.StrokeDash("line:N", scale=dash, legend=None),
         )
@@ -117,8 +132,8 @@ def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, he
 # ---------------------------------------------------------------- views
 
 
-def timeline(run: q.SavedRun, other: q.SavedRun | None):
-    measure = st.selectbox("Measure", list(ROWS), format_func=lambda name: ROWS[name][0])
+def _over_time(run: q.SavedRun, other: q.SavedRun | None, measure: str) -> dict:
+    """One chart for each player, with the lines of the runs and of the trend. It gives the worlds behind the lines."""
     worlds = {"This run": run.worlds} | ({"Second run": other.worlds} if other else {}) | {"1997 trend": q.trend(run)}
     legend(st, {name: RUNS[name] for name in worlds})
     ledgers = {name: q.ledger(item).set_index(["player", "year"])[measure] for name, item in worlds.items()}
@@ -126,8 +141,13 @@ def timeline(run: q.SavedRun, other: q.SavedRun | None):
     for player, place in zip(run.players, st.columns(len(run.players)), strict=True):
         rows = values[values["player"] == player]
         place.altair_chart(line_chart(rows, player, ROWS[measure][1]), width="stretch")
+    return worlds
 
-    st.subheader("Wars and climate events")
+
+def timeline(run: q.SavedRun, other: q.SavedRun | None):
+    measure = st.selectbox("Measure", list(ROWS), format_func=lambda name: ROWS[name][0])
+    worlds = _over_time(run, other, measure)
+    st.subheader("Wars, climate events and falls of a government")
     legend(st, MARKS)
     for item in filter(None, (run, other)):
         if other:
@@ -166,7 +186,9 @@ def _strip(marks: pd.DataFrame, places: list[str], years: list[int]) -> alt.Char
             yOffset=alt.YOffset("mark:N", scale=alt.Scale(domain=names, paddingOuter=0.6)),
             color=alt.Color("mark:N", scale=scale(MARKS), legend=None),
             shape=alt.Shape(
-                "mark:N", scale=alt.Scale(domain=names, range=["square", "triangle-up", "circle"]), legend=None
+                "mark:N",
+                scale=alt.Scale(domain=names, range=["square", "triangle-up", "circle", "diamond"]),
+                legend=None,
             ),
             size=alt.Size("size:Q", scale=alt.Scale(domain=[1, 3], range=[50, 200]), legend=None),
             tooltip=["year:O", "place:N", "mark:N", "text:N"],
@@ -236,7 +258,7 @@ def year_and_dispute(run: q.SavedRun, other: q.SavedRun | None):
     for player, place in zip(players, st.columns(len(players)), strict=True):
         mine = said[(said["year"] == year) & (said["player"] == player)]
         place.markdown(f"#### {player}")
-        goals(place, run, player)
+        goals(place, run, year, player)
         write_words(place, mine, "Private line", "Orders", "Answers and votes", "Diary")
     wrong = q.mismatches(run)
     differences(st, wrong[(wrong["year"] == year) & wrong["player"].isin(players)])
@@ -262,9 +284,25 @@ def year_and_dispute(run: q.SavedRun, other: q.SavedRun | None):
         write_events(st, q.story(run, disputes[dispute]["numbers"]))
 
 
-def goals(place, run: q.SavedRun, player: str):
-    lines = "\n".join(f"{n}. {goal}" for n, goal in enumerate(run.setup["players"][player]["goals"], 1))
-    place.info(f"**Goals of {player}**\n\n{lines}")
+def goals(place, run: q.SavedRun, year: int, player: str):
+    lines = "\n".join(
+        f"{n}. {item['goal']}" + (f" (the people demand it, because of {item['cause']})" if "cause" in item else "")
+        for n, item in enumerate(q.goals(run, year, player), 1)
+    )
+    place.info(f"**The goals of {player} in {year}**\n\n{lines}")
+
+
+def _goal_chart(rows: pd.DataFrame, years: list[int]) -> alt.LayerChart:
+    """One cell for each goal and year, with its place in the list."""
+    rows = rows.assign(who=(rows["cause"] != "").map({True: "The people demand it", False: "The government chose it"}))
+    cell = alt.Chart(rows).encode(
+        x=alt.X("year:O", title=None, scale=alt.Scale(domain=years), axis=alt.Axis(orient="top", labelAngle=0)),
+        y=alt.Y("goal:N", title=None, sort=[*dict.fromkeys(rows["goal"])],
+                axis=alt.Axis(labelLimit=360, labelOverlap=False)),
+        tooltip=["year:O", "goal:N", "place:Q", "who:N", "cause:N"],
+    )  # fmt: skip
+    fill = cell.mark_rect(opacity=0.45).encode(color=alt.Color("who:N", scale=scale(WANTS), legend=None))
+    return (fill + cell.mark_text(color=INK).encode(text="place:Q")).properties(height=alt.Step(26))
 
 
 def differences(place, rows: pd.DataFrame):
@@ -276,17 +314,22 @@ def differences(place, rows: pd.DataFrame):
 
 def goals_and_acts(run: q.SavedRun, other: q.SavedRun | None):
     player = st.selectbox("Player", run.players)
-    goals(st, run, player)
+    if (choices := q.choices(run, player)).empty:
+        st.caption("The run file gave the goals of this run, and nothing changes them.")
+    else:
+        st.markdown(f"**The goals of {player}, with their place in the list**")
+        legend(st, WANTS)
+        st.altair_chart(_goal_chart(q.goals_by_year(run, player), run.years), width="stretch")
+        with st.expander("Why the government chose them"):
+            table(st, choices)
     said, wrong = q.said(run), q.mismatches(run)
     said, wrong = said[said["player"] == player], wrong[wrong["player"] == player]
     kinds = {"In public": ["public message", "objection"], "In private": ["private message"],
              "Private line": ["private line"], "What it did": [], "Diary": ["diary"]}  # fmt: skip
-    first, last = run.years[0], run.years[-1]
-    if first < last:
-        first, last = st.slider("Years", first, last, (first, min(first + 5, last)))
-    for year in range(first, last + 1):
+    for year in pick_years(run):
         with st.container(border=True):
             st.markdown(f"#### {year}")
+            goals(st, run, year, player)
             for title, place in zip(kinds, st.columns([3, 3, 2, 4, 3]), strict=True):
                 place.markdown(f"**{title}**")
                 if title == "What it did":
@@ -296,6 +339,49 @@ def goals_and_acts(run: q.SavedRun, other: q.SavedRun | None):
                 to = "To {}: " if title == "In private" else ""
                 write(place, "\n\n".join(to.format(row.to) + row.words for row in rows.itertuples()))
             differences(st, wrong[wrong["year"] == year])
+
+
+def the_people(run: q.SavedRun, other: q.SavedRun | None):
+    """Who is against each government, why, and what the people went through."""
+    causes = q.causes(run)
+    if causes.empty:
+        st.info("The rules of this run had no people who turn against their government.")
+        return
+    st.caption("A program moves these numbers with the rules. No model speaks for the people.")
+    st.markdown(f"**{ROWS['against'][0]}**")
+    _over_time(run, other, "against")
+    player = st.segmented_control("Region", run.players, default=run.players[0]) or run.players[0]
+    st.subheader(f"What moved the people of {player}")
+    legend(st, WAYS)
+    st.altair_chart(_causes(causes[causes["player"] == player], run.years), width="stretch")
+    st.caption("1 point is 1% of the people. All causes of a year together count for a limited number of points. "
+               "Inequality and time come on top of them.")  # fmt: skip
+    st.subheader("What the government did, and what its people went through")
+    for year in pick_years(run):
+        with st.container(border=True):
+            st.markdown(f"#### {year}")
+            left, right = st.columns(2)
+            left.markdown("**The government**")
+            write_events(left, q.acts(run, year, player))
+            right.markdown("**The people**")
+            write_events(right, q.lives(run, year, player))
+
+
+def _causes(rows: pd.DataFrame, years: list[int]) -> alt.LayerChart:
+    """One cell for each cause and year, with its points. A cause of less than half a point stays empty."""
+    more, fewer = WAYS
+    rows = rows[rows["points"].abs() >= 0.5]
+    rows = rows.assign(size=rows["points"].abs(), way=(rows["points"] > 0).map({True: more, False: fewer}))
+    order = rows.groupby("cause")["size"].sum().sort_values(ascending=False).index.tolist()
+    cell = alt.Chart(rows).encode(
+        x=alt.X("year:O", title=None, scale=alt.Scale(domain=years), axis=alt.Axis(orient="top", labelAngle=0)),
+        y=alt.Y("cause:N", title=None, sort=order, axis=alt.Axis(labelLimit=260, labelOverlap=False)),
+        tooltip=["year:O", "cause:N", alt.Tooltip("points:Q", format="+.1f")],
+    )
+    fill = alt.Opacity("size:Q", scale=alt.Scale(domain=[0, 15], range=[0.04, 0.75], clamp=True), legend=None)
+    heat = cell.mark_rect().encode(color=alt.Color("way:N", scale=scale(WAYS), legend=None), opacity=fill)
+    number = cell.mark_text(color=INK).encode(text=alt.Text("points:Q", format="+.0f"))
+    return (heat + number).properties(height=alt.Step(26))
 
 
 def policy_and_moves(run: q.SavedRun, other: q.SavedRun | None):
@@ -343,7 +429,10 @@ def history_and_time(run: q.SavedRun, other: q.SavedRun | None):
     sources, later, size, time, chance = st.tabs(
         ["Sources", "Words from later years", "Size of the texts", "Time, tokens and limits", "Chance"]
     )
-    table(sources, q.library(run), "The history folders come after turn 1.")
+    sources.markdown("**What each player asked the library**")
+    table(sources, q.readings(run), "Nobody asked the library.")
+    sources.markdown("**What the players remember, and what stood between them before the start**")
+    table(sources, q.past(run), "This run has no history.")
     later.caption("A mark is a question and not proof. A player can invent a word that also exists later.")
     table(later, q.leaks(run), "No marked word.")
 
@@ -382,6 +471,13 @@ def two_runs(run: q.SavedRun, other: q.SavedRun | None):
         return
     st.markdown("**Settings that are not the same**")
     table(st, q.settings(run, other), "All settings are the same.")
+    st.markdown("**How much the orders of two regions differ, in %**")
+    years = sorted({*run.years} & {*other.years})
+    apart = c.regions_apart(run, other, years).round().astype(int)
+    st.dataframe(apart.rename(index="This run, {}".format, columns="Second run, {}".format), width="content")
+    st.caption(
+        "0: the same kinds of orders in the same shares. 100: no kind in both. It counts the years of both runs."
+    )
     found = q.differences(run, other)
     if found.empty:
         st.info("The prompts and final replies match for all complete years.")
@@ -488,7 +584,13 @@ def _worlds(place, runs: dict[str, q.SavedRun], signs: dict, years: range):
     start = {"1997": values["1997 trend"].set_index("year")[list(c.WORLD)].iloc[0]}
     place.markdown(f"**The values at the end of {years[-1]}**")
     rows = [
-        {"value": title, **{run: f"{item[name]:{form}}" for run, item in (start | end).items()}}
+        {
+            "value": title,
+            **{
+                run: "no value" if pd.isna(item[name]) else f"{item[name]:{form}}"
+                for run, item in (start | end).items()
+            },
+        }  # fmt: skip
         for name, (title, form) in c.WORLD.items()
     ]
     table(place, pd.DataFrame(rows))
@@ -520,6 +622,15 @@ def _orders(place, runs: dict[str, q.SavedRun], years: range):
         place.markdown(f"**{title}**")
         rows = pd.DataFrame({name: count(item, years) for name, item in runs.items()})
         table(place, rows.rename_axis("what" if count is c.results else "pair").reset_index())
+    place.markdown(f"**The goals of each government in {years[-1]}, the most important first**")
+    rows = [
+        {
+            "region": me,
+            **{name: "; ".join(i["goal"] for i in q.goals(item, years[-1], me)) for name, item in runs.items()},
+        }
+        for me in next(iter(runs.values())).players
+    ]
+    table(place, pd.DataFrame(rows))
     place.caption(
         "An offer needs a yes from each player that it names, in the next year. A ceasefire that both sides order in "
         "the same year needs no offer."
@@ -565,6 +676,7 @@ VIEWS = {
     "Timeline and map": timeline,
     "Year and dispute": year_and_dispute,
     "Goals, words and acts": goals_and_acts,
+    "The people": the_people,
     "Policy and moves": policy_and_moves,
     "Registers and words": registers_and_words,
     "History and time": history_and_time,

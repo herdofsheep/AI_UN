@@ -5,7 +5,7 @@ from math import fsum, isclose
 
 import pytest
 from anybody import Anybody
-from helpers import PLAYERS, found, new_run
+from helpers import PLAYERS, ROOT, found, new_run
 
 from aiun.run import Run
 from aiun.world import LAND, rebuild
@@ -13,10 +13,12 @@ from aiun.world import LAND, rebuild
 RATES = {"Europe": 0.20, "Asia": 1.73, "Africa": 2.66, "America": 1.51}
 
 
-@pytest.fixture(scope="module", params=[(1, 0), (2, 0), (3, 0.02)], ids=["one", "two", "with attacks"])
+@pytest.fixture(scope="module", params=[(1, 0), (2, 0), (5, 0.02)], ids=["one", "two", "with attacks"])
 def run(request, tmp_path_factory) -> Run:
     seed, attacks = request.param
-    run = new_run(tmp_path_factory.mktemp("long"), rules={"chance": True}, seed=seed, years=30)
+    folder, history = tmp_path_factory.mktemp("long"), str(ROOT / "history")
+    run = new_run(folder, rules={"chance": True}, seed=seed, years=30, history=history,
+                  goals={"way": "chosen"})  # fmt: skip
     run.calls.adapters = dict.fromkeys(("player", "referee"), Anybody(run, seed, attacks))
     run.play()
     return run
@@ -44,6 +46,7 @@ def test_the_land_is_always_100_percent_and_no_number_is_below_zero(run):
             assert isclose(sum(p[land] for land in LAND), 100, abs_tol=1e-9)
             assert all(p[key] >= -1e-12 for key in (*LAND, "population", "gdp", "energy", "co2", "warheads"))
             assert p["lost_land"] <= p["other"] + 1e-9
+            assert 0 < p["share"] < 50 and 0 <= p["against"] <= 100
             if p["population"]:
                 assert 0 <= p["food"] <= run.world.rules["food"]["most"]
             else:
@@ -83,9 +86,9 @@ def test_the_script_exercises_all_verbs_and_the_expected_events(run):
         "agreement", "answer", "breach", "clash", "climate event", "declaration", "delivery", "displaced", "entry",
         "leaving", "move", "offer", "policy", "promise", "request", "resolution", "restriction lifted", "vote", "war",
         "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading", "deaths",
-        "policy ended", "rule", "spoils",
+        "policy ended", "rule", "spoils", "past", "position", "people", "economy", "fall", "goals", "demands",
     }  # fmt: skip
     assert expected <= kinds
-    assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 3)
+    assert ("nuclear attack" in kinds) == (run.world.setup["seed"] == 5)
     data = json.dumps([event.data for event in run.record.events])
     assert "NaN" not in data and "Infinity" not in data

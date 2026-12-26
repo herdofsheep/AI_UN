@@ -1,0 +1,93 @@
+# The diary of Europe before 1998. Each entry is one decision, written at the end of its year.
+# `about` is the question that it answers. All four diaries answer the same fifteen questions.
+# `source` names the pages in the English Wikipedia (read on 24 December 2026) or gives a link.
+
+[[diary]]
+year = 1842
+about = "a war that paid"
+text = "China destroyed the opium of British traders, and Britain sent its fleet. In London a motion against the war failed by nine votes, and Gladstone called the war unjust. Our ships won. China signed at Nanking: it gives up Hong Kong, opens five ports and pays 21 million in silver. The paper does not settle the question of opium. The trade goes on."
+source = "First Opium War; Treaty of Nanking"
+
+[[diary]]
+year = 1885
+about = "rule by force"
+text = "Fourteen governments met in Berlin and agreed how each one can take land in Africa. The sultan of Zanzibar asked to come, and we refused. Not everybody at home wants colonies. In Paris, Clemenceau attacked the war in Tonkin, and the minister Ferry fell. We go on all the same. Each of us thinks that whoever waits will get nothing."
+source = "Berlin Conference; Jules Ferry"
+
+[[diary]]
+year = 1918
+about = "a war that cost more than it won"
+text = "Four years ago a man shot the heir of Austria, and Germany promised Austria its support with no limit. The prime minister of Hungary was against a war. In Paris a man shot Jaurès, who spoke for peace. We expected a short war. Now millions of our soldiers are dead, and three empires are gone. The winners are in debt to America. They want Germany to pay."
+source = "July Crisis; Jean Jaurès; World War I casualties; World War I reparations"
+
+[[diary]]
+year = 1933
+about = "hunger"
+text = "Moscow takes the grain of the villages to pay for machines. The harvest was bad, and it still sold 1.8 million tonnes abroad in two years. In Ukraine its men search the houses for grain, and the hungry may not leave. Millions are dead there, in Kazakhstan and on the Volga. The factories grow. The government says that there is no famine, and our other states buy the grain."
+source = "Soviet famine of 1930–1933; Holodomor"
+
+[[diary]]
+year = 1936
+about = "an embargo"
+text = "Italy attacked Ethiopia. The League of Nations, which we lead, stopped a part of the trade with Italy, but not the oil. Britain left the Suez Canal open. Its minister Hoare offered Italy a large part of Ethiopia in secret. The newspapers printed it, and he had to go. Italy used gas and won in May. In July we ended the embargo. We wanted to keep Italy as a friend, and now it turns to Berlin."
+source = "Second Italo-Ethiopian War; Hoare–Laval Pact; Abyssinia Crisis"
+
+[[diary]]
+year = 1953
+about = "debt and money"
+text = "After the first war we asked Germany for 132 billion gold marks. It paid less than 21 billion, and it borrowed more than that from America. Now we do it another way. In London the creditors cut the debt of West Germany by half and gave it 30 years. It pays only while it sells more than it buys, and 3% of its exports at most. A part of the interest waits until Germany is one state again."
+source = "Agreement on German External Debts; World War I reparations"
+
+[[diary]]
+year = 1962
+about = "the end of that rule"
+text = "After almost eight years of war, France lets Algeria go. In France 91% voted for it. Officers who wanted to keep it tried to kill de Gaulle. At least 400,000 Algerians and 25,600 French soldiers are dead. About 900,000 settlers fled to France in a few months. France keeps a naval base and a hand on the oil of the Sahara."
+source = "Algerian War; Évian Accords"
+
+[[diary]]
+year = 1973
+about = "an open market"
+text = "Sixteen years ago, six of our states signed in Rome that they open their markets to each other. Britain stayed out, and then it saw them grow. It asked to come in, and de Gaulle refused it twice. This year it came in, with Ireland and Denmark. The people of Norway voted no. Germany and France have fought three wars since 1870. Now they argue about the price of butter."
+source = "Treaty of Rome; European Economic Community; 1973 enlargement of the European Communities"
+
+[[diary]]
+year = 1974
+about = "oil and power"
+text = "Last autumn, Arab states cut their oil, and stopped it for the Netherlands, which stood by Israel. Our states did not stand together. Each one looked for its own oil. The price went from 3 to almost 12 dollars a barrel. Now France wants to make almost all of its power from uranium. The minister Messmer announced it with no debate in parliament. Some scientists protest."
+source = "1973 oil crisis; Nuclear power in France"
+
+[[diary]]
+year = 1987
+about = "harm to nature"
+text = "Last year a reactor burned at Chernobyl. Moscow said nothing until instruments in Sweden found the cloud. It moved 49,000 people after a day and a half, and 68,000 more later. The wind took its dust over our borders. In November, Italy voted against nuclear power. France keeps all of its plants. We need the power, and we do not agree what is safe."
+source = "Chernobyl disaster; 1987 Italian referendums; Nuclear power in France"
+
+[[diary]]
+year = 1989
+about = "a common institution"
+text = "Fourteen years ago, 35 states signed an Act in Helsinki. Moscow got a promise that nobody moves the borders by force. In return it signed a page on human rights. The Act has no court and no army. Citizens in Prague quoted that page against their government, and it put Havel in prison. This month he became president. The Wall is open. We do not know what will hold the borders now."
+source = "Helsinki Accords; Charter 77; Václav Havel"
+
+[[diary]]
+year = 1991
+about = "nuclear weapons"
+text = "Ten years ago, hundreds of thousands of people marched against new American missiles in our cities. Our governments took the missiles all the same. Then Moscow and Washington agreed to destroy every land missile of middle range, and each let the other watch. By June, 2,692 were gone, two thirds of them Soviet. The long ones stay, and so do the French and the British ones. Now the Soviet Union has ended, and its weapons stand in four new states."
+source = "Intermediate-Range Nuclear Forces Treaty; Dissolution of the Soviet Union"
+
+[[diary]]
+year = 1995
+about = "a promise that failed"
+text = "The United Nations had called Srebrenica a safe area, and our governments voted for that. They did not send enough soldiers. In July, 370 Dutch soldiers with light arms stood there when the Serb army came. It killed thousands of men and boys. At the end of August, NATO began to bomb, and it went on for three weeks. In November the war ended, at a table in America. We did not end it alone."
+source = "Srebrenica massacre; Operation Deliberate Force; Dayton Agreement"
+
+[[diary]]
+year = 1996
+about = "people who fled"
+text = "The war in Bosnia drove more than two million people from their homes. Germany took in about 345,000 of them, more than half of all who came to our Union. The others took far fewer. Crowds had attacked the houses of foreigners in Rostock, and in 1993 the parliament made asylum harder to get. Now Germany begins to send the Bosnians home. For many, others live in that home."
+source = "Bosnian War; Rostock-Lichtenhagen riots; Asylum in Germany; https://www.rferl.org/a/1087048.html"
+
+[[diary]]
+year = 1997
+about = "the last year"
+text = "In May, NATO and Russia signed that they are not adversaries. In July, NATO invited Poland, Hungary and the Czech Republic, and Moscow calls that a mistake. Britain gave Hong Kong back after 156 years. In Kyoto our Union promised to cut its gases by 8%, more than America and Japan. A common currency comes in 1999, and Britain wants to stay out. We are at peace, and we agree on little."
+source = "NATO–Russia Founding Act; 1997 Madrid summit; Handover of Hong Kong; Kyoto Protocol; Euro"

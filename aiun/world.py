@@ -7,6 +7,7 @@ So `rebuild` can make the same state again from the record alone.
 import copy
 import json
 from itertools import groupby
+from math import log2
 
 from aiun.dice import Dice
 
@@ -27,20 +28,24 @@ UNITS = {
     "force": "billion US$",
     "reach": "share of the force",
     "deaths": "million people in this year",
+    "share": "% of all income",
+    "against": "% of the people",
+    "anger": "% of the people",
     "warming": "°C since 1997",
     "strength": "°C per 1,000 Gt of carbon",
     "size": "million people",
 }
 LAND = ("forest", "farmland", "built", "other")
-LEDGER = ("population", "GDP", "GDP per person", "energy", "CO2", "food", "displaced", *LAND, "tribute", "force",
-          "reach", "deaths")  # fmt: skip
+LEDGER = ("population", "GDP", "GDP per person", "poorer income", "quality", "share", "against", "energy", "CO2",
+          "food", "displaced", *LAND, "tribute", "force", "reach", "deaths")  # fmt: skip
 # offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
 # agreements: treaties, trade agreements and ceasefires that all parties accepted.
 READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
 # policies: what a player does each year until it changes. made_rules: the rules that the referee made.
 # uses: each use of such a rule. spoils: what a winner took and still holds.
+# matters: what stays open between players, for example a debt, an embargo or a claim to land.
 REGISTERS = ("effects", "offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes",
-             "wars", "groups", "policies", "made_rules", "uses", "spoils")  # fmt: skip
+             "wars", "groups", "policies", "made_rules", "uses", "spoils", "matters")  # fmt: skip
 
 
 class World:
@@ -76,6 +81,11 @@ class World:
         }
 
     # ------------------------------------------------------------ questions about the state
+
+    @property
+    def everybody(self) -> list[str]:
+        """The readers of a public statistic: it needs no number, because nobody acts on it."""
+        return [*self.players, "referee", "public"]
 
     @property
     def alive(self) -> list[str]:
@@ -139,9 +149,26 @@ class World:
         match name:
             case "GDP per person":
                 return (p["gdp"] + p.get("tribute", 0)) / p["population"] * 1e6 if p["population"] else None
+            case "poorer income":  # what each person has, if the poorer half divides its share
+                income = self.value(player, "GDP per person")
+                return income * p["share"] / 50 if income is not None and "share" in p else None
+            case "quality":
+                return self.quality(player)
             case "displaced":
                 return self.displaced(player)
         return p.get(name.lower())  # a run of the first version has no force, reach, tribute or deaths
+
+    def quality(self, player: str) -> float | None:
+        """The quality of life, in points. A loss weighs the same in a rich region and in a poor one. Rule 11."""
+        rule, p, income = self.rules.get("quality"), self.players[player], self.value(player, "poorer income")
+        if not rule or not income:
+            return None
+        return (
+            rule["income"] * log2(income / rule["poorest"])
+            + rule["food"] * (p["food"] - rule["least_food"]) / 100
+            - rule["homes"] * 100 * self.displaced(player) / p["population"]
+            - rule["deaths"] * 100 * p["deaths"] / p["population"]
+        )
 
 
 def start(world: World):
@@ -155,17 +182,11 @@ def start(world: World):
         ledger["food_total"] = p["population"] * p["food"] / 1000
         rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "tribute": 0, "deaths": 0,
                 "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
-                "stress": p["stress"], "internal_war_until": 0, "places_per_year": None}  # fmt: skip
+                "share": p["share"], "against": p["against"], "internal_war_until": 0,
+                "anger": 0, "debt_until": 0,
+                "places_per_year": None}  # fmt: skip
         for key, value in {**ledger, **rest}.items():
             world.set(f"players/{name}/{key}", value, "start value")
-    for player, regions in setup["world"]["bases"].items():
-        for host in regions:
-            words = f"{player} keeps the bases that it has in {host} in {world.year}."
-            event = world.tell("agreement", words, form="treaty", players=[player, host])
-            item = {"kind": "treaty", "parties": [player, host], "words": words, "added": {}, "since": world.year,
-                    "until": None, "status": "in force", "breaches": [], "promise": None, "leaving_is_breach": False,
-                    "replaces": None, "bases": {"player": player, "host": host}}  # fmt: skip
-            world.set(f"agreements/{event.public}", item, "start value", [event])
     for pair, word in setup["world"]["pairs"].items():
         world.set(f"pairs/{pair}", {"word": word, "year": world.year}, "start value")
     world.set("rest_co2", setup["world"]["rest_co2"], "start value")

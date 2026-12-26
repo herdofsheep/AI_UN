@@ -1,9 +1,9 @@
 """What each order does, after the referee decides that it takes place. RULES.md, Rules 2 and 3."""
 
 from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict
-from aiun.rules import policies
-from aiun.rules.agreements import offer_demand
-from aiun.rules.ledger import add_effect, move_land
+from aiun.rules import made, policies
+from aiun.rules.agreements import made_this_year, offer_demand
+from aiun.rules.ledger import add_effect, change_weapons, move_land
 from aiun.rules.turn import Turn, join
 from aiun.world import World
 
@@ -61,14 +61,14 @@ def _enter(world: World, register: str, label: str, event, name: str, members: l
 
 
 def record_entries(world: World, turn: Turn):
-    """New lines and changes in the registers of institutions and works. One player cannot commit another."""
+    """New lines and changes in the registers of institutions, works and matters. One player cannot commit another."""
     for entry in turn.decision.entries:
         if entry.source in turn.orders:
             order, (_, event) = turn.orders[entry.source], turn.rulings[entry.source]
             members, words = [order.player], order.form.words
         else:
-            agreement, event = world.agreements[entry.source], world.record.public[int(entry.source)]
-            members, words = agreement["parties"], agreement["words"]
+            members, words = made_this_year(world, entry.source)
+            event = world.record.public[int(entry.source)]
         if entry.act == "new":
             kind = entry.into.removesuffix("s")
             _enter(world, entry.into, entry.source, event, entry.name, members, words, kind)
@@ -99,6 +99,8 @@ def apply_orders(world: World, turn: Turn):
                 policies.start(world, me, form, event)
                 if is_new and getattr(form, "into", None) == "networks":
                     _enter(world, "works", label, event, "", [me], form.words, "network")
+            case Invest():
+                policies.relieve(world, turn, me, form, event)
             case Aid():
                 policies.carry_out(world, turn, me, form, event)
             case Restrict():
@@ -121,11 +123,9 @@ def _apply_effect(world: World, turn: Turn, me: str, effect, event):
             move_land(world, player, effect.land_from, effect.land_to, size["land"], what, event)
         case "food":
             turn.transfers.append((effect.giver, player, size["food"], event))
+        case "warheads" if effect.scrapped is not None:
+            made.scrap(world, player, effect.scrapped, effect.years, event)
         case "warheads":
-            p, stock = world.players[player], "warheads" if event.public else "secret_warheads"
-            world.set(f"players/{player}/{stock}", p[stock] + size["warheads"], what, [event])
-            if not event.public:
-                batch = {"count": size["warheads"], "readers": list(event.readers)}
-                world.set(f"players/{player}/secret_known_by", [*p["secret_known_by"], batch], what, [event])
-        case "growth" | "efficiency" | "clean energy":
+            change_weapons(world, player, size["warheads"], what, event)
+        case "growth" | "efficiency" | "clean energy" | "services":
             add_effect(world, player, effect.kind, effect.size, world.rules["effect_years"], what, event, effect.loss)

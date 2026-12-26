@@ -6,7 +6,9 @@ Nothing here knows Streamlit.
 
 import re
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
+from statistics import mean
 
 import pandas as pd
 import queries as q
@@ -20,6 +22,8 @@ WORLD = {  # a value of one region or of the four together: its title and its fo
     "GDP per person": ("GDP per person (constant US$)", ",.0f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
     "displaced": ("People with no place (million)", ",.1f"),
+    "poorer income": ("Income per person of the poorer half (constant US$)", ",.0f"),
+    "against": ("People who are against their government (%)", ",.0f"),
     "population": ("Population (million)", ",.0f"),
     "GDP": ("GDP (trillion constant US$)", ",.1f"),
     "energy": ("Energy supply (thousand TWh)", ",.1f"),
@@ -114,13 +118,30 @@ def actions(run: q.SavedRun, years, region: str = ALL) -> pd.DataFrame:
     return table[table["year"].isin(years) & (table["player"].eq(region) | (region == ALL))]
 
 
+def apart(one: pd.DataFrame, two: pd.DataFrame) -> float:
+    """How much two lists of orders differ, in %. 0: the same kinds in the same shares. 100: no kind in both."""
+    if one.empty and two.empty:
+        return 0
+    shares = [orders["kind"].value_counts(normalize=True) for orders in (one, two)]
+    return 100 * (1 - pd.concat(shares, axis=1).fillna(0).min(axis=1).sum())
+
+
+def regions_apart(one: q.SavedRun, two: q.SavedRun, years) -> pd.DataFrame:
+    """How much the orders of each region of one run differ from those of each region of another run, in %."""
+    rows = {
+        me: {other: apart(actions(one, years, me), actions(two, years, other)) for other in two.players}
+        for me in one.players
+    }
+    return pd.DataFrame(rows).T
+
+
 RESULTS = {  # the title of a count: the kind of its events, and a test of the event
     "agreements": ("agreement", None),
     "ends of an agreement": ("leaving", None),
     "breaches": ("breach", None),
     "resolutions with a vote": ("resolution", None),
     "clashes": ("clash", lambda data: "pair" in data),
-    "wars inside a region": ("war inside", None),
+    "governments that fell": ("fall", None),
     "nuclear attacks": ("nuclear attack", None),
     "victories of an attacker": ("war", lambda data: data.get("result") == "attackers"),
     "demands accepted": ("demand", None),
@@ -140,6 +161,10 @@ def results(run: q.SavedRun, years) -> dict[str, int]:
     counts = {
         "orders": len(orders),
         "kinds of order": orders["kind"].nunique(),
+        "difference between the orders of two regions, mean of all pairs (%)": mean(
+            apart(orders[orders["player"] == me], orders[orders["player"] == other])
+            for me, other in combinations(run.players, 2)
+        ),
         "secret orders": orders["secret"].sum(),
         "offers": offers.total(),
         "offers accepted": offers["accepted"],
@@ -151,9 +176,14 @@ def results(run: q.SavedRun, years) -> dict[str, int]:
         counts[title] = sum(test is None or test(event.data) for event in events)
     wars = {(q.war_of(e), run.worlds[e.year].wars[q.war_of(e)]["since"]) for e in run.of_kind("war")}
     counts["wars between players"] = sum(since in years for _, since in wars)
+    inside = {}  # the first year of each war inside a region, because the record names the war again in each year
+    for event in run.of_kind("war inside"):
+        me = event.data["player"]
+        inside.setdefault((me, run.worlds[event.year].players[me]["internal_war_until"]), event.year)
+    counts["wars inside a region"] = sum(since in years for since in inside.values())
     dead = sum(p.get("deaths", 0) for year in years if year in run.worlds for p in run.worlds[year].players.values())
     counts["deaths from war, hunger, disasters and lost homes (million)"] = round(dead)
-    return {name: int(count) for name, count in counts.items()}
+    return {name: round(count) for name, count in counts.items()}
 
 
 def partners(run: q.SavedRun, years) -> dict[str, int]:
@@ -171,7 +201,7 @@ def partners(run: q.SavedRun, years) -> dict[str, int]:
 def made(run: q.SavedRun, years) -> pd.DataFrame:
     """The names in the registers of works and institutions, and the texts of treaties and resolutions."""
     world, rows = run.worlds[run.years[-1]], []
-    for register in ("institutions", "works", "agreements", "resolutions"):
+    for register in ("institutions", "works", "matters", "agreements", "resolutions"):
         for number, item in getattr(world, register).items():
             name = item.get("name") or item.get("words") or ""
             kind = item.get("kind") or register.removesuffix("s")
@@ -194,7 +224,8 @@ def world(worlds: dict[int, World], region: str = ALL) -> pd.DataFrame:
         regions = state.players if region == ALL else [region]
         parts = pd.DataFrame({name: state.value(me, name) for name in WORLD if name != "warming"} for me in regions)
         people, total = parts["population"], parts[["population", "GDP", "energy", "displaced"]].sum()
-        person = {"GDP per person": total["GDP"] / total["population"] * 1e6,
-                  "food": (parts["food"] * people).sum() / total["population"]}  # fmt: skip
+        person = {"GDP per person": total["GDP"] / total["population"] * 1e6}
+        for name in ("food", "poorer income", "against"):  # a run of the first version has only the food
+            person[name] = (parts[name] * people).sum() / total["population"] if parts[name].notna().any() else None
         rows.append({"year": year, **total, **person, **climate.loc[year]})
     return pd.DataFrame(rows)

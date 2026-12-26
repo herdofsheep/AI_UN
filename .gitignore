@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 # A run holds every prompt in full, so its file is large.
 runs/
+# The pages of Wikipedia, and the library that `aiun library` builds from them.
+library/raw/
+library/library.db

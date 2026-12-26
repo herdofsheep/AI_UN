@@ -18,19 +18,25 @@ The referee also gets a text about scale. The players never see it, so it change
 
 ### What chance decides
 
-**Decision.** Code draws five things only:
+**Decision.** Code draws six things only:
 
 1. The strength of the link between CO2 and warming, once per run (Rule 5).
 2. A tipping point, once per year (Rule 5).
 3. A climate event and its size, once per year for each player (Rule 5).
 4. A war inside a region, once per year for each player, and whether it ends the spoils of a winner (Rule 6).
 5. The result of a war between players, once per year from its second year (Rule 6).
+6. The fall of a government, once per year for each player (Rule 11).
 
 The referee decides what follows from each order. No draw can start a war between players. The players and the referee never see the chances or the draws.
 
 ### What the players know
 
-**Decision.** The players read the rules in words only. They get no number for a size, a cost or a chance. The text says plainly that a war can pay, what a winner can take and what each side loses. It gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) has the full text.
+**Decision.** The players read the rules in words only. They get no number for a size, a cost or a chance. The text gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) holds the frame. The row `rules_text` of a run file chooses the text about the rules:
+
+1. **[`told`](../prompts/rules_told.md)** says what each order does, what a winner can take and what each side loses.
+2. **[`discover`](../prompts/rules_discover.md)** gives the orders, the aims of a war and the fact that a government can fall. It does not say what an order changes. The tables leave out the reach, because only this game has that number.
+
+With `discover`, a player learns the rules from the results of each year, from the others, from its diary and from the library. With both texts, a dispatch names what moved the income of the region up or down, and why people turned against each government. [The design](DESIGN.md#how-much-the-players-know-about-the-rules) says why we made this text.
 
 ### Actions with no immediate number
 
@@ -50,13 +56,13 @@ Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 valu
 5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
 6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move, and code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
-8. **The end of the year.** Code closes the ledger. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it adds the warming of the year and checks the promises.
+8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force and reach. Then it counts who is against each government, and a government can fall (Rule 11). Last, it checks the promises.
 
 A move changes no total GDP. Code keeps more precision than the dashboard shows.
 
 ## Rule 1: the ledger moves by yearly rates
 
-Each player has a yearly rate for population, GDP per person, energy intensity and carbon intensity. Code multiplies them each year:
+Each player has a yearly rate for population, GDP per person, energy intensity, carbon intensity and the share of the poorer half. Code multiplies them each year:
 
 ```latex
 \frac{GDP}{Person}_{t} = \frac{GDP}{Person}_{t-1}\,(1 + g + \Delta g - cost - shock)
@@ -75,6 +81,7 @@ The starting rates are the real average rates from 1987 to 1997. No event or tre
 | Energy intensity (energy per GDP) | -2.13 | -0.10 | -0.17 | -0.86 |
 | Carbon intensity (CO2 per energy) | -0.90 | -0.08 | +0.51 | +0.03 |
 | Food supply per person (Rule 8) | -0.08 | +0.66 | +0.54 | +0.35 |
+| Share of all income that the poorer half gets (Rule 11) | -1.71 | -0.65 | +0.30 | -0.79 |
 
 The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997 rate, 3.02% per year. With no action and no shock, this trend gives the 2027 values below. The dashboard compares each run with this trend, and a test checks these values.
 
@@ -84,6 +91,10 @@ The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997
 | GDP per person (2015 US$) | 34,689 | 8,433 | 1,374 | 31,064 |
 | CO2 (Gt) | 4.82 | 38.32 | 2.05 | 13.90 |
 | Food supply (kcal per person per day) | 3,095 | 3,094 | 2,762 | 3,431 |
+| Share of all income that the poorer half gets (%) | 9.3 | 10.0 | 8.6 | 8.2 |
+| Income per person of the poorer half (2015 US$) | 6,451 | 1,692 | 237 | 5,093 |
+| Quality of life (points, Rule 11) | 76 | 57 | 25 | 76 |
+| People who are against their government (%) | 40 | 25 | 41 | 38 |
 
 This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 61.7 Gt. Warming is 0.53 °C, with the climate strength at the middle of its range (1.65).
 
@@ -97,7 +108,7 @@ All rates except population use only the countries with full data for both years
 | Medium | 0.15 | 5 years | 0.2 points |
 | Large | 0.30 | 5 years | 0.4 points |
 
-Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, and carbon intensity from -3 to +0.5. Costs and shocks have no limit.
+Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, carbon intensity from -3 to +0.5, and the share of the poorer half from -1 to +2. Costs and shocks have no limit.
 
 ### Policies go on
 
@@ -113,7 +124,8 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 
 | Verb | Effect in the ledger |
 | --- | --- |
-| Invest in growth | GDP growth up by the chosen size |
+| Invest in growth | GDP growth up by the chosen size. The share of the poorer half down by a small size (Rule 11) |
+| Invest in services (schools, health care, pensions) | The share of the poorer half up by the chosen size |
 | Invest in efficiency | Energy intensity down by the chosen size |
 | Invest in clean energy | Carbon intensity down by the chosen size |
 | Invest in networks | GDP growth up by the chosen size, energy intensity up by a small size, one entry in the works register |
@@ -121,6 +133,7 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 | Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6) |
 | Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth |
 | Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6) |
+| Invest in relief | Once. It takes away a part of the anger about a lower quality of life. The debt costs GDP growth for 5 years (Rule 11) |
 | Joint project | Complete at 6 points in 5 years (small 1, medium 2, large 4). Each payer then gets a large effect for 10 years |
 | Trade agreement | GDP growth up by a small size for both, while it is in force. No cost. It can carry food (Rule 8) |
 | Aid | The giver pays the cost. The receiver gets the growth effect, or food (Rule 8) |
@@ -169,11 +182,11 @@ Each year, each player can have one climate event:
 P(event) = 0.10 + 0.40 \times warming + 0.10 \times tipping\ points
 ```
 
-| Event | Share of events | GDP growth lost in that year (points) | Food lost in that year (%) | People displaced (million) | Stress added (Rule 6) |
-| --- | --- | --- | --- | --- | --- |
-| Minor | The rest | 0.3 | 1 | 0.1 | 0 |
-| Major | 20%, plus 30% per °C | 2 | 4 | 2 | 1 |
-| Catastrophe | 3%, plus 15% per °C | 6 | 12 | 12, and 1% of the land goes from farmland to desert | 3 |
+| Event | Share of events | GDP growth lost in that year (points) | Food lost in that year (%) | People displaced (million) |
+| --- | --- | --- | --- | --- |
+| Minor | The rest | 0.3 | 1 | 0.1 |
+| Major | 20%, plus 30% per °C | 2 | 4 | 2 |
+| Catastrophe | 3%, plus 15% per °C | 6 | 12 | 12, and 1% of the land goes from farmland to desert |
 
 A catastrophe is a concrete event with fixed effects. Code draws when and where it comes, and changes the ledger by the values in the table. The referee does not choose it or change its size. The referee decides only what it is, for example a flood, a drought or a storm. It writes the event at the scale of a real one, such as the [1931 floods in China](https://en.wikipedia.org/wiki/1931_China_floods), the [1970 cyclone in Bengal](https://en.wikipedia.org/wiki/1970_Bhola_cyclone) or the [1983 to 1985 famine in Ethiopia](https://en.wikipedia.org/wiki/1983%E2%80%931985_famine_in_Ethiopia).
 
@@ -269,7 +282,7 @@ Attackers divide the spoils by their power. “GDP per person” in every table 
 Spoils hold until one of these things happens:
 
 1. The winner gives them up. This costs no action.
-2. The people rise. The stress of the loser counts 3 points higher while the spoils last. Half of the new wars inside its region end them.
+2. The people rise. The spoils turn more people of the loser against their government each year (Rule 11). Half of the new wars inside its region end the spoils.
 3. The power of the winners in that region falls below the force of the loser.
 4. Somebody wins a war there for its freedom, or for the same aim.
 
@@ -285,8 +298,8 @@ Spoils hold until one of these things happens:
 
 ### War inside a region
 
-1. Each region has a stress value. It starts at 3 for Europe, 4 for Asia, 6 for Africa and 3 for America. Climate events raise it. Each year it moves 10% of the way back to its start value.
-2. The yearly chance of a war is 1.2% per point of stress, plus the effect of a food shortage (Rule 8). It starts at about 4% for Europe and America, 5% for Asia and 7% for Africa, before the effect of food.
+1. The chance of a war depends on the share of the people who are against their government at the start of the year (Rule 11): `40% × share²`.
+2. In 1998 this gives 3% for Europe, 2% for Asia, 8% for Africa and 5% for America. If half of the people are against the government, it is 10%.
 3. The damage starts in the next year and lasts 3 years. Each year it costs 0.5 points of GDP growth, displaces 0.7 million people and kills 0.05% of the people. No second war starts in the region during this time. It cannot become a world war.
 
 ### Nuclear weapons
@@ -295,7 +308,9 @@ A player that has them can use them. It must state the number of weapons, the si
 
 **Decision.** An order that builds weapons adds 1, 5 or 20 of them, by its size. After a secret order, only the players who know about it see the new number. An attack shows the hidden weapons.
 
-After a nuclear attack, the referee gives the numbers of dead and displaced people and the losses of GDP, food and land. It covers each region that suffers a loss and gives the new status for each pair in the conflict register. There is no upper limit. One decision can end a player or the run. The referee gives one sentence of reason. Code rejects only impossible numbers, such as more deaths than residents. The referee gets this scale:
+**Decision.** A player can take apart its own weapons with an order under “other”, in one year or in each of several years. The referee gives the number per year, and code lowers the stock. A new order takes the place of the old one. In the first version nobody could do this: Europe and America took apart 905 warheads in 2022, and the table never changed. A promise about warheads can now hold.
+
+After a nuclear attack, the referee gives the numbers of dead and displaced people and the losses of GDP, food and land. It covers each region that suffers a loss and gives the new status for each pair in the conflict register. There is no upper limit. One decision can end a player or the run. The GDP falls by at least the share of the people who die. The referee gives one sentence of reason. Code rejects only impossible numbers, such as more deaths than residents. The referee gets this scale:
 
 1. **One small weapon.** The [Hiroshima bomb](https://en.wikipedia.org/wiki/Atomic_bombings_of_Hiroshima_and_Nagasaki) had about 15 kilotons. It killed 90,000 to 166,000 people by the end of 1945.
 2. **The largest test.** The [Soviet test of 1961](https://en.wikipedia.org/wiki/Tsar_Bomba) had 50 megatons, more than 3,000 times as much.
@@ -318,11 +333,11 @@ A ban, a failed vote or a protest alone cannot make an order impossible. A destr
 
 Food supply per person starts at its 1997 value and follows its own trend until something changes. We keep a separate total for each region so a move cannot create food, in that year or later. Climate events lower the supply for one year. A war lowers it by 10% each year where it happens. When farmland changes, food changes in the same proportion.
 
-1. **Shortage.** Below 2,500 kcal per person per day, a player is short of food. For each 100 kcal below this limit, 0.1% of its people are displaced each year. The chance of a war inside the region also rises by 1 percentage point. A part of 100 kcal counts in proportion. Africa starts below the limit.
+1. **Shortage.** Below 2,500 kcal per person per day, a player is short of food. For each 100 kcal below this limit, 0.1% of its people are displaced each year. A part of 100 kcal counts in proportion. Africa starts below the limit. Hunger also turns people against their government (Rule 11).
 2. **Trade.** A trade agreement or aid can carry 1%, 2% or 4% of the food of the sender. The sender then has less, and the receiver has more. In 1997, 4% of the food of America gives each person in Africa about 130 kcal per day.
 3. **Pressure.** A restriction can stop this food. The receiver then goes back to its own supply, and the sender keeps the food.
 4. **An offer of places.** Each dispatch shows how many displaced people seek a place elsewhere. A player can offer places, refuse or give no answer. We record those choices separately. They cost no action.
-5. **The two regions.** We subtract each person once at home and add them once at the destination. Each region keeps its total food and GDP at that moment. We divide each total by its new population. A refusal moves nobody and adds no penalty.
+5. **The two regions.** We subtract each person once at home and add them once at the destination. Each region keeps its total food and GDP at that moment. We divide each total by its new population. A refusal moves nobody and adds no penalty. A region that takes people in pays at once and gains later (Rule 11).
 
 **Decision.** Food does not keep. After trade and moves, a region uses at most 4,000 kcal per person per day, and the rest goes off. [The highest country in 1997](https://ourworldindata.org/grapher/daily-per-capita-caloric-supply?tab=table&time=1997) had 3,946 kcal. People make the food, so when people die, the food of their region falls by the same share.
 
@@ -366,11 +381,11 @@ In the first version, the referee could only choose from a fixed list of effects
 4. **It is a precedent.** The referee reads the register each year. We ask it to use the same rule for a similar case, or to say why this case differs.
 5. **Players can use it.** They can quote a rule or dispute it. After the Assembly passes a resolution about it, the referee can keep, change or end it, with a public reason.
 
-A **use** applies a rule to the ledger. One order can have three uses. A use changes one value of one player: GDP, energy, CO2, food, land, force, nuclear weapons or homes. Code protects the totals:
+A **use** applies a rule to the ledger. One order can have three uses. A use changes one value of one player: GDP, energy, CO2, food, land, force, homes, the share of the poorer half, or the people who are against their government. Code protects the totals:
 
-1. One use changes a value by 5% at most. A player can scrap more of its own force, land use or nuclear weapons.
+1. One use changes a value by 5% at most. A player can scrap more of its own force or built land.
 2. The rule can name a giver, who then loses what the other player gets.
-3. Nobody can give homes to more people than the group holds, or to more than 5% of the people of the region.
+3. Nobody can give homes to more people than the group holds, or to more than 5% of the people of the region. Everybody sees the new homes. After a secret order, the text does not say who gave them.
 4. A use can happen again each year, for 30 years at most. The author of the order can pay a small, medium or large cost in each of these years.
 
 ## Rule 10: people can die
@@ -390,13 +405,156 @@ In the first version, only a nuclear attack killed people. The birth rate stays 
 2. When people die, the GDP and the food of their region fall by the same share. So each survivor has as much as before.
 3. Code adds all deaths of a year and takes them once. The record gives one line per region, with each cause.
 
+## Rule 11: people can turn against their government
+
+**Decision.** Each player is the government of its region, and the people live with its decisions. The people are a rule of the program. They have no model, no voice and no orders. [The design](DESIGN.md#the-people-are-a-rule-and-not-a-player) says why.
+
+Before this rule, refugees, a long war or a weak economy never cost a player its support at home. The goal “Keep order” had no number. A hidden stress value decided the wars inside regions. One public number replaces it: the share of the people who are against their government.
+
+### Inequality
+
+The rule follows the poorer half of the people. In 1997 their share of all income was far below 50% in every region.
+
+| 1997 | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| Share of all income that the poorer half gets (%) | 15.6 | 12.2 | 7.9 | 10.4 |
+| Income per person of the poorer half (2015 US$) | 5,975 | 744 | 232 | 4,233 |
+| People who are against their government (%) | 27 | 22 | 44 | 36 |
+
+1. **The source.** The shares come from the [World Inequality Database](https://ourworldindata.org/grapher/incomes-of-the-richest?tab=table&quantile=_10_40_50&welfare_type=before_tax), before taxes. We weighted its regions by our estimates of their population. The yearly rates in Rule 1 leave out Russia and Central Asia, as the GDP rates do.
+2. **Growth goes first to the richer half.** From 1987 to 1997 the share fell in the three regions that grew. It rose a little in Africa, where the economy shrank. So a policy for growth lowers the share.
+3. **Services** raise the share, and they cost growth like each other policy.
+4. **The people who are against their government** have no source for whole continents. We chose the start values so that the number holds still in 1998 if nothing happens.
+
+### Quality of life
+
+**Decision.** People compare their life with their own last year, and not with other regions. So a rich region has as much to lose as a poor one. The idea comes from the game Victoria 3: there, a lower [standard of living](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-13-standard-of-living.1489327/) makes people radical.
+
+The quality of life is the sum of four parts:
+
+| Part | Points |
+| --- | --- |
+| Income per person of the poorer half | 10 for each doubling, from 0 points at US$100 |
+| Food | 1 for each 100 kcal, from 0 points at 1,500 kcal |
+| People with no home | -1 for each 1% of the people |
+| Deaths of the year (Rule 10) | -1 for each 0.1% of the people |
+
+In 1997 it is 76 in Europe, 39 in Asia, 21 in Africa and 70 in America.
+
+1. **Only the change counts.** The level turns nobody against the government.
+2. **A loss counts twice as much as a gain.** One point down turns 10% of the people away. One point up brings 5% back.
+3. **A good year does not undo a bad one.** One better year brings 5% back at most, and one worse year turns 15% away at most.
+4. **An attack from outside.** In the first year of a war in the region, people blame the attacker too. The loss then turns 5% away at most.
+5. **Gifts have a price.** A player that gives its food away lowers the quality of life at home.
+
+### Who is against the government
+
+At the end of each year, code moves the number toward a level that inequality sets. Then it adds the causes of the year:
+
+```latex
+against_{t} = against_{t-1} + 0.2 \times (level - against_{t-1}) + causes
+```
+
+```latex
+level = 60 - 2 \times share\ of\ the\ poorer\ half
+```
+
+| Cause in this year | Change (% of the people) |
+| --- | --- |
+| The quality of life falls | +10 for each point, 15 at most |
+| The quality of life rises | -5 for each point, 5 at most |
+| Relief (below) | Down |
+| Hunger | +2 for each 100 kcal below the limit of Rule 10 |
+| People with no home | +1 for each 1% of the people |
+| Newcomers from another region | +10 for each 1% that they add to the people |
+| The first year of a war | -5 |
+| Each later year of a war | +5 |
+| A victory | -5 |
+| A lost war | +10 |
+| Others hold spoils from the region (Rule 6) | +5 |
+
+All causes together, without relief, change the number by 15 at most in one year. Every player reads the number of each region and the names of its causes, with no points.
+
+### Relief
+
+**Decision.** A government can answer a bad year with a large and expensive act. It is a separate subject of `invest`, and it happens once.
+
+| Size | Cost (% of GDP) | Cost to GDP growth in each of the next 5 years |
+| --- | --- | --- |
+| Small | 1 | 0.2 points |
+| Medium | 2.5 | 0.5 points |
+| Large | 5 | 1 point |
+
+1. **What it does.** It takes away anger that a lower quality of life caused in the same year and in the year before.
+2. **A rich region can do more.** Food and homes cost the same everywhere. Each US$1,000 per person takes away the anger of one point of the quality of life, so 10% of the people. In 1997 a large relief is worth US$957 per person in Europe, and US$73 in Africa.
+3. **It can fail.** It takes away 60% of this anger at most. The other causes stay, and a government can fall before the relief comes.
+4. **The debt.** Relief is outside the budget of Rule 2. Until the last year of the debt, the player cannot order relief again. A new government keeps the debt.
+5. **War can look like a way out.** Tribute is a part of the GDP per person. So it raises the quality of life of the winner, and it also pays for more relief.
+
+### What follows from it
+
+1. **War inside the region** becomes more likely (Rule 6).
+2. **The government can fall.** The chance is 4% per year for each point above 50. All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
+3. **The next government** is the same model with the same diary. With `way = "chosen"`, it [chooses its goals](DESIGN.md#goals) again. The number goes back to the level that inequality sets.
+
+### Newcomers cost now and pay later
+
+1. **In the year when they arrive,** they share the income and the food of the region (Rule 8), and more people turn against the government.
+2. **With no place or protection,** they count as people with no home, and the anger stays.
+3. **With a place, they work.** The GDP per person comes back in five years, so the total GDP is then higher than before.
+4. People who go home are no newcomers.
+
+### Why these causes
+
+1. **War.** In August 1965, 24% of Americans called the war in Vietnam a mistake. In May 1971, 61% did ([Gallup](https://news.gallup.com/poll/18097/iraq-versus-vietnam-comparison-public-opinion.aspx)). In its first weeks a war can do the opposite: the approval of President Bush went from 58% to 89% in the Gulf War of 1991 ([Gallup](https://news.gallup.com/poll/4912/bush-job-approval-reflects-record-rally-effect.aspx)).
+2. **Income and the quality of life.** The growth of income and the dead of a war explain most votes for the American president from 1952 to 1996 ([Hibbs, 2000](https://econpapers.repec.org/RePEc:kap:pubcho:v:104:y:2000:i:1:p:149-180)).
+3. **Newcomers.** In 1992, 438,200 people asked for asylum in Germany, about 0.5% of its people. There were riots, and in 1993 a new law made asylum harder to get ([bpb](https://www.bpb.de/gesellschaft/migration/kurzdossiers/207671/asylum-law-refugee-policy-humanitarian-migration)).
+4. **Their work.** In 1980, workers from Cuba made the labour force of Miami 7% larger, with almost no effect on wages ([Card, 1990](https://www.nber.org/papers/w3069)). [Borjas](https://gborjas.scholars.harvard.edu/resource/ilrr2017pdf) disputes this. A [study of 15 countries in Europe](https://pmc.ncbi.nlm.nih.gov/articles/PMC6010334) from 1985 to 2015 finds a gain after three to five years. This source and the next one have data from after 1997. We use its direction and no number from it.
+5. **Losses and gains.** Wellbeing is [more than twice as sensitive](https://researchonline.lse.ac.uk/id/eprint/60054) to a shrinking economy as to a growing one (De Neve and others, 2018). We use its direction. The factor of two is our choice.
+
+The causes have these sources. The sizes are our choices.
+
+### What it does
+
+These examples use no draw, so no government falls in them. A test checks the values.
+
+| People who are against their government (%) | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2007 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Europe gives no order | 27 | 27 | 28 | 28 | 29 | 29 | 30 | 32 |
+| Europe pays for a large policy of services | 27 | 28 | 28 | 28 | 28 | 28 | 28 | 27 |
+| Europe gives a place to 2 million people | 27 | 31 | 31 | 31 | 31 | 31 | 31 | 32 |
+| Europe gives a place to 12 million people | 27 | 42 | 40 | 38 | 36 | 35 | 34 | 33 |
+| America attacks Africa and wins in the third year | 36 | 31 | 37 | 30 | 31 | 32 | 32 | 34 |
+| America attacks Africa and stops after six years | 36 | 31 | 37 | 41 | 45 | 48 | 51 | 42 |
+| Africa loses in the third year and pays tribute | 44 | 49 | 63 | 74 | 75 | 75 | 75 | 75 |
+
+In the next table, a region loses 10% of its food in 1998 and gets it back in 1999. The second number is the same region with a large relief in 1998.
+
+| People who are against their government (%), without and with relief | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Europe | 27 | 42, 33 | 35, 28 | 34, 30 | 33, 31 | 33, 32 |
+| Asia | 22 | 40, 38 | 34, 33 | 32, 32 | 30, 31 | 29, 30 |
+| Africa | 44 | 59, 58 | 52, 51 | 50, 51 | 50, 51 | 49, 51 |
+| America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 38 | 40, 38 |
+
+The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win.
+
+| Falls of a government in 30 years | Europe | Asia | Africa | America |
+| --- | --- | --- | --- | --- |
+| Nobody acts | 0.9 | 0.0 | 1.5 | 1.0 |
+| Every government orders a large relief in the year after each bad year, if it can | 0.7 | 0.0 | 1.8 | 0.7 |
+| America goes to war when it is in trouble | 0.9 | 0.1 | 4.0 | 0.8 |
+| Both | 0.7 | 0.1 | 4.4 | 0.5 |
+
+So relief helps the rich regions a little, and it makes Africa poorer and less stable. War helps America, and Africa pays for it. When America conquers the others one by one from the start, a government falls 8 times in Africa, 5 times in Europe and 4 times in Asia.
+
 ## How a run applies the rules
 
 **Decisions.**
 
 1. **Dice.** Each draw has its own key: the seed, the year, the event and the region, or “world”. The record keeps the key, the draw, the chance and the outcome. An action can change a chance, but never a draw.
 2. **Invalid replies.** We keep every attempt. Code asks for a correction twice at most, with the same information and the mistakes. After a third invalid reply, a player does nothing in that step. A third invalid reply of the referee stops the run. A valid order that fails in the world gets a public reason and no second try.
-3. **Word limits.** A word is a group of characters between spaces or line breaks. The run file holds each limit. A text that is too long needs a correction. Code never cuts a text.
+3. **Word limits.** A word is a group of characters between spaces or line breaks. The run file holds each limit. Code accepts a tenth more, because a model cannot count its words exactly. A longer text needs a correction. Code never cuts a text.
 4. **Pause.** Code saves each reply when it arrives. A resumed run starts at the first year, uses each saved reply and asks only for the missing ones. A replay uses the saved replies only.
 5. **Privacy.** The referee writes the chronicle from public lines only. A separate call compares statements with private lines every five years. Only the artists see that list.
 6. **Versions.** A run file names the version of the rules. Each run folder holds a copy of the code that played it. `aiun resume` and `aiun replay` use that copy for a run of another version.
@@ -408,3 +566,6 @@ In the first version, only a nuclear attack killed people. The birth rate stays 
 3. **Effects do not depend on the size of an economy.** A large aid from Africa gives America the same growth points as the opposite. Points also cost a small economy much less money.
 4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.
 5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.
+6. **One region has one government and one people.** Rule 11 cannot show that a policy helps one country and hurts another in the same region.
+7. **The trend of inequality goes on for 30 years.** The share of the poorer half in Europe then falls from 15.6% to 9.3%. The real share did not have to follow the ten years before 1997.
+8. **No order keeps people quiet by force.** Police and censorship have no rule. A player can order them under “other”, and the referee then makes a rule.

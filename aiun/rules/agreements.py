@@ -127,6 +127,15 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
     world.set(f"agreements/{event.public}", item, "an accepted offer", [event])
 
 
+def made_this_year(world: World, number: str) -> tuple[list[str], str] | None:
+    """The parties and the words of an agreement or a joint project of this year."""
+    for register, parties in (("agreements", "parties"), ("works", "members")):
+        item = world.state[register].get(number)
+        if item and item["since"] == world.year:
+            return item[parties], item["words"]
+    return None
+
+
 def _settle_peace(world: World, turn: Turn):
     """A ceasefire holds at once if both sides seal it in the same year. If only one does, it is an offer."""
     asked = {(me, item.to, item.matter): item for me, sealed in turn.sealed.items() for item in sealed.peace

@@ -18,9 +18,18 @@ The runs use a personal Claude subscription. The account allows paid use above t
 4. **Avoid paid use.** The program stops if any report gives `isUsingOverage` as true. It keeps each alert until its own reset, also after a restart. Do not change this to the latest report only, because parallel replies can arrive in any order. A report after a call cannot rule out a charge for that call.
 5. **Do not continue without a report.** The program stops if the first reply does not show the limits.
 6. **Keep the measurements.** The table `usage` holds every report, also from failed calls. The record holds the share before and after each call, the reset time, the model, the tokens and the time of each call.
-7. **Keep the fixed text first in each prompt.** Later calls can then read it from the cache.
+7. **Keep the fixed text first in each prompt.** Later calls can then read it from the cache. The dispatch must stay the same in all calls of a player in one year. A text that changes during the year goes into the prompt below it.
 
 [first.toml](experiments/first.toml) holds the two limits. [calls.py](aiun/calls.py) applies them.
+
+## The library
+
+The players have no internet access. Agents that help us do not ask Wikipedia page by page either. On 24 December 2026, Wikipedia refused our requests two times, because we sent too many.
+
+1. **Search the pages on this computer first.** `library/raw/` holds full pages, for example: `zgrep -l "land reform" library/raw/*.gz`. These pages speak of the years after 1997 too, so no player may read them.
+2. **To add a page,** write its title into [pages.toml](library/pages.toml) with the number 0. Then run `uv run aiun library library/pages.toml`. It asks Wikipedia only for pages that are not here yet, slowly and one time.
+3. **A player reads `library.db` only.** The program builds this file from the pages. It takes out each sentence that names a later year than 1997, stands beside a later year, has no date or speaks in the present tense. It also finds names and words from later years by itself, and it takes these sentences out too. The row `later_words` in [pages.toml](library/pages.toml) adds what it does not find. [library.py](aiun/library.py) has the rules.
+4. Git holds the list with the revision number of each page, and not the pages. The same list gives the same library on each computer.
 
 ## Clean model calls
 

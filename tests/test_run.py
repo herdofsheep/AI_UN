@@ -67,12 +67,12 @@ GOOD = {"messages": [{"to": "all", "text": "Good morning."}]}
 
 
 def test_a_bad_reply_gets_one_correction_and_both_stay_in_the_record(tmp_path):
-    long = json.dumps({"messages": [{"to": "all", "text": "word " * 101}]})
+    long = json.dumps({"messages": [{"to": "all", "text": "word " * 111}]})
     script = {"1998 messages 1 Asia": long, "1998 messages 1 Asia again": GOOD}
     run = played(tmp_path, script=script, years=1)
     first, second = (call(run, 1998, "messages 1", "Asia", attempt) for attempt in (1, 2))
     assert first["reply"] == long and first["dispatch"] == second["dispatch"]
-    assert "this text has 101 words and the limit is 100" in second["prompt"]
+    assert "this text has 111 words and the limit is 100" in second["prompt"]
     assert found(run, "message")[0].text == "Asia to all: “Good morning.”"
 
 
@@ -217,7 +217,7 @@ def test_a_replay_rejects_an_extra_draw(tmp_path):
     [
         ("setup.json", '"food": 2,', '"food": 3,', "changes row"),
         ("prompts/orders.md", "Seal your orders", "Write your orders", "the prompt of Europe in 1998, orders"),
-        ("history/Asia.json", "Most of Asia", "All of Asia", "events row"),
+        ("history/Asia.toml", "Most of Asia", "All of Asia", "events row"),
     ],
 )
 def test_a_replay_finds_each_change_of_an_input(tmp_path, stories, file, old, new, where):

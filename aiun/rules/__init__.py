@@ -7,7 +7,7 @@ A year has three parts for the rules:
 3. `apply`: RULES.md, "The order of events in a year".
 """
 
-from aiun.rules import actions, agreements, climate, force, ledger, made, people, policies, war
+from aiun.rules import actions, agreements, climate, force, government, ledger, made, people, policies, war
 from aiun.rules.turn import Turn
 from aiun.world import World
 
@@ -47,12 +47,14 @@ def apply(world: World, turn: Turn):
     people.hunger(world, turn)
     people.wars_inside(world, turn)
     people.bury(world, turn)
-    # 6. The ledger, then who wins a war and what the winners hold.
+    # 6. The ledger, who wins a war, what the winners hold, and what the people think of it all.
     war.collect(world, turn)
     ledger.close(world, turn)
     war.decide(world, turn)
     war.hold(world, turn)
     war.pay_tribute(world)
     war.arm(world)
+    government.judge(world, turn)
+    government.start_work(world)
     agreements.check_promises(world)
     world.close_year()

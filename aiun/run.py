@@ -4,6 +4,7 @@
 the same code runs, resumes and replays.
 """
 
+import random
 import time
 from functools import partial
 from pathlib import Path
@@ -13,7 +14,8 @@ from aiun.calls import Calls, Request, Stop
 from aiun.models import adapter
 from aiun.record import Mismatch, Record
 from aiun.replies import Force
-from aiun.rules.turn import Order, Turn, join
+from aiun.rules import goals
+from aiun.rules.turn import Order, Turn, join, quote
 from aiun.setup import open_folder
 from aiun.world import READERS, World, start
 
@@ -33,7 +35,9 @@ class Run:
         elif adapters is None:
             adapters = dict.fromkeys(("player", "referee"), adapter(setup))
         self.calls = Calls(setup, self.record, self.prompts, adapters, clock)
-        self.histories: dict[str, replies.History] = {}
+        self.past = history.read(self.folder / "history", setup)
+        self.pages = pages if (pages := self.folder / "library.db").is_file() else None
+        self.library = {}  # the answers that each player got this year
 
     def play(self):
         world = self.world
@@ -42,16 +46,11 @@ class Run:
         try:
             self.record.notice("start")
             start(world)
-            # Check copied inputs before we spend a call. Keep them out of the first turn.
-            copied = {}
-            if world.setup["history"] and world.setup["years"] > 1:
-                copied = {me: self._read_history(me) for me in world.alive}
+            history.remember(world, self.past)
             for number in range(1, world.setup["years"] + 1):
                 if not world.alive:
                     break
                 world.year += 1
-                if number == 2:
-                    self._open_histories(copied)
                 self._play_year(number)
             world.step = "end"
             world.tell("end", "The run is complete." if world.alive else "Nobody is left.", readers=())
@@ -65,7 +64,10 @@ class Run:
     def _play_year(self, number: int):
         world, setting = self.world, self.world.setup["turn"]
         world.step = "dispatch"
-        texts = {me: dispatch.dispatch(world, me, self._library(me)) for me in world.alive}
+        texts = {me: dispatch.dispatch(world, me) for me in world.alive}
+        self.library = dict.fromkeys(texts, "")
+        if goals.are_chosen(world):
+            self._goals({me: text for me, text in texts.items() if goals.must_choose(world, me)})
         for count in range(1, setting["message_rounds"] + 1):
             self._messages(texts, count)
         turn = self._orders(texts)
@@ -78,10 +80,42 @@ class Run:
         if number % setting["chronicle_every"] == 0:
             self._look_back(texts, world.year - setting["chronicle_every"] + 1)
         world.step = "end of year"
+        if goals.are_chosen(world) and number % world.setup["goals"]["years"] == 0:
+            goals.listen(world, world.year - world.setup["goals"]["years"] + 1)
         world.tell("year complete", f"{world.year} is complete.", readers=())
         self.record.commit()
 
     # ------------------------------------------------------------ the players
+
+    def _goals(self, texts: dict[str, str]):
+        """A new government chooses its goals. With no valid reply it gets the goals of the run file."""
+        world, lists, first = self.world, {}, self.world.year == self.world.setup["start_year"] + 1
+        world.step = "goals"
+        for me in texts:  # a mixed list, because a model can prefer the first lines
+            lists[me] = [goal for goal in self.past.goals if goal.player == me]
+            random.Random(f"{world.setup['seed']} goals {me} {world.year}").shuffle(lists[me])
+            if goals.of(world, me)["chosen"]:
+                world.set(f"goals/{me}", {**goals.of(world, me), "chosen": []}, "the government fell")
+        options = {me: "\n".join(f"{n}. {goal.text}" for n, goal in enumerate(lists[me], 1)) for me in texts}
+        occasion = (
+            "The simulation starts, and your government has no goals yet." if first else
+            f"The government before you fell at the end of {world.year - 1}, because too many people were against it. "
+            "Its goals went with it. You are the next government."
+        )  # fmt: skip
+        given = self._ask_players(
+            "goals", texts, replies.Goals, lambda world, me, reply: checks.goals(world, len(lists[me]), reply),
+            occasion=occasion, options=options,
+        )  # fmt: skip
+        for me, reply in given.items():
+            known = {goal.text: goal for goal in lists[me]}
+            chosen = [(lists[me][item.goal - 1].text, item.why) for item in reply.goals]
+            chosen = chosen or [(text, "") for text in world.setup["players"][me]["goals"]]
+            rows = [
+                {"goal": text, "why": why} | (known[text].model_dump(include={"evidence", "source"}))
+                for text, why in chosen
+            ]
+            said = "\n".join(f"{n}. {row['goal']}{quote(row['why'])}" for n, row in enumerate(rows, 1))
+            goals.choose(world, me, rows, f"The government of {me} chooses its goals.\n{said}")
 
     def _messages(self, texts: dict[str, str], count: int):
         self.world.step = f"messages {count}"
@@ -91,6 +125,10 @@ class Run:
                 to, public = message.to, message.to == "all"
                 text = f"{me} to {to}{'' if public else ', in private'}: “{message.text}”"
                 self.world.tell("message", text, None if public else [me, to, "review"], actor=me, to=to)
+            if reply.question:
+                answer = history.look_up(self.world, me, self.past.cases, reply.question, self.pages)
+                # Not in the dispatch: a text that changes cannot come from the cache.
+                self.library[me] += f"## From your library, round {count}\n\n{answer}\n\n"
 
     def _orders(self, texts: dict[str, str]) -> Turn:
         world = self.world
@@ -109,15 +147,19 @@ class Run:
     def _diaries(self, texts: dict[str, str]):
         self.world.step = "diary"
         for me, reply in self._ask_players("diary", texts, replies.Diary).items():
-            if reply.diary or reply.searches:
-                self.world.tell("diary", reply.diary, [me], actor=me, searches=reply.searches)
+            if reply.diary:
+                self.world.tell("diary", reply.diary, [me], actor=me)
 
     def _ask_players(self, prompt: str, texts: dict[str, str], form, check=None, **values) -> dict:
-        """Ask each player the same question below its own dispatch. A player with no valid reply does nothing."""
+        """Ask each player the same question below its own dispatch. A player with no valid reply does nothing.
+
+        A value can be a dict with one text for each player.
+        """
         world, requests = self.world, []
         for me, text in texts.items():
             checked = partial(check, world, me) if check else lambda reply: ()
-            requests.append(self._request(world.step, me, "player", text, prompt, form, checked, **values))
+            mine = {name: value[me] if isinstance(value, dict) else value for name, value in values.items()}
+            requests.append(self._request(world.step, me, "player", text, prompt, form, checked, **mine))
         given = dict(zip(texts, self.calls.ask(world.year, requests), strict=True))
         for me in (me for me, reply in given.items() if reply is None):
             world.tell("absent", f"{me} gave no valid reply.", readers=(), actor=me)
@@ -130,19 +172,23 @@ class Run:
         return Request(step, actor, system, text, prompt, form, check)
 
     def _values(self, actor: str) -> dict:
-        world, setup, known = self.world, self.world.setup, self.histories.get(actor)
+        world, setup = self.world, self.world.setup
         values = {f"{name}_words": most for name, most in setup["words"].items()} | setup["turn"]
         values |= {"start_year": setup["start_year"], "last_year": world.year - 1, "year": world.year}
         values |= {"players": join(setup["players"]), "player": actor, "most_change": setup["rules"]["made"]["most"]}
         if actor == "referee":
             return values
-        goals = "\n".join(f"{n}. {goal}" for n, goal in enumerate(setup["players"][actor]["goals"], 1))
+        if goals.are_chosen(world):
+            values |= {"goal_count": setup["goals"]["count"], "goal_years": setup["goals"]["years"]}
         return values | {
             "others": join(player for player in setup["players"] if player != actor),
-            "goals": f"## Goals of {actor}\n\n{goals}" if goals else "",
-            "history": known.summary if known else "",
-            "history_note": self.prompts.fill("history_note", **values) + " " if known else "",
+            "goals": dispatch.goals(world, actor),
+            "rules": self.prompts.fill(f"rules_{setup['rules_text']}", **values),
+            "history_note": self.prompts.fill("history_note", **values) + " " if actor in self.past.diaries else "",
             "so_far": dispatch.events(world, actor, world.year, world.year),
+            "library": self.library.get(actor, ""),
+            "shelf": "pages of an encyclopedia" if self.pages else "cases",
+            "people": dispatch.people(world, actor, world.year),
             "numbers": dispatch.ledger(world, actor),
         }
 
@@ -185,57 +231,3 @@ class Run:
         review = self._ask_referee("review", said, replies.Review, partial(checks.review, world, first))
         for item in review.mismatches:
             world.tell("mismatch", item.why, (), [item.statement, item.private_line], "referee", player=item.player)
-
-    # ------------------------------------------------------------ history
-
-    def _read_history(self, me: str) -> replies.History:
-        """Check reused files before the first call. A replay compares them with the original events."""
-        path = self.folder / "history" / f"{me}.json"
-        setup = self.world.setup
-        try:
-            known = replies.read(replies.History, path.read_text(), self.calls.context)
-            if not self.record.read_only:
-                errors = checks.history(history.titles(setup, me), setup["start_year"], known)
-                if mistakes := "; ".join(errors):
-                    raise ValueError(mistakes)
-            return known
-        except (OSError, ValueError) as error:
-            raise Mismatch(f"invalid history for {me}: {error}") from error
-
-    def _open_histories(self, copied: dict[str, replies.History]):
-        """Read the history folder of each player. In a first run, the referee writes them now."""
-        world = self.world
-        world.step = "history"
-        folders = copied or self._write_histories(self.folder / "history")
-        for me in world.alive:
-            self.histories[me] = known = folders[me]
-            entries = [entry.model_dump() for entry in known.entries]
-            world.tell("history folder", known.summary, [me], actor="referee", entries=entries)
-
-    def _write_histories(self, folder: Path) -> dict[str, replies.History]:
-        world, setup, requests = self.world, self.world.setup, []
-        pages = folder / "pages"
-        if not self.record.read_only:
-            try:
-                history.save_pages(setup, pages)
-            except OSError as error:
-                raise Stop(f"a source page is not available: {error}") from error
-        for me in world.alive:
-            try:
-                text = history.pages(setup, me, pages)
-            except OSError as error:
-                raise Mismatch(f"cannot read the saved pages for {me}: {error}") from error
-            check = partial(checks.history, history.titles(setup, me), setup["start_year"])
-            requests.append(self._request(f"history {me}", "referee", "scribe", text, "history", replies.History, check,
-                                          player=me))  # fmt: skip
-        folders = dict(zip(world.alive, self.calls.ask(world.year, requests), strict=True))
-        for me, reply in folders.items():
-            path = folder / f"{me}.json"
-            if not self.record.read_only and not path.exists():
-                path.write_text(reply.model_dump_json(indent=2))
-            elif self._read_history(me) != reply:
-                raise Mismatch(f"the history of {me} differs from the saved reply")
-        return folders
-
-    def _library(self, me: str) -> str:
-        return history.look_up(self.world, me, self.histories[me]) if me in self.histories else ""

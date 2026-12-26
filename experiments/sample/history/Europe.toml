@@ -1,0 +1,7 @@
+# A short history for the sample runs. It has no positions.toml, so the first agreement of a sample run is number 1 or 2.
+
+[[diary]]
+year = 1945
+about = "a war that cost more than it won"
+text = "Two world wars destroyed much of my land. Now two alliances divide what is left."
+source = "World War II; Cold War"

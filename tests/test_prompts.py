@@ -14,6 +14,7 @@ from aiun.rules.turn import Order, Turn
 
 PROMPTS = {path.stem: path.read_text() for path in (ROOT / "prompts").glob("*.md")}
 FORMS = {
+    replies.Goals: ("goals",),
     replies.Messages: ("messages",),
     replies.Sealed: ("orders",),
     replies.Diary: ("diary",),
@@ -21,7 +22,6 @@ FORMS = {
     replies.Decision: ("referee", "nuclear"),
     replies.Chronicle: ("chronicle",),
     replies.Review: ("review",),
-    replies.History: ("history",),
 }
 
 

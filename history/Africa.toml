@@ -1,0 +1,91 @@
+# The diary of Africa before 1998. Europe.toml explains the form.
+
+[[diary]]
+year = 1896
+about = "a war that paid"
+text = "Italy said that the treaty of Wuchale put Ethiopia under its protection. The Amharic text did not say so. The empress Taytu was against any deal, and Menelik called the whole country to arms. In March, at Adwa, his army killed more than 6,000 and took thousands of prisoners. Italy signed that Ethiopia is free, and pays 10 million lire for the prisoners. Menelik did not march to the coast. Italy keeps Eritrea."
+source = "Battle of Adwa; Treaty of Addis Ababa; Taytu Betul; First Italo-Ethiopian War"
+
+[[diary]]
+year = 1898
+about = "rule by force"
+text = "In Berlin, thirteen years ago, Europe shared us out on paper. Samori Ture did not accept it. He fought the French for sixteen years, and his smiths copied their rifles. When he could not hold a place, he burned the fields and moved his whole state to the east. Some of his own people rose against him. This year the French took him, and they send him to Gabon. Other kings signed their papers and kept a chair."
+source = "Samori Ture; Berlin Conference"
+
+[[diary]]
+year = 1936
+about = "a promise that failed"
+text = "Ethiopia had joined the League of Nations, where an attack on one member is an attack on all. Italy attacked and used gas. The League stopped a part of the trade, but not the oil. In June, Haile Selassie stood before the members in Geneva and asked what answer he should take back to his people. In July they ended the embargo. He lives in England now. Britain did not want to push Italy into the arms of Germany."
+source = "Haile Selassie; Second Italo-Ethiopian War; Abyssinia Crisis; League of Nations"
+
+[[diary]]
+year = 1962
+about = "the end of that rule"
+text = "After almost eight years of war, Algeria is free. In our vote, fewer than one in a hundred said no. At least 400,000 of us are dead. Almost all the Europeans left within months, and with them most doctors, teachers and engineers. This summer the leaders of the front fought each other for power. Ben Bella had the army behind him, and he won. France still holds a naval base, and its companies still hold the oil."
+source = "Algerian War; Évian Accords; History of Algeria (1962–1999); Ahmed Ben Bella"
+
+[[diary]]
+year = 1970
+about = "a common institution"
+text = "In 1963, 32 governments founded the Organisation of African Unity in Addis Ababa. Nkrumah wanted one government for all of Africa. Most leaders wanted to keep their new states. A year later we promised to respect the borders that Europe drew. In 1967 Biafra left Nigeria. The Organisation is against every secession, so it stood with Nigeria. More than half a million people starved. The war ended in January. The borders hold."
+source = "Organisation of African Unity; Nigerian Civil War; https://www.cambridge.org/core/journals/international-organization/article/organization-of-african-unity-and-african-borders/919F4457846E445089B5708140A53369"
+
+[[diary]]
+year = 1971
+about = "oil and power"
+text = "Fifteen years ago, Nasser asked for money to build a dam at Aswan. America withdrew its loan, and a week later he took the company of the Suez Canal. Britain, France and Israel attacked, and America and Moscow made them leave. Egypt kept the canal, and Moscow lent the money. This January the dam was opened. It gives about half of Egypt's power. More than 100,000 people, most of them Nubians, lost their villages under the water."
+source = "Suez Crisis; Aswan Dam; Nubians"
+
+[[diary]]
+year = 1979
+about = "a war that cost more than it won"
+text = "Idi Amin of Uganda took a piece of Tanzania. The Organisation of African Unity asked for peace, and did not say who was wrong. Nyerere sent his army all the way to Kampala, and Amin fled. Some presidents say that Nyerere broke our rule, because nobody may bring down a neighbour. The war cost Tanzania at least 500 million dollars. Nobody pays that back. Uganda has its third president this year."
+source = "Uganda–Tanzania War; Julius Nyerere; Godfrey Binaisa"
+
+[[diary]]
+year = 1985
+about = "hunger"
+text = "The rains failed in the north of Ethiopia, where the government fights rebels. Last September it spent more than 100 million dollars on a feast for ten years of revolution, and it was silent about the hunger. In October British television showed it, and then grain came from the whole world. The government moves 600,000 people to the south, many by force. Hundreds of thousands are dead. Both sides use the food in their war."
+source = "1983–1985 famine in Ethiopia; https://www.culturalsurvival.org/publications/cultural-survival-quarterly/famine-ethiopia"
+
+[[diary]]
+year = 1987
+about = "debt and money"
+text = "In July, Thomas Sankara told the other leaders in Addis Ababa: we cannot pay the debt, and we should refuse together, because whoever refuses alone will not be at the next meeting. They clapped, and nobody joined him. In October soldiers killed him. In May, Zambia had broken with the IMF, after riots over the price of maize. Our debt grows each year."
+source = "Thomas Sankara; Economy of Zambia; https://www.marxists.org/archive/sankara/1987/july/29.htm"
+
+[[diary]]
+year = 1989
+about = "an open market"
+text = "Since 1975, most of our goods enter the markets of Europe with no duty, and we did not have to open our own. This month we signed in Lomé for ten more years. A fund pays us when prices fall. Some of us call it the old colony with a new name. We still sell cocoa, coffee and copper, and Europe makes the chocolate. It keeps out some of the food that its own farmers grow."
+source = "Lomé Convention; Neocolonialism"
+
+[[diary]]
+year = 1991
+about = "harm to nature"
+text = "Three years ago, thousands of barrels of poison waste from Italy were found in Koko, in Nigeria. A trader had paid a small rent for the place. Nigeria made Italy take them back. Rich countries send us such waste, because it is cheap here. This January, in Bamako, we forbade all import of dangerous waste. The waste still has to go somewhere."
+source = "Basel Convention; Bamako Convention"
+
+[[diary]]
+year = 1994
+about = "an embargo"
+text = "South Africa ruled by race. Our states asked the world for an embargo, and its neighbours live from its ports and its mines. In 1986 it closed the border of Lesotho, until the army there took over the government. London said that an embargo hurts the poor. In the same year, the Congress in Washington passed one against the will of its president. Money left South Africa. This year everybody voted, and Mandela is president. The neighbours had paid for years."
+source = "International sanctions during apartheid; Comprehensive Anti-Apartheid Act; Leabua Jonathan"
+
+[[diary]]
+year = 1995
+about = "people who fled"
+text = "Last year the government of Rwanda had more than half a million people killed in a hundred days. The United Nations cut its soldiers there from 2,500 to 270. When the rebels won, two million Hutu fled, the killers among them. More than 800,000 came to Goma in Zaire within days. Cholera killed tens of thousands. Now the aid feeds the camps, and the killers rule them. From there they attack the new government of Rwanda."
+source = "Rwandan genocide; United Nations Assistance Mission for Rwanda; Great Lakes refugee crisis"
+
+[[diary]]
+year = 1996
+about = "nuclear weapons"
+text = "Three years ago, de Klerk told the parliament of South Africa that the country had built six nuclear bombs in secret, and had taken them apart. Some say that he did not want to leave them to the next government. Inspectors came to count. This April, in Cairo, we signed a treaty: no nuclear weapons in Africa. We have none now. The others still have more than twenty thousand."
+source = "South Africa and weapons of mass destruction; Treaty of Pelindaba"
+
+[[diary]]
+year = 1997
+about = "the last year"
+text = "In May, Mobutu fled from Kinshasa. He had ruled Zaire since 1965 with American help, and he took much of its money for himself. Rwanda sent its army to break up the camps, and with Uganda it brought Kabila to power. Many thousands of refugees were killed on the way. When inspectors of the United Nations came, somebody had emptied the graves. The ground there is full of copper, cobalt and diamonds. The foreign soldiers are still there."
+source = "Mobutu Sese Seko; First Congo War; Massacres of Hutus during the First Congo War"

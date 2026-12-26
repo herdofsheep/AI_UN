@@ -1,15 +1,19 @@
 """RULES.md, Rule 1: with no action and no shock, 2027 gives these values."""
 
 import pytest
-from helpers import new_world, play_year
+from helpers import PLAYERS, new_world, play_year
 
 from aiun.world import rebuild
 
-TREND = {  # population (million), GDP per person (US$), CO2 (Gt), food (kcal)
-    "Europe": (775, 34_689, 4.82, 3_095),
-    "Asia": (6_009, 8_433, 38.32, 3_094),
-    "Africa": (1_692, 1_374, 2.05, 2_762),
-    "America": (1_257, 31_064, 13.90, 3_431),
+TREND = {
+    "population": (775, 6_009, 1_692, 1_257),
+    "GDP per person": (34_689, 8_433, 1_374, 31_064),
+    "CO2": (4.82, 38.32, 2.05, 13.90),
+    "food": (3_095, 3_094, 2_762, 3_431),
+    "share": (9.3, 10.0, 8.6, 8.2),
+    "poorer income": (6_451, 1_692, 237, 5_093),
+    "against": (40, 25, 41, 38),
+    "quality": (76, 57, 25, 76),
 }
 
 
@@ -19,11 +23,10 @@ def test_a_quiet_run_follows_the_trend():
     for _ in range(30):
         play_year(world)
     assert world.year == 2027
-    for name, (population, per_person, co2, food) in TREND.items():
-        assert world.value(name, "population") == pytest.approx(population, abs=0.51)
-        assert world.value(name, "GDP per person") == pytest.approx(per_person, abs=0.51)
-        assert world.value(name, "CO2") == pytest.approx(co2, abs=0.0051)
-        assert world.value(name, "food") == pytest.approx(food, abs=0.51)
+    for value, expected in TREND.items():
+        near = {"CO2": 0.0051, "share": 0.051}.get(value, 0.51)
+        assert [world.value(name, value) for name in PLAYERS] == pytest.approx(expected, abs=near), value
+    for name in PLAYERS:
         assert sum(world.players[name][land] for land in ("forest", "farmland", "built", "other")) == pytest.approx(100)
     assert sum(p["co2"] for p in world.players.values()) + world.rest_co2 == pytest.approx(61.7, abs=0.05)
     assert world.warming == pytest.approx(0.53, abs=0.0051)

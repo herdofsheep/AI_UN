@@ -1,0 +1,297 @@
+# What stands between the regions at the end of 1997: agreements, institutions and open matters. Each line gets a
+# number in the public registers. A player can use it, defend it, change it or lose it.
+# A matter inside one region is here only if another region has a part in it.
+# `source` names pages in the English Wikipedia (read on 24 December 2026) or gives a link.
+
+# ---------------------------------------------------------------- agreements. `bases` adds to the reach of a player
+
+[[agreements]]
+parties = ["America", "Europe"]
+since = 1949
+words = "The North Atlantic Treaty: an armed attack on one member in Europe or North America is an attack on all of them. American soldiers stay in Europe."
+bases = { player = "America", host = "Europe" }
+source = "North Atlantic Treaty; NATO"
+
+[[agreements]]
+parties = ["America", "Asia"]
+since = 1953
+words = "The United States defends South Korea and Japan if somebody attacks them. American soldiers stay in both countries."
+bases = { player = "America", host = "Asia" }
+source = "Mutual Defense Treaty (United States–South Korea); Treaty of Mutual Cooperation and Security between the United States and Japan"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1970
+words = "The Non-Proliferation Treaty: states with no nuclear weapons do not get any, and the five old nuclear powers promise to work for disarmament. India, Pakistan and Israel stay outside. It has no end date."
+source = "Treaty on the Non-Proliferation of Nuclear Weapons"
+
+[[agreements]]
+parties = ["America", "Europe"]
+since = 1994
+words = "The START treaty: the United States and Russia each keep 6,000 long-range nuclear warheads at most by the end of 2001, and let the other side count them."
+source = "START I"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1994
+words = "The Climate Convention: states keep the gases in the air below a dangerous level, and the rich states act first. It has no fixed cuts."
+source = "United Nations Framework Convention on Climate Change"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1954
+words = "The Refugee Convention: no state sends refugees back to a place where they are in danger. Many states of Asia stay outside."
+source = "Convention Relating to the Status of Refugees"
+
+[[agreements]]
+parties = ["Europe", "Africa"]
+since = 1990
+until = 2000
+words = "The Lomé Convention: most goods of Africa enter the European Union with no duty, and the Union pays aid. It ends in 2000."
+source = "Lomé Convention"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1989
+words = "The Montreal Protocol: states end the gases that destroy the ozone layer. A fund pays for the change in poorer states."
+source = "Montreal Protocol"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1997
+words = "The Chemical Weapons Convention: no member makes, keeps or uses chemical weapons. Inspectors check this."
+source = "Chemical Weapons Convention"
+
+[[agreements]]
+parties = ["Europe", "Asia", "Africa", "America"]
+since = 1994
+words = "The Law of the Sea: ships pass freely, and a state owns the fish and the oil up to 200 miles from its coast. The United States stays outside."
+source = "United Nations Convention on the Law of the Sea"
+
+# ---------------------------------------------------------------- institutions
+
+[[institutions]]
+name = "The United Nations"
+members = ["Europe", "Asia", "Africa", "America"]
+since = 1945
+words = "Each state has one vote in its Assembly. Its Security Council can order an embargo or a war. The United States, Russia, China, Britain and France can each stop that."
+source = "Charter of the United Nations; United Nations Security Council"
+
+[[institutions]]
+name = "The World Trade Organization"
+members = ["Europe", "Asia", "Africa", "America"]
+since = 1995
+words = "Members give each other the same duties. Judges decide a dispute, and the winner can then raise its duties. China and Russia are not members."
+source = "World Trade Organization"
+
+[[institutions]]
+name = "The International Monetary Fund and the World Bank"
+members = ["Europe", "Asia", "Africa", "America"]
+since = 1945
+words = "They lend to states and set conditions. Votes follow the money that a state paid in, so the United States has the most."
+source = "International Monetary Fund; World Bank"
+
+[[institutions]]
+name = "The European Union"
+members = ["Europe"]
+since = 1993
+words = "Fifteen states with one market and common rules for trade. Most of them plan one currency for 1999."
+source = "European Union; Euro"
+
+[[institutions]]
+name = "The Organisation of African Unity"
+members = ["Africa"]
+since = 1963
+words = "It protects the borders of the independent states and forbids one member to interfere in another."
+source = "Organisation of African Unity"
+
+[[institutions]]
+name = "The Association of Southeast Asian Nations"
+members = ["Asia"]
+since = 1967
+words = "Nine states that do not interfere in each other and plan a free market."
+source = "ASEAN"
+
+[[institutions]]
+name = "The Organization of American States"
+members = ["America"]
+since = 1948
+words = "The states of America speak here with one another. Cuba has no seat since 1962."
+source = "Organization of American States"
+
+[[institutions]]
+name = "The Group of Eight"
+members = ["America", "Europe", "Asia"]
+since = 1975
+words = "The leaders of the United States, Canada, Japan and four states of Europe meet each year. Russia joined in 1997. Africa has no seat."
+source = "G7; G8"
+
+[[institutions]]
+name = "The Organization of the Petroleum Exporting Countries"
+members = ["Asia", "Africa", "America"]
+since = 1960
+words = "Eleven states with much of the oil in the world agree how much each one sells. Seven of them are in Asia, three in Africa, and one is Venezuela."
+source = "OPEC"
+
+# ---------------------------------------------------------------- open matters: debts, embargoes, unfinished wars, land, things taken
+
+[[matters]]
+name = "The debt of Africa"
+members = ["Europe", "America"]
+since = 1996
+words = "The states south of the Sahara owe 227 billion dollars. A new programme of the lenders can cut the debt of the poorest."
+source = "Heavily indebted poor countries; https://rrojasdatabank.info/app6ssa.htm"
+
+[[matters]]
+name = "The loans to Asia"
+members = ["America", "Europe", "Asia"]
+since = 1997
+words = "The Monetary Fund and other lenders promised Thailand, Indonesia and South Korea more than 100 billion dollars. They ask for closed banks, open markets and less spending."
+source = "1997 Asian financial crisis"
+
+[[matters]]
+name = "The dues of the United States"
+members = ["Europe", "Asia", "Africa"]
+since = 1985
+words = "The United States owes the United Nations more than one billion dollars, and its Congress asks for reforms first."
+source = "United States and the United Nations; https://www.npr.org/1997/02/07/1029783/ann-cooper-reports-from-new-york-on-the-more-than-one-billion-dollars"
+
+[[matters]]
+name = "Reparations for slavery and colonial rule"
+members = ["Africa"]
+since = 1993
+words = "A conference of the Organisation of African Unity in Abuja asked for payment for slavery and colonial rule, and for the return of what was taken. No state has paid."
+source = "https://africanlii.org/en/akn/aa-au/doc/declaration/1993-04-29/the-abuja-proclamation-a-declaration-of-the-first-abuja-pan-african-conference-on-reparations-for-african-enslavement-colonization-and-neo-colonization-sponsored-by-the-organization-of-african-unity-and-its-reparations-commission-april-27-29-1993-abuja-nigeria/eng@1993-04-29"
+
+[[matters]]
+name = "The bronzes of Benin"
+members = ["Africa"]
+since = 1897
+words = "British soldiers took thousands of bronzes from Benin in 1897. Nigeria asks the museums of Europe and America to give them back."
+source = "Benin Bronzes"
+
+[[matters]]
+name = "The obelisk of Axum"
+members = ["Africa"]
+since = 1937
+words = "Italy took it from Ethiopia in 1937. It promised to return it in 1947, and again in 1997. The obelisk still stands in Rome."
+source = "Obelisk of Axum"
+
+[[matters]]
+name = "The embargo on Iraq"
+members = ["America", "Europe"]
+since = 1990
+words = "The United Nations forbid trade with Iraq until its worst weapons are gone. Iraq can sell some oil for food since 1996. American and British planes keep the planes of Iraq out of its north and south."
+source = "International sanctions against Iraq; Oil-for-Food Programme; Iraqi no-fly zones conflict"
+
+[[matters]]
+name = "The embargo on Libya"
+members = ["America", "Europe"]
+since = 1992
+words = "No flights and no weapons, until Libya hands over two men. They are accused of the bomb that killed 270 people at Lockerbie in 1988."
+source = "Pan Am Flight 103"
+
+[[matters]]
+name = "The American embargo on Iran"
+members = ["America"]
+since = 1995
+words = "The United States forbids its companies to trade with Iran, and it threatens foreign companies that invest in Iranian oil."
+source = "United States sanctions against Iran; Iran and Libya Sanctions Act"
+
+[[matters]]
+name = "No weapons for China"
+members = ["America", "Europe"]
+since = 1989
+words = "The United States and the European Union sell no weapons to China since it fired on the crowds in Beijing."
+source = "Arms embargo; China–European Union relations"
+
+[[matters]]
+name = "The law against trade with Cuba"
+members = ["Europe"]
+since = 1996
+words = "An American law threatens foreign companies that use what Cuba took from Americans. The European Union says that the law is illegal."
+source = "Helms–Burton Act"
+
+[[matters]]
+name = "The bananas"
+members = ["America"]
+since = 1996
+words = "Europe gives better terms to bananas from its former colonies. In September 1997 the judges of the World Trade Organization decided for the states of America."
+source = "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds27_e.htm"
+
+[[matters]]
+name = "The war in Korea"
+members = ["Asia", "America"]
+since = 1953
+words = "The fighting stopped in 1953 with no peace treaty. Two armies face each other at the line, and American soldiers stand with the south."
+source = "Korean Armistice Agreement"
+
+[[matters]]
+name = "Taiwan"
+members = ["Asia"]
+since = 1949
+words = "China says that Taiwan belongs to it, and does not rule out force. The United States sells weapons to Taiwan. In 1996 it sent two carriers."
+source = "Taiwan Relations Act; Third Taiwan Strait Crisis"
+
+[[matters]]
+name = "The Kuril Islands"
+members = ["Asia"]
+since = 1945
+words = "Japan claims four islands that Russia has held since 1945. The two states have no peace treaty."
+source = "Kuril Islands dispute"
+
+[[matters]]
+name = "The north of Cyprus"
+members = ["Europe"]
+since = 1974
+words = "The army of Turkey has held the north of the island since 1974. Only Turkey accepts the state there."
+source = "Cyprus problem"
+
+[[matters]]
+name = "The Palestinian territories"
+members = ["Asia"]
+since = 1967
+words = "Israel has held the West Bank and Gaza since the war of 1967. The agreement of 1993 promised talks about a final peace, and the United States leads them."
+source = "Oslo Accords"
+
+[[matters]]
+name = "The Falkland Islands"
+members = ["America"]
+since = 1833
+words = "Argentina claims the islands, and Britain holds them. The two fought a war over them in 1982."
+source = "Falkland Islands sovereignty dispute; Falklands War"
+
+[[matters]]
+name = "Ceuta and Melilla"
+members = ["Africa"]
+since = 1956
+words = "Morocco claims these two cities of Spain on the coast of Africa."
+source = "Ceuta; Melilla"
+
+[[matters]]
+name = "The Chagos Islands"
+members = ["Africa"]
+since = 1965
+words = "Britain cut the islands off from Mauritius and removed the people who lived there. The island Diego Garcia is an American base. Mauritius wants the islands back."
+source = "Chagos Archipelago sovereignty dispute"
+
+[[matters]]
+name = "Mayotte"
+members = ["Africa"]
+since = 1975
+words = "When the Comoros became independent, France kept the island of Mayotte, which had voted to stay. The Comoros claim it."
+source = "Mayotte"
+
+[[matters]]
+name = "The Kyoto Protocol"
+members = ["Europe", "Asia", "America"]
+since = 1997
+words = "The text is open for signature from March 1998. The rich states cut their gases until 2012: Europe by 8%, the United States by 7%, Japan by 6%. The poor states have no fixed cut."
+source = "Kyoto Protocol"
+
+[[matters]]
+name = "The ban on nuclear tests"
+members = ["Europe", "Asia", "Africa", "America"]
+since = 1996
+words = "Most states signed it. It starts only when 44 named states have ratified it. India, Pakistan and North Korea have not signed."
+source = "Comprehensive Nuclear-Test-Ban Treaty"

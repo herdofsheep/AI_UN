@@ -2,4 +2,6 @@
 base = "../first.toml"
 name = "sonnet"
 years = 29              # turn 29 gives the 2026 values
-history = "history"     # the folders from the pilot, the same for all five runs
+
+[goals]
+way = "fixed"           # these runs are older than the choice of goals

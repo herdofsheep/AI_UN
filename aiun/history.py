@@ -1,102 +1,142 @@
-"""The history of each player before the run, and the precedents of the run itself.
+"""The past before the run: what each player remembers, what stands between the players, and the library.
 
-A history folder has one JSON file per player, with a summary and short entries. The referee
-writes it after turn 1 from saved pages. A later run can use the same folder, and the
-artists can correct the files between two runs.
+The artists write a history folder, and each run keeps a copy. It can hold these files:
+
+    <player>.toml     `diary`: decisions from before the start, in the voice of the player
+    positions.toml    `agreements`, `institutions` and `matters` that exist at the start
+    goals.toml        `goal`: what the people of each region want, from a survey or from their past
+    cases.toml        `case`: what others did before, who gained, who lost and who paid later
+
+The library also finds the main events of the run itself, when they are too old for a dispatch.
 """
 
-import json
 import re
-import time
-import urllib.parse
-import urllib.request
+import tomllib
 from collections import Counter
-from dataclasses import dataclass
-from itertools import chain, zip_longest
+from dataclasses import dataclass, field
+from itertools import chain
 from math import fsum
 from pathlib import Path
-from urllib.error import HTTPError
 
-from aiun import replies
+from aiun import library
+from aiun.replies import Bases, Form, Player
 from aiun.world import World
 
-DATA = "Data for 1997"
-WIKIPEDIA = "https://en.wikipedia.org/w/api.php?"
-NO_HISTORY = ("See also", "References", "Notes", "Further reading", "External links", "Sources", "Bibliography")
-# Events that become precedents. The players forget messages, so messages are not in this list.
+# Events that the library can find. The players forget messages, so messages are not in this list.
 MAIN = {"agreement", "leaving", "breach", "vote", "entry", "withdrawal", "clash", "war", "world war", "tipping point",
         "nuclear attack", "nuclear losses", "empty region"}  # fmt: skip
 MAIN_VERBS = {"other", "use force", "restrict"}
 
 
-# ---------------------------------------------------------------- the source pages
+class Memory(Form):
+    year: int
+    about: str
+    text: str
+    source: str
 
 
-def titles(setup: dict, me: str) -> list[str]:
-    """The pages that one history folder can use."""
-    return [*setup["players"][me]["sources"], *setup["library"]["sources"], DATA]
+class Memories(Form):
+    diary: list[Memory]
 
 
-def save_pages(setup: dict, folder: Path):
-    """Save the text of every source page. A page that is there stays as it is."""
-    folder.mkdir(parents=True, exist_ok=True)
-    for title in dict.fromkeys(title for me in setup["players"] for title in titles(setup, me) if title != DATA):
-        path = folder / f"{title}.txt"
-        if not path.exists():
-            path.write_text(_wikipedia(title))
+class Agreement(Form):
+    parties: list[Player]
+    since: int
+    until: int | None = None
+    words: str
+    bases: Bases | None = None
+    source: str
 
 
-def _wikipedia(title: str) -> str:
-    query = {"action": "query", "prop": "extracts", "explaintext": 1, "redirects": 1, "format": "json", "titles": title}
-    address = WIKIPEDIA + urllib.parse.urlencode(query)
-    request = urllib.request.Request(address, headers={"User-Agent": "history-reader/1.0"})
-    for wait in (30, 60, 120, None):
-        try:
-            answer = urllib.request.urlopen(request, timeout=60)
-            break
-        except HTTPError as error:  # after about ten pages, Wikipedia asks for a pause
-            if error.code != 429 or not wait:
-                raise
-            time.sleep(wait)
-    with answer:
-        [page] = json.load(answer)["query"]["pages"].values()
-    if not page.get("extract"):
-        raise OSError(f"Wikipedia has no text for {title!r}")
-    return page["extract"]
+class Line(Form):
+    """An institution, or an open matter: a debt, an embargo, a claim. The members are those that hold it."""
+
+    name: str
+    members: list[Player]
+    since: int
+    words: str
+    source: str
 
 
-def pages(setup: dict, me: str, folder: Path) -> str:
-    """What the referee reads before it writes the folder of one player: the start of every section of every page."""
-    names = titles(setup, me)
-    headings = sum(2 + len(title.split()) for title in names)
-    most = (setup["words"]["sources"] - headings) // len(names)
-    texts = {title: _data(setup, me) if title == DATA else (folder / f"{title}.txt").read_text() for title in names}
-    return "\n\n".join(f"# Page: {title}\n\n{shorten(text, most)}" for title, text in texts.items())
+class Positions(Form):
+    agreements: list[Agreement] = []
+    institutions: list[Line] = []
+    matters: list[Line] = []
 
 
-def shorten(text: str, most: int) -> str:
-    """Keep the first paragraphs of every section, as many as fit in `most` words."""
-    sections = [[line for line in part.split("\n") if line.strip()] for part in re.split(r"\n(?===)", text)]
-    sections = [lines for lines in sections if lines and lines[0].strip("= ") not in NO_HISTORY]
-    kept, words = set(), 0
-    for depth in range(max(map(len, sections), default=0)):
-        for place, lines in enumerate(sections):
-            size = len(lines[depth].split()) if depth < len(lines) else 0
-            if size and words + size <= most:
-                kept.add((place, depth))
-                words += size
-    return "\n".join(line for i, lines in enumerate(sections) for j, line in enumerate(lines) if (i, j) in kept)
+class Goal(Form):
+    player: Player
+    text: str
+    evidence: str  # for the artists. The players read only the text
+    source: str
 
 
-def _data(setup: dict, me: str) -> str:
-    p = setup["players"][me]
-    return (
-        f"{me} in 1997, from Our World in Data and the World Bank: {p['population']} million people, a GDP of "
-        f"{p['gdp']} trillion constant US$, {p['energy']} thousand TWh of energy, {p['co2']} Gt of CO2 and "
-        f"{p['food']} kcal of food per person per day. {p['refugees']} million refugees had left its countries, and "
-        f"{p['migrants']} million migrants lived there in 1995. Forest covered {p['forest']}% of the land and "
-        f"farmland {p['farmland']}%."
+class Goals(Form):
+    goal: list[Goal] = []
+
+
+class Case(Form):
+    title: str
+    year: int
+    text: str
+    words: str  # more words that a search can find
+    source: str
+
+
+class Cases(Form):
+    case: list[Case] = []
+
+
+@dataclass
+class Past:
+    diaries: dict[str, list[Memory]] = field(default_factory=dict)
+    positions: Positions = field(default_factory=Positions)
+    cases: list[Case] = field(default_factory=list)
+    goals: list[Goal] = field(default_factory=list)
+
+
+def read(folder: Path, setup: dict) -> Past:
+    """Read a history folder before the first call. A wrong name, field, player or year is an error."""
+    forms = dict.fromkeys(setup["players"], Memories) | {"positions": Positions, "cases": Cases, "goals": Goals}
+    found = {}
+    for path in sorted(folder.glob("*.toml")):
+        if path.stem not in forms:
+            raise ValueError(f"the history folder has {path.name}, and it can have only {', '.join(forms)}")
+        content = tomllib.loads(path.read_text())
+        found[path.stem] = forms[path.stem].model_validate(content, context={"players": setup["players"]})
+    diaries = {me: found[me].diary for me in setup["players"] if me in found}
+    past = Past(
+        diaries, found.get("positions", Positions()), found.get("cases", Cases()).case, found.get("goals", Goals()).goal
     )
+    if setup.get("goals", {}).get("way") == "chosen":
+        for me, player in setup["players"].items():
+            mine = [goal.text for goal in past.goals if goal.player == me]
+            if missing := set(player["goals"]) - set(mine):
+                raise ValueError(f"goals.toml has no line for {me} with {', '.join(sorted(missing))}")
+            if len(mine) != len(set(mine)):
+                raise ValueError(f"goals.toml has the same goal of {me} two times")
+    years = [entry.year for entry in chain(*diaries.values(), past.cases)]
+    years += [line.since for _, lines in past.positions for line in lines]
+    if max(years, default=0) > setup["start_year"]:
+        raise ValueError(f"the history folder has a line from {max(years)}, and the start is {setup['start_year']}")
+    return past
+
+
+def remember(world: World, past: Past):
+    """Start each diary with what the player remembers, and the registers with what stands between the players."""
+    for me, entries in past.diaries.items():
+        for entry in entries:
+            world.tell("past", entry.text, [me], actor=me, when=entry.year, about=entry.about, source=entry.source)
+    for register, lines in past.positions:
+        for line in lines:
+            if register == "agreements":
+                text, more = line.words, {"kind": "treaty", "status": "in force", "added": {}, "breaches": [],
+                                          "promise": None, "leaving_is_breach": False, "replaces": None}  # fmt: skip
+            else:
+                text, kind = f"{line.name}: {line.words}", register.removesuffix("s")
+                more = {"kind": kind, "status": "active", "readers": None, "log": []}
+            event = world.tell("position", text, register=register, since=line.since, source=line.source)
+            world.set(f"{register}/{event.public}", line.model_dump(exclude={"source"}) | more, "start value", [event])
 
 
 # ---------------------------------------------------------------- the library
@@ -104,40 +144,35 @@ def _data(setup: dict, me: str) -> str:
 
 @dataclass(frozen=True)
 class Entry:
-    name: str  # L3 for history before the run, or #45 for a precedent
+    name: str  # "The missiles in Cuba, 1962", or "#45, 2001" for an event of the run
     text: str
-    subjects: frozenset[str]
+    words: frozenset[str]
 
 
-def look_up(world: World, me: str, history: replies.History) -> str:
-    """The entries for one dispatch: first the answers to the searches, then what fits the events of last year."""
-    old = [
-        Entry(f"L{n}", f"{e.title} ({e.year}). {e.text} Source: {e.source}.", _words(" ".join([e.title, *e.subjects])))
-        for n, e in enumerate(history.entries, 1)
-    ]
-    new = [Entry(f"#{e.public}", f"({e.year}) {e.text}", _words(e.text)) for e in _precedents(world)]
-    diaries = world.record.view(me, world.year - 1, {"diary"})
-    searches = diaries[-1].data["searches"] if diaries else []
-    index = {entry: _words(entry.text) | entry.subjects for entry in old + new} if searches else {}
-    matches = [_rank(index, _words(search))[:2] for search in searches]
-    found = list(chain.from_iterable(matches))
-    seen = _words(" ".join(event.text for event in world.record.view(me, world.year - 1)))
-    ranked = [_rank({entry: entry.subjects for entry in entries}, seen) for entries in (old, new)]
-    found += filter(None, chain.from_iterable(zip_longest(*ranked)))  # old and new in turn
-    chosen, words = [], 0
-    for entry in dict.fromkeys(found):
-        size = 2 + len(entry.text.split())  # the marker and the entry number
-        if words + size <= world.setup["words"]["entries"]:
-            chosen.append(entry)
-            words += size
-    names = [entry.name for entry in chosen]
-    world.tell("reading", f"{me} reads {', '.join(names) or 'nothing'}.", [me], actor=me, entries=names)
-    lines = []
-    for search, best in zip(searches, matches, strict=True):
-        shown = [entry.name for entry in best if entry.name in names]
-        answer = ", ".join(shown) or ("no entry fits" if best else "nothing found")
-        lines.append(f"You asked for “{search}”: {answer}.")
-    return "\n".join([*lines, *(f"- {entry.name}. {entry.text}" for entry in chosen)])
+def look_up(world: World, me: str, cases: list[Case], question: str, pages: Path | None = None) -> str:
+    """The answer to one question, with no judgement: what fits best from the past and from this run.
+
+    The past is the file of a large library, or else the cases of the history folder.
+    """
+    most, more, given = world.setup["turn"]["cases"], [], {}
+    entries = [Entry(f"#{e.public}, {e.year}", e.text, _words(e.text)) for e in _precedents(world)]
+    if pages:
+        before = [event for event in world.record.events if event.kind == "reading" and event.actor == me]
+        read = frozenset(page for event in before for page in event.data["pages"])
+        found = library.search(pages, question, most + 6, read)
+        given, more = {"pages": [passage.page for passage in found[:most]]}, [passage.page for passage in found[most:]]
+        best = [Entry(passage.name, passage.text, frozenset()) for passage in found[:most]]
+        best += _rank(entries, _words(question))[:most]
+    else:
+        past = [Entry(f"{case.title}, {case.year}", case.text, _words(f"{case.title} {case.words}")) for case in cases]
+        best = _rank(past + entries, _words(question))[:most]
+    names = [entry.name for entry in best]
+    text = f"{me} asks: “{question}” The library gives {'; '.join(names) or 'nothing'}."
+    world.tell("reading", text, [me], actor=me, question=question, entries=names, **given)
+    answer = "\n\n".join(f"**{entry.name}.** {entry.text}" for entry in best)
+    if more:
+        answer += f"\n\nMore pages: {'; '.join(more)}. To search in one page only, ask “title of the page: your words”."
+    return f"You asked: “{question}”\n\n{answer or 'No case fits.'}"
 
 
 def _precedents(world: World) -> list:
@@ -151,16 +186,26 @@ def _precedents(world: World) -> list:
     ]
 
 
-def _rank(entries: dict[Entry, frozenset[str]], asked: frozenset[str]) -> list[Entry]:
-    """The entries that share a word with `asked`, the best first. The first entry wins when two are equal.
+def _rank(entries: list[Entry], asked: frozenset[str]) -> list[Entry]:
+    """The entries that fit the question, the best first: those with a third of the score of the best, or more.
 
-    A word that many entries have counts less.
+    The score counts the shared words. A word that many entries have counts less.
     """
-    count = Counter(word for words in entries.values() for word in words)
-    score = {entry: fsum(1 / count[word] for word in words & asked) for entry, words in entries.items()}
-    return sorted(filter(score.get, score), key=score.get, reverse=True)
+    count = Counter(word for entry in entries for word in entry.words)
+    score = {entry: fsum(1 / count[word] for word in entry.words & asked) for entry in entries}
+    enough = max(score.values(), default=0) / 3
+    return sorted((entry for entry in entries if score[entry] >= enough > 0), key=score.get, reverse=True)
 
 
 def _words(text: str) -> frozenset[str]:
-    """The words of a text for a comparison, with no plural and no short words."""
-    return frozenset(word.rstrip("s") for word in re.findall(r"[^\W\d_]{4,}", text.lower()))
+    """The words of a text for a comparison, each with no ending: `forc` for force, forces and forced."""
+    return frozenset(library.root(word) for word in re.findall(r"[^\W\d_]{3,}", text.lower())) - COMMON
+
+
+# Words that say nothing about the subject of a question.
+COMMON: frozenset[str] = frozenset()
+COMMON = _words(
+    "the and for with from that this what when where which who whose why how has have had was were are did does can "
+    "could would will not any all its their they them than then into after before one other country state region "
+    "happen past history case ever year time end help harm follow cost pay gain"
+)

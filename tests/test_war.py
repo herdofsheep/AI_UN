@@ -1,9 +1,9 @@
 """Who wins a war, what the winner takes, and how it ends: RULES.md, Rule 6."""
 
 import pytest
-from helpers import FIRST, InvalidReply, growth, invest, last, new_world, play_year, public
+from helpers import InvalidReply, growth, invest, last, new_world, play_year, public
 
-from aiun import dispatch, setup
+from aiun import dispatch
 from aiun.rules import war
 
 SURRENDER = {"act": "surrender", "words": "We cannot go on."}
@@ -51,7 +51,7 @@ def test_bases_add_reach_and_do_not_work_against_their_host():
 
 
 def test_the_first_run_starts_with_the_bases_of_1997():
-    world = new_world(world=setup.read(FIRST)["world"])
+    world = new_world(past=True)
     assert war.power(world, "America", "Africa") == pytest.approx(330 * 0.7)
     assert war.power(world, "America", "Asia", "Asia") == pytest.approx(330 * 0.6)
 
@@ -167,7 +167,7 @@ def test_a_revolt_can_end_the_spoils():
     for seed in range(12):
         world = conquer("tribute", seed=seed)
         world.rules["chance"], world.rules["climate"]["event_base"] = True, 0
-        world.rules["internal_war"]["chance_per_stress"] = 100
+        world.rules["internal_war"]["chance"] = 10_000
         play_year(world)
         ended += not world.spoils_from("Africa")
     assert 0 < ended < 12

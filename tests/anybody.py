@@ -36,9 +36,14 @@ class Anybody:
 
     # ------------------------------------------------------------ the players
 
+    def _goals(self, me, rng, prompt):
+        options = re.findall(r"^(\d+)\. ", prompt, re.MULTILINE)
+        return {"goals": [{"goal": n, "why": self.words(rng)} for n in rng.sample(options, 5)]}
+
     def _messages(self, me, rng, prompt):
         to = ["all", *self.world.others(me)]
-        return {"messages": [{"to": rng.choice(to), "text": self.words(rng)} for _ in range(rng.randint(0, 2))]}
+        messages = [{"to": rng.choice(to), "text": self.words(rng)} for _ in range(rng.randint(0, 2))]
+        return {"messages": messages, "question": rng.choice(("", self.words(rng)))}
 
     def _orders(self, me, rng, prompt):
         world, mine = self.world, []
@@ -85,7 +90,7 @@ class Anybody:
         number = rng.choice(list(world.record.public) or [None])
         promise = {"player": me, "value": rng.choice(("CO2", "forest", "warheads")), "must_be": "below", "limit": 9,
                    "year": world.year + 2}  # fmt: skip
-        into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach"))
+        into = rng.choice((*GOALS, "networks", "land", "armed forces", "disarmament", "reach", "relief"))
         wars = [war for war in active(world).values() if me not in war["attackers"] + war["defenders"]]
         policies = [item["form"] for item in world.policies_of(me).values()]
         if rng.random() < self.attacks:
@@ -107,7 +112,7 @@ class Anybody:
             {"verb": "trade agreement", "leave": trades[0]} if trades and rng.random() < 0.3 else None,
             {"verb": "aid", "to": other, "gift": rng.choice(("money", "food")), "size": size, "secret": secret,
              "once": rng.random() < 0.5},
-            rng.choice(policies) | {"size": rng.choice(("none", *SIZES))} if policies else None,
+            rng.choice(policies) | {"size": rng.choice(("none", "none", *SIZES))} if policies else None,
             {"verb": "treaty", "partners": [other], "promise": promise, "leaving_is_breach": secret,
              "bases": {"player": me, "host": other} if secret else None},
             {"verb": "treaty", "leave": treaties[0]} if treaties and rng.random() < 0.3 else None,
@@ -143,7 +148,7 @@ class Anybody:
         return {"to": other, "act": act, "until": rng.choice((None, self.world.year + 3)), "words": self.words(rng)}
 
     def _diary(self, me, rng, prompt):
-        return {"diary": self.words(rng), "searches": rng.sample(PLACES, rng.randint(0, 3))}
+        return {"diary": self.words(rng)}
 
     def _objections(self, me, rng, prompt):
         return {"objection": rng.choice(("", self.words(rng)))}
@@ -239,7 +244,7 @@ class Anybody:
         return line
 
     def _entry(self, rng, source, secret) -> dict:
-        into = rng.choice(("institutions", "works"))
+        into = rng.choice(("institutions", "works", "matters"))
         line, held = (
             {"source": source, "into": into, "name": f"{rng.choice(PLACES)} office"},
             [key for key, entry in self.world.state[into].items() if not secret and not entry["readers"]],

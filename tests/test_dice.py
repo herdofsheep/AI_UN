@@ -51,7 +51,7 @@ def test_the_numbers_are_even_and_the_seed_changes_them():
 def test_the_world_can_have_a_catastrophe_with_the_effects_of_the_table():
     world = new_world(chance=True)
     world.rules["climate"] |= {"event_base": 1, "event_most": 1, "catastrophe_base": 1, "tipping_per_degree": 0}
-    world.rules["internal_war"]["chance_per_stress"] = 0
+    world.rules["internal_war"]["chance"] = 0
     world.rules["food"]["enough"] = 0
     play_year(world)
     dead = 0.5 / (730 * 1.002)
@@ -60,7 +60,7 @@ def test_the_world_can_have_a_catastrophe_with_the_effects_of_the_table():
     assert world.displaced("Europe") == 12
     assert world.players["Europe"]["farmland"] == 21
     assert world.players["Europe"]["food"] == pytest.approx(3170 * 0.9992 * 21 / 22 * 0.88)
-    assert world.players["Europe"]["stress"] == pytest.approx(6 - 0.3)
+    assert world.players["Europe"]["against"] > 27 + 5  # lost growth, and people with no home
     assert len(public(world, "climate event")) == 4
 
 

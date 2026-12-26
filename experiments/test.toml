@@ -1,0 +1,7 @@
+# The test of version 2: 6 years, with one model as the four players. Nobody tested the rules on a model before.
+# The players do not read what each order does. They learn it from what happens.
+base = "first.toml"
+name = "test"
+years = 6               # 1998 to 2003, with one chronicle
+rules_text = "discover"
+library = "../library/library.db"  # `aiun library library/pages.toml` builds it

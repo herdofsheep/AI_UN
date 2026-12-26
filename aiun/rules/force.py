@@ -181,14 +181,15 @@ def nuclear_attack(world: World, turn: Turn):
         name, p = loss.player, world.players[loss.player]
         alive = p["population"] - loss.dead
         share = alive / p["population"]
-        text = f"{name} loses {persons(loss.dead)} dead and {loss.gdp:g}% of its GDP. {decision.reason}"
-        event = world.tell("nuclear losses", text, None, events, "referee", **loss.model_dump())
+        gdp = max(loss.gdp, 100 * (1 - share))  # the dead make nothing
+        text = f"{name} loses {persons(loss.dead)} dead and {gdp:.3g}% of its GDP. {decision.reason}"
+        event = world.tell("nuclear losses", text, None, events, "referee", **loss.model_dump() | {"gdp": gdp})
         for number, group in world.groups.items():
             if group["at"] == name:
                 world.set(f"groups/{number}/size", group["size"] * share, "survivors", [event])
         world.set(f"players/{name}/food_total", p["food_total"] * share, "fewer people make food", [event])
         people.leave_alive(world, name, alive, "nuclear attack", event)
-        turn.gdp_lost[name] = loss.gdp
+        turn.gdp_lost[name] = gdp
         turn.killed[name] = loss.dead
         turn.food_lost[name].append((loss.food, "nuclear attack", event))
         for land, points in loss.land.items():

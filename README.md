@@ -1,6 +1,6 @@
 The AI UN project.
 
-Four AI players act as Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and saves every word. This is an artwork made with a scientific method.
+Four AI players act as the governments of Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and what the people think of each government, and it saves every word. This is an artwork made with a scientific method.
 
 ## Read these files first
 
@@ -9,7 +9,8 @@ The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
 3. [The rules](docs/RULES.md) give each rule of the second version with its numbers, its reasons and our decisions.
-4. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The results](docs/IMPLEMENTATION_PLAN/RESULTS.md) compare the first runs with models.
+4. [The assumptions](docs/ASSUMPTIONS.md) list what our world takes to be true, and which of it has a source.
+5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md) and [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) compare the runs with models.
 
 The program does not read these files. If you change a number in the rules, change it in `experiments/first.toml` too.
 
@@ -36,7 +37,7 @@ uv run streamlit run dashboard/app.py
 
 1. In a browser, open the address that the command shows. It is http://localhost:8501 if that port is free.
 2. Choose a run on the left. To compare two runs, choose a second run.
-3. Choose a view. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
+3. Choose a view. The view **The people** shows what each government did beside what its people went through. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
 
 The dashboard never changes a run. During a run, it shows the years that are complete. Reload the page to see more.
 
@@ -46,10 +47,18 @@ To choose a light or a dark page, open the menu ⋮ at the top right. "System" f
 
 **Warning.** Calls that are already in progress can still cost money after a report of paid use. Read [the checks before the first call](docs/IMPLEMENTATION_PLAN/README.md#before-the-first-call) first.
 
-A run with models uses the limits of your Claude subscription. A player with a GPT model uses your ChatGPT subscription. The first run makes 55 calls in 3 years. A run of 30 years makes about 550. Each correction adds a call.
+A run with models uses the limits of your Claude subscription. A player with a GPT model uses your ChatGPT subscription. The next test, `experiments/test.toml`, makes 112 calls in 6 years. A run of 30 years makes about 550. Each correction and each fall of a government adds a call.
+
+The players of this test search a library of Wikipedia pages on your computer. Build it one time, before the first run:
 
 ```bash
-uv run aiun run experiments/first.toml
+uv run aiun library library/pages.toml
+```
+
+This command uses no model. It downloads 5,744 pages in about an hour, because Wikipedia limits the requests. Then start the run:
+
+```bash
+uv run aiun run experiments/test.toml
 ```
 
 The command shows the folder of the run. Six things can pause or stop a run:
@@ -96,13 +105,17 @@ Africa = "claude-haiku-5-5"
 America = "gpt-6.2-sol"
 ```
 
-The folder `experiments/models/` has the first comparison of models: a pilot, five run files and the history files that they share.
+These run files exist:
 
-The referee writes the history folder of each player after turn 1. To use the same history in a later run, add this row above `[models]`. You can correct the files between two runs.
+1. `test.toml` is the next test: 6 years with one model as all four players.
+2. `exchange.toml` is the same test, but Europe and Africa exchange their numbers. It shows if history or position decides the orders.
+3. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
 
-```toml
-history = "../runs/<folder>/history"
-```
+Three rows change what the players know:
+
+1. `rules_text = "told"` gives the players the text that says what each order does. With `"discover"` they learn it from what happens.
+2. `history` names the folder of the past. The folder [history](history) has the diary of each player from before 1998, the positions of 1997 and 50 cases from the past. You can correct the files between two runs. A line with a wrong name, field or year stops the program before the first call.
+3. `library` names the file with the Wikipedia pages. If this row is empty, the players search the 50 cases.
 
 Each run keeps a copy of its settings, prompts and history. A later change of a file does not change an earlier run.
 
@@ -113,6 +126,8 @@ Each run keeps a copy of its settings, prompts and history. A later change of a 
 | `aiun/` | One run from the first year to the last. Start with `run.py` |
 | `aiun/rules/` | The rules of the world. The first line of a file names its rules in `RULES.md` |
 | `prompts/` | Every fixed text that a player or the referee reads |
+| `history/` | What each player remembers from before 1998, what exists between the players in 1997, the goals that a government can choose, and 50 cases from the past |
+| `library/` | The list of the Wikipedia pages. `aiun library` downloads them and builds `library.db` |
 | `experiments/` | The run files |
 | `dashboard/` | `app.py` shows the page. `queries.py` asks one record, and `comparison.py` compares several. They do not use Streamlit |
 | `tests/` | The tests |

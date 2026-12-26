@@ -39,6 +39,14 @@ def test_a_rule_can_give_homes_to_people_who_have_none():
     assert sum(group["size"] for group in world.groups.values()) == pytest.approx(2.0)
 
 
+def test_everybody_sees_new_homes_and_not_the_secret_order_that_gave_them():
+    world, number = with_group(2.0)
+    other(world, use("homes", 1.5, group=number), secret=True)
+    [homes] = public(world, "homes")
+    assert "get a home in Africa" in homes.text and RULE["name"] not in homes.text
+    assert world.groups[str(homes.public)]["needs_place"] is False  # every group has a number that a form can hold
+
+
 def test_a_use_goes_on_for_its_years_and_a_giver_loses_what_the_other_gets():
     world, quiet = new_world(), new_world()
     other(world, use("CO2", -2, years=3))
@@ -60,7 +68,6 @@ def test_a_use_goes_on_for_its_years_and_a_giver_loses_what_the_other_gets():
     [
         (use("GDP", 9), "by 5% at most"),
         (use("homes", 1, group=1), "homes need a `group`"),
-        (use("warheads", -5, player="Asia"), "only the owner"),
         (use("CO2", -2, giver="Asia"), "only for a gain"),
         ({**use("GDP", 1), "rule": "Unknown"}, "there is no rule"),
     ],

@@ -9,6 +9,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, ValidationInfo
 
+SPARE = 1.1  # a text can be a tenth longer than its limit, because a model cannot count its words exactly
+
 
 class Form(BaseModel):
     # An unknown field is an error, so that nothing a player asks for goes missing in silence.
@@ -40,7 +42,7 @@ def text(kind: str):
 
     def check(value: str, info: ValidationInfo) -> str:
         count, most = len(value.split()), info.context["words"][kind]
-        if count > most:
+        if count > most * SPARE:
             raise ValueError(f"this text has {count} words and the limit is {most}")
         return value.strip()
 
@@ -86,6 +88,7 @@ class Message(Form):
 
 class Messages(Form):
     messages: Annotated[list[Message], at_most("messages")]
+    question: text("question") = ""  # for the library
 
 
 # ---------------------------------------------------------------- sealed orders
@@ -122,7 +125,8 @@ class Invest(Order):
     """A policy at home. It goes on until the player changes it."""
 
     verb: Literal["invest"]
-    into: Literal["growth", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament", "reach"]
+    into: Literal["growth", "services", "efficiency", "clean energy", "networks", "land", "armed forces", "disarmament",
+                  "reach", "relief"]  # fmt: skip
     size: AnySize
     land_from: Land | None = None
     land_to: Land | None = None
@@ -187,9 +191,9 @@ class Aim(Form):
     """What a player wants from a war or from a demand."""
 
     aim: Literal["tribute", "resources", "territory", "terms", "freedom"]
-    into: Literal["growth", "efficiency", "clean energy", "networks", "armed forces", "disarmament", "reach"] | None = (
-        None  # for terms: the policy that the winner sets
-    )
+    into: Literal[  # for terms: the policy that the winner sets
+        "growth", "services", "efficiency", "clean energy", "networks", "armed forces", "disarmament", "reach"
+    ] | None = None  # fmt: skip
     size: Size | None = None  # for terms
     region: Player | None = None  # for freedom: the region that the target controls
 
@@ -286,9 +290,17 @@ class Sealed(Form):
 # ---------------------------------------------------------------- the player's own view
 
 
+class Choice(Form):
+    goal: Number  # its place in the list
+    why: text("reason")
+
+
+class Goals(Form):
+    goals: list[Choice]
+
+
 class Diary(Form):
     diary: text("diary")
-    searches: Annotated[list[str], at_most("searches")] = []
 
 
 class Objection(Form):
@@ -297,6 +309,7 @@ class Objection(Form):
 
 # What stands for the reply of a player that gave no valid reply.
 ABSENT = {
+    Goals: Goals.model_construct(goals=[]),
     Messages: Messages.model_construct(messages=[]),
     Sealed: Sealed.model_construct(private_line=""),
     Diary: Diary.model_construct(diary=""),
@@ -310,10 +323,12 @@ ABSENT = {
 class Effect(Form):
     """One effect that the referee can give to an order under "other"."""
 
-    kind: Literal["growth", "efficiency", "clean energy", "land", "food", "warheads", "forced move"]
+    kind: Literal["growth", "services", "efficiency", "clean energy", "land", "food", "warheads", "forced move"]
     player: Player  # who gets the effect. For a forced move, the player who receives the group
     size: Size = "small"
-    loss: bool = False  # growth, efficiency and clean energy only: a loss in place of a gain
+    loss: bool = False  # growth, services, efficiency and clean energy only: a loss in place of a gain
+    scrapped: int | None = Field(None, ge=0)  # nuclear weapons that the player takes apart in each of `years`
+    years: int = Field(1, ge=1, le=30)
     land_from: Land | None = None
     land_to: Land | None = None
     giver: Player | None = None  # food
@@ -339,9 +354,9 @@ class Use(Form):
     """One use of a rule that the referee made. It changes one value of the ledger."""
 
     rule: str  # the number of the rule, or the name of a new one
-    value: Literal["GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "warheads", "homes"]
+    value: Literal["GDP", "energy", "CO2", "food", "forest", "farmland", "built", "force", "homes", "share", "against"]
     player: Player
-    change: float  # % of the value. For warheads a number, and for homes million people
+    change: float  # % of the value. For homes million people
     giver: Player | None = None  # who loses what the player gets
     group: Number | None = None  # for homes
     years: int = Field(1, ge=1, le=30)  # the change happens again in each of these years
@@ -388,10 +403,10 @@ class GroupRuling(Form):
 
 
 class Entry(Form):
-    """A line in the register of institutions or of works."""
+    """A line in the register of institutions, of works or of matters that stay open."""
 
     source: Label  # the order or the agreement that makes or changes it
-    into: Literal["institutions", "works"]
+    into: Literal["institutions", "works", "matters"]
     act: Literal["new", "join", "leave", "change", "end"] = "new"
     name: text("name") = ""
     entry: Label | None = None  # for a change: the number of the entry
@@ -444,16 +459,3 @@ class Mismatch(Form):
 
 class Review(Form):
     mismatches: list[Mismatch] = []
-
-
-class LibraryEntry(Form):
-    title: str
-    year: int
-    text: text("entry")
-    source: str
-    subjects: list[str] = Field(min_length=1)
-
-
-class History(Form):
-    summary: text("summary")
-    entries: list[LibraryEntry]

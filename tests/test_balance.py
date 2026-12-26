@@ -3,18 +3,16 @@
 from statistics import mean
 
 import pytest
-from helpers import FIRST, PLAYERS, invest, new_world, play_year
+from helpers import PLAYERS, invest, new_world, play_year
 
-from aiun import setup
 from aiun.rules import war
 
 SEEDS = range(24)
-BASES = setup.read(FIRST)["world"]  # America has bases in 1997
 
 
 def income(seed: int, plan: list[dict], conquers: bool = False, united: bool = False) -> float:
     """The GDP and tribute of America over 30 years. It attacks each player that it can expect to beat."""
-    world, me, total = new_world(chance=True, deaths=True, seed=seed, world=BASES), "America", 0
+    world, me, total = new_world(chance=True, deaths=True, past=True, seed=seed), "America", 0
     for year in range(30):
         orders = {name: {"actions": []} for name in PLAYERS}
         orders[me]["actions"] += plan if year == 0 else []

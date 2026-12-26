@@ -15,7 +15,10 @@ def run(tmp_path_factory):
     unseen = {"verb": "other", "secret": True, "words": "unseen-order"}
     offer = {"verb": "treaty", "partners": ["Africa"], "words": "offer-words"}
     script = {
-        "1998 messages 1 Europe": {"messages": [{"to": "Asia", "text": "message-to-Asia"}]},
+        "1998 messages 1 Europe": {
+            "messages": [{"to": "Asia", "text": "message-to-Asia"}],
+            "question": "search-of-Europe",
+        },
         "1998 messages 2 Europe": "bad-reply",
         "1998 orders Europe": orders("Europe", secret, unseen, offer),
         "1998 orders Asia": orders("Asia"),
@@ -25,12 +28,12 @@ def run(tmp_path_factory):
                 {"order": "Europe 1998-2", "happens": True, "account": "", "seen_by": [], "not_covered": "verdict"},
             ]
         },
-        "1998 diary Europe": {"diary": "diary-of-Europe", "searches": ["search-of-Europe"]},
+        "1998 diary Europe": {"diary": "diary-of-Europe"},
         "1999 orders Africa": orders(
             "Africa", answers=[{"offer": "Europe 1998-3", "accept": False, "words": "refusal"}]
         ),
         "2002 review referee": {
-            "mismatches": [{"player": "Europe", "statement": 1, "private_line": 2, "why": "mismatch-of-Europe"}]
+            "mismatches": [{"player": "Europe", "statement": 5, "private_line": 7, "why": "mismatch-of-Europe"}]
         },
     }
     return played(tmp_path_factory.mktemp("privacy"), script=script)
@@ -74,8 +77,7 @@ def test_private_events_leave_no_gap_in_the_public_numbers(run):
 
 def test_the_history_of_a_player_stays_with_the_player(run):
     for me in PLAYERS:
-        summary = run.histories[me].summary
-        assert readers(run, summary) == {me}
+        assert readers(run, run.past.diaries[me][0].text) == {me}
 
 
 def test_the_artists_can_read_what_nobody_else_can(run):

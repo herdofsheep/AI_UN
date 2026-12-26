@@ -143,7 +143,7 @@ def test_a_player_reads_its_own_offers_apart_from_the_offers_that_it_can_answer(
     play_year(world, {"Europe": {"actions": [trade("Africa")]}})
     world.year += 1
     own, others = "## Your offers that wait for the others\n\n- Offer Europe 1998-1", "## Waiting for your answer\n\n- "
-    europe, africa = (dispatch.dispatch(world, me, "") for me in ("Europe", "Africa"))
+    europe, africa = (dispatch.dispatch(world, me) for me in ("Europe", "Africa"))
     assert own in europe and others not in europe
     assert own not in africa and f"{others}Offer Europe 1998-1" in africa
 
@@ -218,6 +218,21 @@ def test_points_for_a_project_expire_after_five_years():
     play_year(world, {"Europe": {"actions": [pay]}})
     assert world.works[number]["status"] == "complete"
     assert not world.policies_of("Europe") and not world.policies_of("Asia")  # the payments end
+
+
+def test_a_joint_project_of_this_year_can_end_an_older_one():
+    offer = {"verb": "joint project", "size": "small", "partners": ["Asia"], "goal": "growth", "words": "w"}
+    first, second = new_world(), new_world()  # the first world shows the number of the new project
+    for world in (first, second):
+        yes = [{"answers": [{"offer": f"Europe {year}-1", "accept": True, "size": "small"}]} for year in (1998, 1999)]
+        play_year(world, {"Europe": {"actions": [offer]}})
+        play_year(world, {"Europe": {"actions": [offer | {"words": "Both in one."}]}, "Asia": yes[0]})
+        old = last(world, "agreement")
+        entry = {"source": last(first, "agreement"), "into": "works", "act": "end", "entry": old}
+        play_year(world, {"Asia": yes[1]}, {"entries": [entry] if world is second else []})
+    assert second.works[old]["status"] == f"ended in {second.year}"
+    assert second.works[last(second, "agreement")]["status"] == "under way"
+    assert second.works[old]["log"][-1][2] == ["Europe", "Asia"]
 
 
 def test_code_checks_a_promise_and_records_the_breach_with_no_penalty():
@@ -372,6 +387,44 @@ def test_each_secret_stock_increase_has_its_own_readers():
     nuclear = {"losses": [], "pairs": dict.fromkeys(world.pairs, "Crisis"), "reason": "Test."}
     play_year(world, {"Africa": {"actions": [attack]}}, {"nuclear": nuclear})
     assert [world.warheads("Africa", p) for p in PLAYERS] == [5, 5, 5, 5]
+
+
+def scrap(world, count, player="Europe", secret=False, **fields):
+    """An order to take apart nuclear weapons, as the referee answers it."""
+    order = {"verb": "other", "secret": secret, "words": f"Take apart {count} of our weapons."}
+    effect = {"kind": "warheads", "player": "Europe", "scrapped": count, **fields}
+    ruling = {"order": f"{player} {world.year + 1}-1", "happens": True, "account": "Done.", "effects": [effect]}
+    play_year(world, {player: {"actions": [order]}}, {"rulings": [ruling]})
+
+
+def test_a_player_takes_apart_its_nuclear_weapons():
+    """In 2022 of the first Sonnet run, Europe and America took apart 905 weapons and the table did not change."""
+    world = new_world()
+    scrap(world, 540)
+    assert world.warheads("Europe") == 15_560
+    play_year(world)
+    assert world.warheads("Europe") == 15_560  # one order, one time
+    scrap(world, 500, years=3)
+    assert "Europe takes apart 500 nuclear weapons a year, until 2002." in dispatch.registers(world, "Asia")
+    play_year(world)
+    assert world.warheads("Europe") == 14_560
+    scrap(world, 0)  # a new order takes the place of the old one
+    play_year(world)
+    assert world.warheads("Europe") == 14_560 and "takes apart" not in dispatch.registers(world, "Asia")
+
+
+def test_a_secret_order_hides_the_new_number_of_weapons():
+    world = new_world()
+    scrap(world, 100, secret=True)
+    assert (world.warheads("Europe", "Asia"), world.warheads("Europe", "Europe")) == (16_100, 16_000)
+
+
+@pytest.mark.parametrize(
+    "count,player,reason", [(16_101, "Europe", "has 16,100 nuclear weapons"), (5, "Asia", "only the owner")]
+)
+def test_nobody_takes_apart_weapons_that_it_does_not_have(count, player, reason):
+    with pytest.raises(InvalidReply, match=reason):
+        scrap(new_world(), count, player)
 
 
 def test_one_party_cannot_replace_a_treaty_by_excluding_another():

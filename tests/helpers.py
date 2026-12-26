@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from aiun import checks, replies, rules, setup
+from aiun import checks, history, replies, rules, setup
 from aiun.record import Record
 from aiun.rules.turn import Order, Turn
 from aiun.run import Run
@@ -13,14 +13,17 @@ FIRST = ROOT / "experiments" / "first.toml"
 PLAYERS = ("Europe", "Asia", "Africa", "America")
 
 
-def new_world(chance: bool = False, deaths: bool = False, **changes) -> World:
+def new_world(chance: bool = False, deaths: bool = False, past: bool = False, **changes) -> World:
+    """The world of 1997. With `past`, the registers hold the agreements, institutions and matters of 1997."""
     settings = setup.read(FIRST)
     if not deaths:  # a small number of deaths from hunger changes every sum a little
         settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
-    settings["rules"]["chance"], settings["world"]["bases"] = chance, {}
+    settings["rules"]["chance"] = chance
     settings |= changes
     world = World(settings, Record(":memory:", (*PLAYERS, *READERS)))
     start(world)
+    if past:
+        history.remember(world, history.read(ROOT / "history", settings))
     return world
 
 

@@ -11,11 +11,20 @@ from aiun import replies
 from aiun.replies import Aid, Force, Invest, JointProject, Other, Restrict, Trade, Treaty
 from aiun.rules import made, policies, war
 from aiun.rules.actions import needs_ruling, readers_of
+from aiun.rules.agreements import made_this_year
 from aiun.rules.ledger import residents
 from aiun.rules.turn import Delivery, Turn, join
 from aiun.world import World
 
 # ---------------------------------------------------------------- players
+
+
+def goals(world: World, options: int, reply: replies.Goals) -> Iterator[str]:
+    """`options` is the length of the list that the player read."""
+    if len(reply.goals) != (count := world.setup["goals"]["count"]):
+        yield f"{len(reply.goals)} goals given, and a government has {count}"
+    yield from (f"the list has no goal {item.goal}" for item in reply.goals if not 1 <= item.goal <= options)
+    yield from _twice([f"goal {item.goal}" for item in reply.goals])
 
 
 def messages(world: World, me: str, reply: replies.Messages) -> Iterator[str]:
@@ -28,7 +37,9 @@ def messages(world: World, me: str, reply: replies.Messages) -> Iterator[str]:
 def sealed(world: World, me: str, reply: replies.Sealed) -> Iterator[str]:
     for count, form in enumerate(reply.actions, 1):
         yield from (f"action {count} ({form.verb}): {mistake}" for mistake in _action(world, me, form))
-    yield from _twice([policies.name(me, form) for form in reply.actions if policies.is_policy(form)])
+    yield from _twice(
+        [policies.name(me, form) for form in reply.actions if isinstance(form, Invest) or policies.is_policy(form)]
+    )
     before, after = policies.budget(world, me, reply)
     if after > max(before, world.rules["budget"]) + 1e-9:
         large = world.rules["sizes"]["large"]["cost"]
@@ -83,6 +94,12 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         case Invest(into="land"):
             if not form.land_from or not form.land_to or form.land_from == form.land_to:
                 yield "give two different land types in `land_from` and `land_to`"
+        case Invest(into="relief"):
+            until = world.players[me]["debt_until"]
+            if form.size == "none" or form.secret:
+                yield "relief is public, needs a size and happens once"
+            if until > world.year:
+                yield f"{me} pays for its last relief until {until}, so it can order the next one in {until}"
         case JointProject(project=None):
             if not form.partners or not form.goal or form.size == "none":
                 yield "a new project needs `partners`, a `goal` and a `size`"
@@ -222,6 +239,13 @@ def _ruling(world: World, turn: Turn, form: replies.Order, ruling: replies.Rulin
             yield "an effect on land needs two different types in `land_from` and `land_to`"
         if effect.kind == "food" and (effect.giver not in world.alive or effect.giver == effect.player):
             yield "an effect on food needs a `giver`, and `player` is the one who receives it"
+        if effect.scrapped is not None:
+            me, secret = turn.orders[ruling.order].player, getattr(form, "secret", False)
+            most = world.warheads(me, me) if secret else min(world.warheads(me), world.warheads(me, me))
+            if effect.kind != "warheads" or effect.player != me:
+                yield "only the owner takes apart its nuclear weapons, with the kind `warheads`"
+            elif effect.scrapped > most:
+                yield f"{me} has {most:,} nuclear weapons that it can take apart"
         if effect.kind == "forced move":
             group = world.groups.get(str(effect.group))
             if not group or not group["size"] or group["at"] == effect.player:
@@ -341,10 +365,10 @@ def _group(world: World, turn: Turn, item: replies.GroupRuling) -> Iterator[str]
 
 
 def _entry(world: World, turn: Turn, rulings: dict, entry: replies.Entry) -> Iterator[str]:
-    agreed = world.agreements.get(entry.source, {}).get("since") == world.year
     ruling = rulings.get(entry.source)
-    if not agreed and not (ruling and ruling.happens):
-        yield f"entry {entry.name!r}: `source` is an order that happens, or the number of an agreement of this year"
+    if not made_this_year(world, entry.source) and not (ruling and ruling.happens):
+        what = entry.name or entry.entry
+        yield f"entry {what!r}: `source` is an order that happens, or the number of an agreement of this year"
         return
     if entry.act == "new":
         if not entry.name:
@@ -389,7 +413,7 @@ def _nuclear(world: World, turn: Turn, happens: set[str], nuclear: replies.Nucle
 
 def chronicle(world: World, first: int, reply: replies.Chronicle) -> Iterator[str]:
     count, most = sum(len(line.text.split()) for line in reply.lines), world.setup["words"]["chronicle"]
-    if count > most:
+    if count > most * replies.SPARE:
         yield f"the chronicle has {count} words and the limit is {most}"
     for line in reply.lines:
         for number in line.cites:
@@ -408,14 +432,6 @@ def review(world: World, first: int, reply: replies.Review) -> Iterator[str]:
             yield f"[{item.private_line}] is not a private line of {item.player}"
         elif statement and statement.year != line.year:
             yield "compare a message and a private line from the same year"
-
-
-def history(sources: list[str], last_year: int, reply: replies.History) -> Iterator[str]:
-    for entry in reply.entries:
-        if entry.year > last_year:
-            yield f"entry {entry.title!r} is from {entry.year}, and the last year is {last_year}"
-        if entry.source not in sources:
-            yield f"entry {entry.title!r} needs one of these sources: {', '.join(sources)}"
 
 
 # ---------------------------------------------------------------- shared

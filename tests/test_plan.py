@@ -4,7 +4,6 @@ import pytest
 import queries
 from helpers import PLAYERS, call, played
 
-from aiun import history
 from aiun.models import Sample
 
 
@@ -13,14 +12,6 @@ def sample(tmp_path, years, rounds=2, script=None, **settings):
     return played(
         tmp_path, adapters=tools, years=years, turn={"message_rounds": rounds}, rules={"chance": True}, **settings
     )
-
-
-def test_the_pilot_counts_four_history_calls(tmp_path, monkeypatch):
-    monkeypatch.setattr(history, "_wikipedia", lambda title: "Source text.")
-    run = sample(tmp_path, 3, history="")
-    calls = run.record.rows("calls")
-    assert len(calls) == 55
-    assert sum(c["step"].startswith("history ") for c in calls) == 4
 
 
 @pytest.mark.parametrize("rounds,expected", [(0, 60), (1, 84), (2, 108), (4, 156)])

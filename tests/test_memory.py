@@ -1,163 +1,159 @@
-"""Memory: the history folders, the library, the last three years and the chronicle."""
+"""Memory: the past before the run, the library, the last three years and the chronicle."""
 
-import json
-from functools import partial
-from io import BytesIO
-from urllib.error import HTTPError
+import re
+import shutil
+import tomllib
 
 import pytest
-from helpers import FIRST, PLAYERS, call, found, new_run, played
+from helpers import FIRST, PLAYERS, ROOT, call, found, new_run, played
 
 from aiun import checks, history, replies, setup
 from aiun.calls import Stop
-from aiun.record import Mismatch
+from aiun.rules import war
 from aiun.run import Run
 
-PAGE = (
-    "The first line.\nA second line.\n\n\n== Trade ==\nGrain and salt.\nMore words here.\n\n== References ==\nA list."
-)
-FOLDER = {
-    "summary": "A short history.",
-    "entries": [
-        {"title": "Grain law", "year": 1846, "text": "Britain ended its tax on grain.", "source": "Cold War",
-         "subjects": ["grain"]},
-    ],
-}  # fmt: skip
+HISTORY = ROOT / "history"
 
 
-# ---------------------------------------------------------------- the history folders
+# ---------------------------------------------------------------- the past before the run
 
 
-def test_the_referee_writes_the_folders_after_turn_1_and_a_later_run_can_use_them(tmp_path, monkeypatch):
-    monkeypatch.setattr(history, "_wikipedia", lambda title: PAGE)
-    script = {f"1999 history {me} referee": {**FOLDER, "summary": f"History of {me}."} for me in PLAYERS}
-    # The first folder of Asia has a late year and a page that is not on its list. The second one is right.
-    script["1999 history Asia referee"] = {**FOLDER, "entries": [{**FOLDER["entries"][0], "year": 2008}]}
-    script["1999 history Asia referee again"] = {
-        **FOLDER,
-        "entries": [{**FOLDER["entries"][0], "source": "History of Asia"}],
-    }
-    run = played(tmp_path, script=script, history="", years=2)
-
-    folder = run.folder / "history"
-    assert {path.name for path in folder.glob("*.json")} == {f"{me}.json" for me in PLAYERS}
-    assert (folder / "pages" / "Cold War.txt").read_text() == PAGE
-    asked = call(run, 1999, "history Asia", "referee")
-    assert "# Page: History of Asia" in asked["dispatch"] and "3592 million people" in asked["dispatch"]
-    assert "A list." not in asked["dispatch"]
-    assert "from 2008, and the last year is 1997" in call(run, 1999, "history Asia", "referee", 2)["prompt"]
-    assert "History of" not in call(run, 1998, "orders", "Europe")["system"]
-    assert "History of Europe." in call(run, 1999, "orders", "Europe")["system"]
-
-    second = played(tmp_path / "second", script={}, history=str(folder), years=2)
-    assert [e.data for e in found(second, "history folder")] == [e.data for e in found(run, "history folder")]
-    assert not [row for row in second.record.rows("calls") if row["step"].startswith("history")]
-    monkeypatch.setattr(history, "_wikipedia", None)  # a replay reads no page again
-    Run(run.folder, {}).play()
-    (folder / "pages" / "Cold War.txt").unlink()
-    with pytest.raises(Mismatch, match="saved pages"):
-        Run(run.folder, {}).play()
+def test_the_history_of_the_artists_is_complete():
+    past = history.read(HISTORY, setup.read(FIRST))
+    questions = [sorted(entry.about for entry in past.diaries[me]) for me in PLAYERS]
+    assert len(questions[0]) == 15 and all(other == questions[0] for other in questions)
+    for entries in past.diaries.values():
+        assert [entry.year for entry in entries] == sorted(entry.year for entry in entries)
+        assert all(entry.source and 40 <= len(entry.text.split()) <= 100 for entry in entries)
+    assert all(case.source and len(case.text.split()) <= 100 for case in past.cases)
+    assert len({case.title for case in past.cases}) == len(past.cases) >= 30
 
 
-def test_a_page_that_is_not_available_stops_the_run(tmp_path, monkeypatch):
-    def offline(title):
-        raise OSError("no connection")
+def test_a_player_reads_its_past_as_the_start_of_its_diary(tmp_path):
+    run = played(tmp_path, script={"1998 diary Asia": {"diary": "The first year."}}, history=str(HISTORY), years=2)
+    first, second = (call(run, year, "messages 1", "Asia") for year in (1998, 1999))
+    diary = second["dispatch"].partition("## Your diary")[2].partition("## The last 3 years")[0]
+    entries = tomllib.loads((HISTORY / "Asia.toml").read_text())["diary"]
+    assert [line.split(". ")[0] for line in diary.strip().split("\n\n")] == [str(e["year"]) for e in entries] + ["1998"]
+    assert diary.strip().endswith("1998. The first year.")
+    assert "Your diary starts long before" in first["system"]
+    assert not [text for text in run.prompts.texts if "history" in text and text != "history_note"]
 
-    monkeypatch.setattr(history, "_wikipedia", offline)
-    with pytest.raises(Stop, match="a source page is not available"):
-        played(tmp_path, history="", years=2)
+
+def test_the_registers_hold_what_stands_between_the_players_in_1997(tmp_path):
+    run = played(tmp_path, history=str(HISTORY), years=1)
+    text, world = call(run, 1998, "messages 1", "Africa")["dispatch"], run.world
+    assert "treaty of America and Europe, since 1949: “The North Atlantic Treaty" in text
+    assert "matter “The debt of Africa” of Europe and America, since 1996, active: “The states south" in text
+    assert "The North Atlantic Treaty" not in text.partition("The last 3 years")[2].partition("## Registers")[0]
+    assert war.power(world, "America", "Africa") == pytest.approx(world.players["America"]["force"] * 0.7, rel=0.05)
+    assert [event.public for event in found(run, "position")] == list(range(1, len(found(run, "position")) + 1))
 
 
-def test_a_page_comes_after_a_pause_when_wikipedia_asks_for_one(monkeypatch):
-    refusals, pauses = [429, 429], []
-
-    def answer(request, timeout):
-        assert request.headers == {"User-agent": "history-reader/1.0"}  # no name and no address of a person
-        if refusals:
-            raise HTTPError(request.full_url, refusals.pop(0), "Too Many Requests", {}, None)
-        return BytesIO(json.dumps({"query": {"pages": {"1": {"extract": PAGE}}}}).encode())
-
-    monkeypatch.setattr(history.urllib.request, "urlopen", answer)
-    monkeypatch.setattr(history.time, "sleep", pauses.append)
-    assert history._wikipedia("Cold War") == PAGE and pauses == [30, 60]
-    refusals.append(404)
-    with pytest.raises(HTTPError):
-        history._wikipedia("Cold War")
-    assert pauses == [30, 60]
+def test_a_player_can_use_and_end_an_old_line(tmp_path):
+    past = history.read(HISTORY, setup.read(FIRST))
+    lines = [line for _, register in past.positions for line in register]
+    debt = next(n for n, line in enumerate(lines, 1) if getattr(line, "name", "") == "The debt of Africa")
+    script = {
+        "1998 orders Europe": {"actions": [{"verb": "treaty", "leave": 1, "words": "We leave the alliance."},
+                                           {"verb": "other", "words": f"We cancel our part of #{debt}."}]},
+        "1998 decision referee": {"entries": [
+            {"source": "Europe 1998-2", "into": "matters", "act": "leave", "entry": str(debt)}]},
+    }  # fmt: skip
+    world = played(tmp_path, script=script, history=str(HISTORY), years=1).world
+    assert world.agreements["1"]["status"] != "in force"
+    assert world.matters[str(debt)]["members"] == ["America"]
+    assert war.power(world, "America", "Africa") == pytest.approx(world.players["America"]["force"] * 0.6, rel=0.05)
 
 
 @pytest.mark.parametrize(
-    "change, mistake",
+    "file, old, new, mistake",
     [
-        ({"year": 1998}, "the last year is 1997"),
-        ({"source": "My memory"}, "needs one of these sources"),
-        ({"text": "word " * 151}, "the limit is 150"),
+        ("Asia.toml", "year = 1997", "year = 2008", "the start is 1997"),
+        ("Asia.toml", "about =", "abuot =", "abuot"),
+        ("positions.toml", '["America", "Europe"]', '["America", "Atlantis"]', "'Atlantis' is not a player"),
+        ("positions.toml", "[[matters]]", "[[claims]]", "claims"),
     ],
 )
-def test_a_history_entry_needs_a_date_a_source_and_a_short_text(change, mistake):
-    settings = setup.read(FIRST)
-    context = {"words": settings["words"], "turn": settings["turn"], "players": PLAYERS}
-    check = partial(checks.history, history.titles(settings, "Europe"), settings["start_year"])
-    reply = {**FOLDER, "entries": [{**FOLDER["entries"][0], **change}]}
+def test_a_mistake_in_a_history_file_stops_the_run_before_any_call(tmp_path, file, old, new, mistake):
+    folder = shutil.copytree(HISTORY, tmp_path / "history")
+    text = (folder / file).read_text()
+    assert old in text
+    (folder / file).write_text(text.replace(old, new, 1))
     with pytest.raises(ValueError, match=mistake):
-        if mistakes := list(check(replies.read(replies.History, json.dumps(reply), context))):
-            raise ValueError(mistakes[0])
+        new_run(tmp_path, history=str(folder))
 
 
-def test_a_long_page_keeps_the_start_of_every_section():
-    assert (
-        history.shorten(PAGE, 100) == "The first line.\nA second line.\n== Trade ==\nGrain and salt.\nMore words here."
-    )
-    assert history.shorten(PAGE, 9) == "The first line.\nA second line.\n== Trade =="
+def test_a_file_with_a_wrong_name_is_an_error(tmp_path):
+    folder = shutil.copytree(HISTORY, tmp_path / "history")
+    (folder / "Asia.toml").rename(folder / "Asai.toml")
+    with pytest.raises(ValueError, match="Asai.toml"):
+        new_run(tmp_path, history=str(folder))
+
+
+def test_a_run_with_no_history_starts_with_empty_registers(tmp_path):
+    run = played(tmp_path, history="", years=1)
+    first = call(run, 1998, "messages 1", "Asia")
+    assert "Your diary" not in first["dispatch"] and "Your diary starts" not in first["system"]
+    assert not run.world.agreements and not run.world.matters
 
 
 # ---------------------------------------------------------------- the library
 
 
-def library(run: Run, year: int, me: str) -> str:
-    return call(run, year, "messages 1", me)["dispatch"].partition("## From your library")[2]
+def library(run: Run, year: int, me: str, step: str = "orders") -> str:
+    """The answers of this year. They stand between the events of the year and the instructions."""
+    answers = call(run, year, step, me)["prompt"].partition("## From your library")[2]
+    return re.split(r"\n\n(?=Write up to|Seal your orders|### The people)", answers)[0]
 
 
-def test_a_search_gets_its_answer_in_the_next_dispatch(tmp_path):
-    script = {"1999 diary Asia": {"diary": "", "searches": ["conference about sovereignty", "volcanoes"]}}
-    run = played(tmp_path, script=script, years=3)
-    text = library(run, 2000, "Asia")
-    assert "You asked for “conference about sovereignty”: L3, L2." in text
-    assert "You asked for “volcanoes”: nothing found." in text
-    assert "L3. Bandung Conference (1955)." in text
-    assert found(run, "reading", 2000)[1].data["entries"][:2] == ["L3", "L2"]
-    assert "You asked for" not in library(run, 2000, "Europe")
+def ask(question: str) -> dict:
+    return {"messages": [], "question": question}
 
 
-def test_the_events_of_last_year_choose_the_entries(tmp_path):
-    message = {"messages": [{"to": "all", "text": "Two warships wait in the strait."}]}
-    run = played(tmp_path, script={"1999 messages 1 America": message}, years=3)
-    # Entry L2 has the subjects warship and strait, and L1 has ship and port.
-    assert all(library(run, 2000, me).strip().startswith("- L2. Corfu Channel case") for me in PLAYERS)
+def test_an_answer_comes_after_the_round_and_stays_for_the_year(tmp_path):
+    script = {
+        "1998 messages 1 Asia": ask("Which conference asked for sovereignty?"),
+        "1998 messages 2 Asia": ask("Volcanoes?"),
+    }
+    run = played(tmp_path, script=script, years=2)
+    assert not library(run, 1998, "Asia", "messages 1")
+    second, orders = library(run, 1998, "Asia", "messages 2"), library(run, 1998, "Asia")
+    assert "You asked: “Which conference asked for sovereignty?”" in second
+    assert second.index("**The conference at Bandung, 1955.**") < second.index("**The Corfu Channel case, 1949.**")
+    assert orders.startswith(second) and orders.endswith("You asked: “Volcanoes?”\n\nNo case fits.")
+    assert library(run, 1998, "Asia", "diary") == orders
+    assert not library(run, 1999, "Asia") and not library(run, 1998, "Europe")
+    steps = ("messages 1", "messages 2", "orders", "diary")  # a text that changes cannot come from the cache
+    assert len({call(run, 1998, step, "Asia")["dispatch"] for step in steps}) == 1
+    assert found(run, "reading")[0].data["entries"][0] == "The conference at Bandung, 1955"
 
 
-def test_an_event_of_the_run_becomes_a_precedent_when_it_leaves_the_dispatch(tmp_path):
-    run = played(tmp_path, "a", years=6)
+def test_an_event_of_the_run_becomes_a_case_when_it_leaves_the_dispatch(tmp_path):
+    script = {f"{year} messages 1 Asia": ask("Who made a trade agreement?") for year in range(2000, 2004)}
+    run = played(tmp_path, "a", script=script, years=6)
     agreement = "Africa and Europe agree on a trade agreement"
     for year in range(2000, 2004):  # the agreement of 1999
-        events, names = call(run, year, "messages 1", "Asia")["dispatch"], library(run, year, "Asia")
-        last_years = events.partition("## Registers")[0].rpartition("The last 3 years")[2]
+        dispatch = call(run, year, "orders", "Asia")["dispatch"]
+        last_years = dispatch.partition("## Registers")[0].rpartition("The last 3 years")[2]
         assert (agreement in last_years) is (year < 2003)
-        assert (agreement in names) is (year == 2003)
+        assert (agreement in library(run, year, "Asia")) is (year == 2003)
 
 
-def test_a_dispatch_holds_600_words_of_entries_at_most(tmp_path):
-    long = {**FOLDER["entries"][0], "source": history.DATA, "text": "grain " * 149, "subjects": ["grain"]}
-    folder = {"summary": "", "entries": [{**long, "title": f"Law {n}"} for n in range(9)]}
-    run = new_run(
-        tmp_path, script={"1998 messages 1 Asia": {"messages": [{"to": "all", "text": "Send grain."}]}}, years=2
-    )
-    for me in PLAYERS:
-        (run.folder / "history" / f"{me}.json").write_text(json.dumps(folder))
-    run.play()
-    text = library(run, 1999, "Asia")
-    assert [entry in text for entry in ("L1.", "L2.", "L3.", "L4.")] == [True, True, True, False]
-    assert len(text.split()) < 600
+def test_the_library_gives_the_cases_that_fit():
+    cases = history.read(HISTORY, setup.read(FIRST)).cases
+    entries = [history.Entry(case.title, case.text, history._words(f"{case.title} {case.words}")) for case in cases]
+    for question, title in {
+        "What happened to states that conquered a neighbour for its oil?": "The war for Kuwait",
+        "Has an embargo ever forced a government to change its policy?": "The embargo on Rhodesia",
+        "When a rich country cancelled the debts of a poor one, who gained?": "The Brady plan for old debts",
+        "What followed when refugees were turned back at the border?": "The conference of Évian",
+        "How did past nuclear arms reductions get verified?": "The treaty on missiles of middle range",
+        "What happened when a great power guaranteed a weaker state and did nothing?": "The promise to Poland",
+        "When have military bases abroad become a burden for the host?": "The American bases in the Philippines",
+    }.items():
+        best = history._rank(entries, history._words(question))
+        assert title in [entry.name for entry in best[:3]], question
 
 
 # ---------------------------------------------------------------- what stays and what goes
@@ -201,28 +197,6 @@ def test_two_readings_of_one_old_case_stay_in_the_record_and_change_no_number(tm
     claims = [event.text for event in found(cited, "message", 2001)]
     assert len(claims) == 2 and all("1949" in text for text in claims)
     assert cited.world.ledgers == plain.world.ledgers
-
-
-@pytest.mark.parametrize(
-    "change, reason",
-    [({"year": 2008}, "last year is 1997"), ({"source": "An invented book"}, "needs one of these sources")],
-)
-def test_reused_history_must_pass_the_same_checks_before_any_call(tmp_path, change, reason):
-    run = new_run(tmp_path)
-    path = run.folder / "history" / "Asia.json"
-    content = json.loads(path.read_text())
-    content["entries"][0].update(change)
-    path.write_text(json.dumps(content))
-    with pytest.raises(Mismatch, match=reason):
-        run.play()
-    assert run.record.rows("calls") == []
-
-
-def test_a_search_cannot_claim_that_a_missing_entry_was_supplied(tmp_path):
-    script = {"1998 diary Asia": {"searches": ["Bandung Conference"]}}
-    run = played(tmp_path, years=2, words={"entries": 2}, script=script)
-    assert "no entry fits" in library(run, 1999, "Asia")
-    assert found(run, "reading")[1].data["entries"] == []
 
 
 @pytest.mark.parametrize("wrong", ["year", "kind", "window"])

@@ -46,7 +46,6 @@ def strike(world: World, turn: Turn):
         event = world.tell("climate event", f"{what.capitalize()} in {name}. {accounts[name]}", player=name, size=size)
         turn.growth[name].append((-loss["growth"], what, event))
         turn.food_lost[name].append((loss["food"], what, event))
-        world.set(f"players/{name}/stress", world.players[name]["stress"] + loss["stress"], what, [event])
         lose_land(world, name, loss["land"], what, event)
         people.displace(world, name, loss["displaced"], what, event)
         turn.deaths[name].append((loss["dead"], what, event))

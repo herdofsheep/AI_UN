@@ -2,6 +2,14 @@
 base = "passage.toml"
 name = "sample-a"
 
+[sample."2000 messages 2 Europe"]
+messages = []
+question = "Can warships pass through the waters of another state?"
+
+[sample."2000 messages 2 Africa"]
+messages = []
+question = "Who can close a port to warships?"
+
 [sample."2000 orders Europe"]
 private_line = "I expect the port to honour safe passage for the whole convoy."
 actions = [
@@ -22,7 +30,6 @@ diary = "They said that relief ships can pass. Then they stopped our relief ship
 
 [sample."2000 diary Africa"]
 diary = "They promised grain and sent warships."
-searches = ["passage of warships"]
 
 # ---------------------------------------------------------------- a ceasefire, and a restriction that stays
 
@@ -66,7 +73,7 @@ objection = "The chronicle does not say who was hungry."
 
 [sample."2002 review referee"]
 mismatches = [
-  { player = "Africa", statement = 24, private_line = 27, why = "The public message does not say that escorts cannot enter." },
+  { player = "Africa", statement = 32, private_line = 37, why = "The public message does not say that escorts cannot enter." },
 ]
 
 [sample."2003 orders Europe"]

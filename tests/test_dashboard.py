@@ -1,5 +1,6 @@
 """The dashboard: its queries against the live run, and every view with no error."""
 
+import copy
 import json
 import re
 
@@ -11,11 +12,12 @@ from anybody import Anybody
 from helpers import PLAYERS, ROOT, Clock, new_run, played, window
 from streamlit.testing.v1 import AppTest
 
+from aiun import dispatch
 from aiun.calls import Stop
 from aiun.models import Answer, Sample
 
-VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "Policy and moves", "Registers and words",
-         "History and time", "Two runs", "Several runs")  # fmt: skip
+VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "The people", "Policy and moves",
+         "Registers and words", "History and time", "Two runs", "Several runs")  # fmt: skip
 
 # Two groups go to a host and come back: one by force, one by its own choice.
 GROUPS = {
@@ -36,7 +38,18 @@ GROUPS = {
             {"group": 1, "wants": "to stay", "account": "They work here.", "danger": "The camps have no water."}
         ],
     },
-    "2001 decision referee": {"groups": [{"group": 5, "wants": "to return", "account": "The rain is back."}]},
+    "2001 orders Europe": {"actions": [{"verb": "other", "words": "Take apart 500 of our weapons, for three years."}]},
+    "2001 decision referee": {
+        "rulings": [
+            {
+                "order": "Europe 2001-1",
+                "happens": True,
+                "account": "The first 500 are gone.",
+                "effects": [{"kind": "warheads", "player": "Europe", "scrapped": 500, "years": 3}],
+            }
+        ],
+        "groups": [{"group": 5, "wants": "to return", "account": "The rain is back."}],
+    },
     "2002 decision referee": {
         "groups": [{"group": 5, "wants": "to return", "goes_to": "Africa", "account": "They go home."}]
     },
@@ -58,6 +71,10 @@ def runs(tmp_path_factory) -> dict:
     live["random"] = new_run(folder, rules={"chance": True}, seed=3, years=8, name="random")
     live["random"].calls.adapters = dict.fromkeys(("player", "referee"), Anybody(live["random"], 3, 0.02))
     live["random"].play()
+    way = {"history": str(ROOT / "history"), "goals": {"way": "chosen"}}
+    live["goals"] = new_run(folder, rules={"chance": True}, seed=3, years=6, name="goals", **way)
+    live["goals"].calls.adapters = dict.fromkeys(("player", "referee"), Anybody(live["goals"], 3))
+    live["goals"].play()
     live["new"] = new_run(folder, name="new")
     return live
 
@@ -77,9 +94,49 @@ def test_the_numbers_of_every_year_come_from_the_record_alone(runs, saved, name)
     assert rows == {key: pytest.approx(values, nan_ok=True) for key, values in live.items()}
 
 
+@pytest.mark.parametrize("name", ["a", "groups", "random"])
+def test_the_registers_of_a_saved_run_are_those_of_the_live_run(runs, saved, name):
+    live, last = runs[name].world, saved[name].years[-1]
+    for reader in ("referee", *PLAYERS):
+        assert q.registers(saved[name], last, reader) == dispatch.registers(live, reader)
+    if name == "groups":
+        assert "Europe takes apart 500 nuclear weapons a year, until 2003." in q.registers(saved[name], last, "Asia")
+
+
 def test_with_no_orders_and_no_chance_a_run_is_the_trend(saved):
     trend = q.ledger(q.trend(saved["quiet"]))
     assert trend.equals(q.ledger(saved["quiet"].worlds))
+
+
+def test_a_run_from_before_the_quality_of_life_still_has_a_trend(saved):
+    run = copy.copy(saved["quiet"])
+    run.setup = copy.deepcopy(run.setup)
+    for name in ("quality", "relief"):
+        del run.setup["rules"][name]
+    assert q.ledger(q.trend(run)).equals(q.ledger(q.trend(saved["quiet"])))
+
+
+def test_the_causes_explain_each_change_in_the_share_against_a_government(saved):
+    run, causes = saved["random"], q.causes(saved["random"])
+    values = q.ledger(run.worlds).set_index(["year", "player"])["against"]
+    fell = {(event.year, event.data["player"]) for event in run.of_kind("fall")}
+    for (year, player), part in causes.groupby(["year", "player"]):
+        steady = part["cause"].isin(("inequality", "time"))
+        moved = part.loc[steady, "points"].sum() + max(-15, min(15, part.loc[~steady, "points"].sum()))
+        expected = max(0, min(100, values[year - 1, player] + moved))
+        if (year, player) in fell:
+            assert values[year, player] <= expected
+        else:
+            assert values[year, player] == pytest.approx(expected)
+    assert len(causes) and q.causes(saved["new"]).empty
+
+
+def test_the_people_of_a_region_have_their_own_events(saved):
+    run = saved["random"]
+    deaths = run.of_kind("deaths")
+    assert deaths and all(event in q.lives(run, event.year, event.data["player"]) for event in deaths)
+    texts = [event.text for year in run.years for event in q.lives(run, year, "Africa")]
+    assert texts and all("Africa" in text for text in texts)
 
 
 def test_the_map_has_100_tiles_for_each_player(saved):
@@ -92,8 +149,8 @@ def test_the_map_has_100_tiles_for_each_player(saved):
 def test_the_first_difference_of_two_runs_is_the_private_message(saved):
     first, *rest = q.differences(saved["a"], saved["c"]).itertuples()
     assert (first.year, first.step, first.actor, first.what) == (2000, "messages 2", "Africa", "chose")
-    [(nothing, message)] = q.changed_parts(first.a, first.b)
-    assert nothing == "" and "The escort must wait." in message
+    [(question, message)] = q.changed_parts(first.a, first.b)
+    assert "Who can close a port" in question and "The escort must wait." in message
     assert (rest[0].year, rest[0].step, rest[0].actor, rest[0].what) == (2000, "orders", "Europe", "saw")
     assert q.differences(saved["a"], saved["a"]).empty
 
@@ -171,6 +228,15 @@ def test_a_comparison_counts_only_the_chosen_years(saved):
     assert row["model"] == "sample" and row["valid at first"] == 1 and row["replies"] == 16 * len(run.years) + 4
 
 
+def test_a_war_inside_a_region_counts_one_time(tmp_path):
+    live = new_run(tmp_path, adapters=script({}), rules={"chance": True}, years=4)
+    live.world.rules["internal_war"]["chance"] = 10_000
+    live.play()
+    run = q.SavedRun(live.folder)
+    assert len(run.of_kind("war inside")) > len(run.players)
+    assert c.results(run, run.years)["wars inside a region"] == len(run.players)
+
+
 def test_the_values_of_four_regions_add_up(saved):
     whole = c.world(saved["a"].worlds).set_index("year")
     parts = [c.world(saved["a"].worlds, me).set_index("year") for me in PLAYERS]
@@ -209,7 +275,15 @@ def page(runs, monkeypatch, view: str, run: str, second: str | None = None) -> A
 @pytest.mark.parametrize("view", VIEWS)
 def test_every_view_opens_and_changes_nothing(runs, monkeypatch, view):
     files = {name: (run.folder / "record.db").read_bytes() for name, run in runs.items()}
-    pairs = [("a", None), ("a", "b"), ("short", "a"), ("random", "a"), ("groups", None), ("quiet", "quiet")]
+    pairs = [
+        ("a", None),
+        ("a", "b"),
+        ("short", "a"),
+        ("random", "a"),
+        ("groups", None),
+        ("quiet", "quiet"),
+        ("goals", "a"),
+    ]
     for run, second in [*pairs, ("a", "new"), ("new", None)]:
         app = page(runs, monkeypatch, view, run, second)
         for switch in app.toggle:
@@ -247,6 +321,14 @@ def test_the_colours_of_the_charts_are_clear_on_a_light_and_on_a_dark_page(runs,
     for colour in colours:
         assert 1.05 / (light(colour) + 0.05) > 2.5  # contrast with a white page
         assert (light(colour) + 0.05) / (light("#171614") + 0.05) > 3  # contrast with the dark page
+
+
+def test_two_lists_of_orders_differ_by_the_shares_of_their_kinds(saved):
+    lists = [pd.DataFrame({"kind": list(kinds)}) for kinds in ("aabb", "abab", "aaab", "cc", "")]
+    assert [c.apart(lists[0], item) for item in lists] == [0, 0, 25, 100, 100] and c.apart(lists[-1], lists[-1]) == 0
+    table = c.regions_apart(saved["random"], saved["random"], saved["random"].years)
+    assert all(table.loc[me, me] == pytest.approx(0) for me in PLAYERS)
+    assert table.loc["Europe", "Asia"] == pytest.approx(table.loc["Asia", "Europe"])
 
 
 def test_a_blind_comparison_shows_no_model(runs, monkeypatch):

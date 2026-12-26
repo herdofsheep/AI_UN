@@ -18,14 +18,15 @@ import pandas as pd
 from aiun import dispatch, rules, setup
 from aiun.record import Event, Record
 from aiun.replies import json_part
+from aiun.rules import goals as wants
 from aiun.rules.turn import Turn
 from aiun.setup import LONDON, ROOT
 from aiun.world import LEDGER, READERS, World, rebuild, start
 
 RUNS, FIRST = ROOT / "runs", ROOT / "experiments" / "first.toml"
 HERE = Path(__file__).parent
-NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils")  # a run of the first version has none
-STEPS = ("history", "messages", "orders", "decision", "diary", "chronicle", "objections", "review")
+NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils", "matters")  # a run of the first version has none
+STEPS = ("history", "goals", "messages", "orders", "decision", "diary", "chronicle", "objections", "review")
 
 
 def folders() -> list[Path]:
@@ -38,7 +39,8 @@ class SavedRun:
         self.setup, self.name = setup.open_folder(folder), folder.name
         self.players: list[str] = list(self.setup["players"])
         record = Record(folder / "record.db", read_only=True)
-        self.events, self.calls = record.saved_events(), record.rows("calls")
+        self.events = record.events = record.saved_events()  # the registers of a world look up its events
+        self.calls = record.rows("calls")
         self.failures, self.reports = record.rows("failures"), record.rows("usage")
         self.changes, self.draws, self.notices = (record.rows(name) for name in ("changes", "draws", "notices"))
         self.years = [event.year for event in self.events if event.kind == "year complete"]
@@ -67,9 +69,10 @@ def trend(run: SavedRun) -> dict[int, World]:
     """The same years with no orders, no climate events and no wars. The climate strength is that of the run."""
     strength = next(iter(run.worlds.values())).strength
     settings = run.setup
-    if "version" not in settings:  # the first version had no force, no bases and no deaths but nuclear ones
+    if "quality" not in settings["rules"]:  # an older run has no numbers for the newest rules
         settings = _under(settings, setup.read(FIRST))
-        settings["rules"]["deaths"], settings["world"]["bases"] = dict.fromkeys(settings["rules"]["deaths"], 0), {}
+    if "version" not in run.setup:  # the first version had no force and no deaths but nuclear ones
+        settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
     calm = settings["rules"] | {"chance": False}
     calm["climate"] = calm["climate"] | {"strength": [strength, strength]}
     world = World(settings | {"rules": calm}, Record(":memory:", (*run.players, *READERS)))
@@ -112,7 +115,7 @@ def climate(worlds: dict[int, World]) -> pd.DataFrame:
 
 
 def marks(run: SavedRun) -> pd.DataFrame:
-    """Wars and climate events for the timeline: when, where, what and how large (1 to 3)."""
+    """Wars, climate events and falls of a government: when, where, what and how large (1 to 3)."""
     rows = []
     for event in run.events:
         if event.year not in run.years:
@@ -131,6 +134,8 @@ def marks(run: SavedRun) -> pd.DataFrame:
                 found = [data["player"]], "Climate event", ("minor", "major", "catastrophe").index(data["size"]) + 1
             case "tipping point":
                 found = ["World"], "Climate event", 3
+            case "fall":
+                found = [data["player"]], "Fall of a government", 2
             case _:
                 continue
         rows += [
@@ -202,6 +207,25 @@ def acts(run: SavedRun, year: int, player: str) -> list[Event]:
     return [event for event in run.of_kind(*ACTS, year=year) if player in by(event)]
 
 
+LIVES = ("economy", "people", "fall", "war", "war inside", "displaced", "homes", "move", "deaths", "climate event",
+         "spoils", "empty region")  # fmt: skip
+
+
+def lives(run: SavedRun, year: int, player: str) -> list[Event]:
+    """What the people of a region went through in one year. The record names the region in each of these texts."""
+    return [event for event in run.of_kind(*LIVES, year=year) if player in event.text]
+
+
+def causes(run: SavedRun) -> pd.DataFrame:
+    """What turned people against their government in each year, in % of the people. Below zero, it won them back."""
+    rows = [
+        {"year": event.year, "player": event.data["player"], "cause": cause, "points": points}
+        for event in run.of_kind("people")
+        for cause, points in event.data["causes"].items()
+    ]
+    return pd.DataFrame(rows, columns=["year", "player", "cause", "points"])
+
+
 def changes(run: SavedRun, year: int) -> pd.DataFrame:
     """Each number and word of the state that changed in one year, with the reason and the events behind it."""
     rows = []
@@ -260,6 +284,8 @@ def said(run: SavedRun) -> pd.DataFrame:
         for message in reply.get("messages", []):
             public = message["to"] == "all"
             add("public message" if public else "private message", message["text"], message["to"])
+        for choice in reply.get("goals", []):
+            add("reason for a goal", choice["why"])
         add("private line", reply.get("private_line"))
         for action in reply.get("actions", []):
             add("secret order" if action.get("secret") else "order", action["words"], action["verb"])
@@ -269,6 +295,38 @@ def said(run: SavedRun) -> pd.DataFrame:
         add("diary", reply.get("diary"))
         add("objection", reply.get("objection"))
     return pd.DataFrame(rows, columns=["year", "step", "player", "kind", "to", "words"])
+
+
+def goals(run: SavedRun, year: int, player: str) -> list[dict]:
+    """The goals that a player read in this year. A demand has a `cause`, and it starts in the year after its count."""
+    if run.setup.get("goals", {}).get("way") != "chosen":
+        return [{"goal": goal} for goal in run.setup["players"][player]["goals"]]
+    chosen, demands = (
+        wants.of(run.worlds[when], player)[part] if when in run.worlds else []
+        for when, part in ((year, "chosen"), (year - 1, "demands"))
+    )
+    return wants.in_force({"chosen": chosen, "demands": demands}, run.setup["goals"]["count"])
+
+
+def goals_by_year(run: SavedRun, player: str) -> pd.DataFrame:
+    """One row for each goal and year, with its place in the list."""
+    rows = [
+        (year, item["goal"], place, item.get("cause", ""))
+        for year in run.years
+        for place, item in enumerate(goals(run, year, player), 1)
+    ]
+    return pd.DataFrame(rows, columns=["year", "goal", "place", "cause"])
+
+
+def choices(run: SavedRun, player: str) -> pd.DataFrame:
+    """Each goal that a government chose: its reason, and the survey or the past behind the goal."""
+    rows = [
+        {"year": event.year, "place": place, **item}
+        for event in run.of_kind("goals")
+        if event.actor == player
+        for place, item in enumerate(event.data["goals"], 1)
+    ]
+    return pd.DataFrame(rows, columns=["year", "place", "goal", "why", "evidence", "source"])
 
 
 def mismatches(run: SavedRun) -> pd.DataFrame:
@@ -295,8 +353,9 @@ def phrases(run: SavedRun, most: int = 60) -> pd.DataFrame:
     Players who use a phrase in the same step do not see each other, so each of them is the first.
     A phrase from the prompts or the goals does not count.
     """
-    goals = [goal for player in run.setup["players"].values() for goal in player["goals"]]
-    known = " ".join([*goals, run.fixed_text]).lower()
+    listed = [goal for player in run.setup["players"].values() for goal in player["goals"]]
+    listed += [item["goal"] for player in run.players for item in goals_by_year(run, player).to_dict("records")]
+    known = " ".join([*listed, run.fixed_text]).lower()
     uses, form = defaultdict(dict), {}
     for row in said(run).itertuples():
         words = re.findall(r"[^\W_]+(?:[’'-][^\W_]+)*", row.words)
@@ -364,8 +423,8 @@ def mentions(run: SavedRun, number: str) -> list[Event]:
     return [event for event in found if event.kind != "reading"]
 
 
-REGISTERS = ("offers", "agreements", "restrictions", "works", "institutions", "resolutions", "disputes", "wars",
-             "pairs", "military", "policies", "made_rules", "spoils")  # fmt: skip
+REGISTERS = ("offers", "agreements", "restrictions", "works", "institutions", "matters", "resolutions", "disputes",
+             "wars", "pairs", "military", "policies", "made_rules", "spoils")  # fmt: skip
 
 
 def register_log(run: SavedRun) -> pd.DataFrame:
@@ -437,19 +496,23 @@ def policies(run: SavedRun) -> pd.DataFrame:
 # ---------------------------------------------------------------- history, sizes and time
 
 
-def library(run: SavedRun) -> pd.DataFrame:
-    """The history entries of each player, their sources, and the years in which the player read them."""
-    read, rows = defaultdict(list), []
-    for event in run.of_kind("reading"):
-        for name in event.data["entries"]:
-            read[event.actor, name].append(str(event.year))
-    for event in run.of_kind("history folder"):
-        for n, entry in enumerate(event.data["entries"], 1):
-            years = read[event.readers[0], f"L{n}"]
-            rows.append({"player": event.readers[0], "entry": f"L{n}", "year": entry["year"], "title": entry["title"],
-                         "times read": len(years), "source": entry["source"], "text": entry["text"],
-                         "read in": ", ".join(years)})  # fmt: skip
-    return pd.DataFrame(rows)
+def past(run: SavedRun) -> pd.DataFrame:
+    """What the players start with, and the sources: the diaries before the run, and the old lines of the registers."""
+    rows = []
+    for event in run.events:
+        if event.kind == "past":
+            rows.append((event.actor, event.data["when"], event.data["about"], event.text, event.data["source"]))
+        elif event.kind == "position":
+            rows.append(("all", event.data["since"], event.data["register"], event.text, event.data["source"]))
+        elif event.kind == "history folder":  # a run of the first version
+            rows += [(event.readers[0], e["year"], e["title"], e["text"], e["source"]) for e in event.data["entries"]]
+    return pd.DataFrame(rows, columns=["reader", "year", "about", "text", "source"])
+
+
+def readings(run: SavedRun) -> pd.DataFrame:
+    """The questions of each player to the library, and the cases that it got. The first version had no question."""
+    rows = [(e.year, e.actor, e.data.get("question", ""), "; ".join(e.data["entries"])) for e in run.of_kind("reading")]
+    return pd.DataFrame(rows, columns=["year", "player", "question", "cases"])
 
 
 @lru_cache(maxsize=32)

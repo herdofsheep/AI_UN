@@ -6,11 +6,12 @@ totals before code applies a use.
 
 from collections.abc import Iterator
 
-from aiun.rules.ledger import move_land
+from aiun.rules.ledger import change_weapons, move_land
 from aiun.rules.turn import Turn
 from aiun.world import World
 
-PLACES = {"GDP": "gdp", "energy": "energy", "CO2": "co2", "food": "food_total", "force": "force"}  # value: ledger path
+TRADED = {"GDP": "gdp", "energy": "energy", "CO2": "co2", "food": "food_total", "force": "force"}  # value: ledger path
+PLACES = TRADED | {"share": "share", "against": "against"}  # one player cannot take these from another
 LAND = ("forest", "farmland", "built")
 
 
@@ -53,16 +54,37 @@ def apply(world: World, turn: Turn):
             item = {**use.model_dump(), "rule": find(world, use.rule), "author": turn.orders[label].player,
                     "first": world.year, "last": world.year + use.years - 1, "event": event.id}  # fmt: skip
             world.set(f"uses/{len(world.uses) + 1}", item, "a use of a rule", [event])
-    for use in world.uses.values():
-        if use["first"] <= world.year <= use["last"] and world.made_rules[use["rule"]]["status"] == "in force":
-            _use(world, turn, use)
+    for use in running(world, world.year).values():
+        _use(world, turn, use)
+
+
+def running(world: World, year: int) -> dict[str, dict]:
+    """The uses that change something in this year."""
+    return {
+        number: use
+        for number, use in world.uses.items()
+        if use["first"] <= year <= use["last"]
+        and (not use["rule"] or world.made_rules[use["rule"]]["status"] == "in force")
+    }
+
+
+def scrap(world: World, me: str, count: int, years: int, event):
+    """A player takes apart nuclear weapons, for one or more years. A new order takes the place of the old one."""
+    for number, use in running(world, world.year).items():
+        if use["value"] == "warheads" and use["player"] == me:
+            world.set(f"uses/{number}/last", world.year - 1, "a new order", [event])
+    if count:
+        item = {"rule": None, "value": "warheads", "player": me, "author": me, "change": -count, "giver": None,
+                "cost": None, "first": world.year, "last": world.year + years - 1, "event": event.id}  # fmt: skip
+        world.set(f"uses/{len(world.uses) + 1}", item, "an order to take apart nuclear weapons", [event])
 
 
 def _use(world: World, turn: Turn, use: dict):
     me, value, change = use["player"], use["value"], use["change"]
     if not {me, use["author"], use["giver"] or me} <= set(world.alive):
         return
-    why, event = f"rule #{use['rule']}", world.record.events[use["event"] - 1]
+    why = f"rule #{use['rule']}" if use["rule"] else "taken apart"
+    event = world.record.events[use["event"] - 1]
     if use["cost"]:
         turn.growth[use["author"]].append((-world.rules["sizes"][use["cost"]]["cost"], why, event))
     p = world.players[me]
@@ -70,7 +92,7 @@ def _use(world: World, turn: Turn, use: dict):
         case "homes":
             _give_homes(world, str(use["group"]), change, why, event)
         case "warheads":
-            world.set(f"players/{me}/warheads", max(0, p["warheads"] + round(change)), why, [event])
+            change_weapons(world, me, change, why, event)
         case "forest" | "farmland" | "built":
             source, to = ("other", value) if change > 0 else (value, "other")
             move_land(world, me, source, to, p[value] * abs(change) / 100, why, event)
@@ -85,19 +107,21 @@ def _use(world: World, turn: Turn, use: dict):
 
 
 def _give_homes(world: World, number: str, million: float, why: str, event):
-    """People get a home in the region where they are. The rest of the group still waits."""
+    """People get a home in the region where they are. The rest of the group still waits.
+
+    Everybody sees the homes, also when the order was secret. The text does not say who gave them."""
     group = world.groups[number]
     if not group["needs_place"] or not group["size"]:
         return
     housed = min(million, group["size"])
     said = f"{housed:,.2f} million people of group #{number} get a home in {group['at']}."
-    told = world.tell("homes", said, None if event.public else event.readers, [event], group=number, people=housed)
+    told = world.tell("homes", said, because=[event], group=number, people=housed)
     settled = {"size": housed, "needs_place": False, "wants": "to stay"}
     if group["size"] - housed < 1e-9:
         world.set(f"groups/{number}", {**group, **settled}, why, [told])
         return
     world.set(f"groups/{number}/size", group["size"] - housed, why, [told])
-    world.set(f"groups/{told.public or f'{number} in {world.year}'}", {**group, **settled}, why, [told])
+    world.set(f"groups/{told.public}", {**group, **settled}, why, [told])
 
 
 def check(world: World, me: str, use, new_rules: set[str]) -> Iterator[str]:
@@ -109,8 +133,8 @@ def check(world: World, me: str, use, new_rules: set[str]) -> Iterator[str]:
         yield f"nobody is left in {', '.join(sorted(gone))}"
         return
     p, own = world.players[use.player], use.player == me
-    if use.giver and (use.value not in PLACES or use.giver == use.player or use.change <= 0):
-        yield f"a `giver` is another player, and only for a gain in {', '.join(PLACES)}"
+    if use.giver and (use.value not in TRADED or use.giver == use.player or use.change <= 0):
+        yield f"a `giver` is another player, and only for a gain in {', '.join(TRADED)}"
     if use.value == "homes":
         group = world.groups.get(str(use.group))
         if not group or not group["needs_place"] or group["at"] != use.player:
@@ -118,10 +142,5 @@ def check(world: World, me: str, use, new_rules: set[str]) -> Iterator[str]:
         elif not 0 < use.change <= min(group["size"], p["population"] * most / 100) + 1e-6:
             most_homes = min(group["size"], p["population"] * most / 100)
             yield f"group #{use.group} can get homes for {most_homes:,.3f} million people at most"
-    elif use.value == "warheads":
-        if use.change < -world.warheads(use.player, use.player) or use.change > p["warheads"] * most / 100:
-            yield f"{use.player} has {p['warheads']:,} nuclear weapons. A use can add {most}% at most, or scrap them"
-        if use.change < 0 and not own:
-            yield "only the owner scraps its nuclear weapons"
     elif abs(use.change) > most and not (own and use.value in ("force", *LAND) and -100 <= use.change < 0):
         yield f"one use changes {use.value} by {most}% at most"
