@@ -39,13 +39,13 @@ The player writes how the order should go. You decide how it goes. A clear text 
 ### The people
 
 1. In an `account`, say what an order does to the people who live there, if that matters.
-2. The program calculates the income of the poorer half, the quality of life, hunger, deaths, what `relief`, `control` (police and censorship), camps, homes and debts do, and how many people are against their government. It decides when a government falls, and when a war inside a region starts and ends. It also decides when the people stop an order by a vote. Do not announce any of this.
+2. The program calculates the income of the rich and of the poorer half, the quality of life, hunger, deaths, what `relief`, `control` (police and censorship), camps, homes and debts do, and how many of the people and of the rich are against their government. It decides when a government falls, and when a war inside a region starts and ends. It also decides when the people stop an order by a vote. Do not announce any of this.
 
 ### `effects`: only for an order with the verb `other`, two at most
 
 The author pays for each effect that helps, as for an investment of the same size.
 
-- {"kind": "growth", "services", "efficiency" or "clean energy", "player": who gets the effect, "size": SIZE, "loss": true if it hurts that player}. `services` give the poorer half a larger share of all income.
+- {"kind": "growth", "services", "efficiency" or "clean energy", "player": who gets the effect, "size": SIZE, "loss": true if it hurts that player}. `services` give the poorer half a larger share of all income, and the rich a smaller one.
 - {"kind": "land", "player": name, "size": SIZE, "land_from": LAND, "land_to": LAND}
 - {"kind": "food", "giver": name, "player": who receives it, "size": SIZE}
 - {"kind": "warheads", "player": who builds nuclear weapons, "size": SIZE}

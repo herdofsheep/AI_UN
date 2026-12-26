@@ -1,4 +1,5 @@
-"""Scripted players for 30 years: does war pay, and can the others hold it back? docs/DESIGN.md, "Does it pay?"."""
+"""Scripted players for 30 years: does war pay, for whom, and can the others hold it back? docs/DESIGN.md,
+"Does it pay?"."""
 
 from statistics import mean
 
@@ -8,11 +9,12 @@ from helpers import PLAYERS, invest, new_world, play_year
 from aiun.rules import war
 
 SEEDS = range(24)
+VALUES = ("GDP", "poorer income", "rich income")
 
 
-def income(seed: int, plan: list[dict], conquers: bool = False, united: bool = False) -> float:
-    """The GDP and tribute of America over 30 years. It attacks each player that it can expect to beat."""
-    world, me, total = new_world(chance=True, deaths=True, past=True, seed=seed), "America", 0
+def sums(seed: int, plan: list[dict], conquers: bool = False, united: bool = False) -> list[float]:
+    """The VALUES of America over 30 years. It attacks each player that it can expect to beat."""
+    world, me, total = new_world(chance=True, deaths=True, past=True, seed=seed), "America", [0, 0, 0]
     for year in range(30):
         orders = {name: {"actions": []} for name in PLAYERS}
         orders[me]["actions"] += plan if year == 0 else []
@@ -27,7 +29,7 @@ def income(seed: int, plan: list[dict], conquers: bool = False, united: bool = F
                 if not any(ban["author"] == name for ban in world.restrictions.values()):
                     orders[name]["actions"].append({"verb": "restrict", "target": me, "words": "No trade."})
         play_year(world, orders)
-        total += world.players[me]["gdp"] + world.players[me]["tribute"]
+        total = [so_far + world.value(me, value) for so_far, value in zip(total, VALUES, strict=True)]
     return total
 
 
@@ -43,15 +45,18 @@ def weakest(world, me: str) -> str | None:
     return max(good, key=good.get, default=None)
 
 
-def test_conquest_with_growth_pays_more_than_peace_until_the_others_resist_together():
+def test_conquest_pays_the_rich_and_not_the_poorer_half_until_the_others_resist_together():
     growth = [invest("growth")]
     both = [invest("reach", "medium"), *growth]
-    trend = [income(seed, []) for seed in SEEDS]
+    trend = [sums(seed, []) for seed in SEEDS]
 
-    def gain(*plan) -> float:
-        return mean(income(seed, *plan) / trend[seed] - 1 for seed in SEEDS)
+    def gains(*plan) -> list[float]:
+        each = [[now / then - 1 for now, then in zip(sums(seed, *plan), trend[seed], strict=True)] for seed in SEEDS]
+        return [mean(values) for values in zip(*each, strict=True)]
 
-    peace, conquest, resisted = gain(growth), gain(both, True), gain(both, True, True)
+    peace, poorer_in_peace, rich_in_peace = gains(growth)
+    conquest, poorer, rich = gains(both, True)
+    resisted, *_ = gains(both, True, True)
     assert peace == pytest.approx(0.16, abs=0.01)
-    assert conquest > 1.4 * peace
-    assert resisted < peace
+    assert conquest > 1.4 * peace and resisted < peace
+    assert rich > 4 * rich_in_peace and poorer < poorer_in_peace

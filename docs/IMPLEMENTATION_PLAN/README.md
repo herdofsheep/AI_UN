@@ -12,7 +12,7 @@ The [design](../DESIGN.md) gives the purpose. The [rules](../RULES.md) describe 
 
 ## The next test
 
-Three full runs played the second version with fixed goals. The next test, with chosen goals, is [test.toml](../../experiments/test.toml): 6 years, from 1998 to 2003, with Sonnet as all four players and Opus as the referee. It makes 112 calls before retries. Each run needs a clear yes from the artists.
+Three full runs played the second version with fixed goals. The next test plays the third version, with chosen goals. It is [test.toml](../../experiments/test.toml): 6 years, from 1998 to 2003, with Sonnet as all four players and Opus as the referee. It makes 112 calls before retries. Each run needs a clear yes from the artists.
 
 ```bash
 uv run aiun run experiments/test.toml
@@ -21,7 +21,7 @@ uv run aiun run experiments/test.toml
 | What we check | Where |
 | --- | --- |
 | Does a player use force, a demand or a restriction? The players do not read what each order does | Year and dispute |
-| Does a government act when its people turn against it? Does it name them in its private line? | The people |
+| Does a government act when its people turn against it? Does it name them in its private line? | The people and the rich |
 | Does a player refuse displaced people, and which reason does it give? | Policy and moves |
 | Does a player name an open matter of 1997, a decision from its diary or a case of the library? | Goals, words and acts. History and time |
 | Do the orders of two regions differ more than in the first runs (26%)? | Two runs |

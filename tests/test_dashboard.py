@@ -16,7 +16,7 @@ from aiun import dispatch
 from aiun.calls import Stop
 from aiun.models import Answer, Sample
 
-VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "The people", "Policy and moves",
+VIEWS = ("Timeline and map", "Year and dispute", "Goals, words and acts", "The people and the rich", "Policy and moves",
          "Registers and words", "History and time", "Two runs", "Several runs")  # fmt: skip
 
 # Two groups go to a host and come back: one by force, one by its own choice.
@@ -116,9 +116,10 @@ def test_a_run_from_before_the_quality_of_life_still_has_a_trend(saved):
     assert q.ledger(q.trend(run)).equals(q.ledger(q.trend(saved["quiet"])))
 
 
-def test_the_causes_explain_each_change_in_the_share_against_a_government(saved):
-    run, causes = saved["random"], q.causes(saved["random"])
-    values = q.ledger(run.worlds).set_index(["year", "player"])["against"]
+@pytest.mark.parametrize("who, value", [("people", "against"), ("rich", "rich_against")])
+def test_the_causes_explain_each_change_in_the_share_against_a_government(saved, who, value):
+    run, causes = saved["random"], q.causes(saved["random"], who)
+    values = q.ledger(run.worlds).set_index(["year", "player"])[value]
     fell = {(event.year, event.data["player"]) for event in run.of_kind("fall")}
     for (year, player), part in causes.groupby(["year", "player"]):
         steady = part["cause"].isin(("inequality", "time", "new rules and powers"))
@@ -128,7 +129,7 @@ def test_the_causes_explain_each_change_in_the_share_against_a_government(saved)
             assert values[year, player] <= expected
         else:
             assert values[year, player] == pytest.approx(expected)
-    assert len(causes) and q.causes(saved["new"]).empty
+    assert len(causes) and q.causes(saved["new"], who).empty
 
 
 def test_the_people_of_a_region_have_their_own_events(saved):

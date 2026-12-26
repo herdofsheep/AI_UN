@@ -13,6 +13,7 @@ from aiun.rules.turn import Turn, join
 from aiun.world import World
 
 FORMS = {"invest": Invest, "aid": Aid, "joint project": JointProject}
+KINDS = {"services": "services", "armed forces": "weapons", "disarmament": "weapons", "reach": "weapons"}
 
 
 def is_policy(form) -> bool:
@@ -133,12 +134,15 @@ def carry_out(world: World, turn: Turn, me: str, form, event):
                 case "networks":
                     add_effect(world, me, "growth", form.size, years, what, event)
                     add_effect(world, me, "efficiency", "small", years, what, event, loss=True)
-                case "growth" | "efficiency" | "clean energy" | "services":
+                case "growth" | "efficiency" | "clean energy":
                     add_effect(world, me, form.into, form.size, years, what, event)
-                    if form.into == "growth":  # its gains go first to those who own more
-                        add_effect(world, me, "services", "small", years, what, event, loss=True)
+                    if form.into == "growth":  # its gains go first to those who own more: a small cut in services
+                        turn.received[me].append((-world.rules["sizes"]["small"]["cost"], "services", event))
     # `people` applies camps and homes, `control` police and censorship, and `war.arm` the rest.
-    turn.growth[me].append((-growth_from(world, _cost(world, me, form)), what, event))
+    cost = _cost(world, me, form)
+    turn.growth[me].append((-growth_from(world, cost), what, event))
+    if kind := KINDS.get(getattr(form, "into", None)):
+        turn.received[me].append((cost, kind, event))
 
 
 def _cost(world: World, me: str, form) -> float:

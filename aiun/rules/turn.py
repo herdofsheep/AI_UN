@@ -45,6 +45,7 @@ class Turn:
     growth: defaultdict = field(default_factory=lambda: defaultdict(list))  # costs and shocks, outside the limits
     food_lost: defaultdict = field(default_factory=lambda: defaultdict(list))
     gdp_lost: defaultdict = field(default_factory=lambda: defaultdict(float))  # %, from deaths and nuclear attacks
+    received: defaultdict = field(default_factory=lambda: defaultdict(list))  # money by its kind in `rules.receivers`
     transfers: list[tuple[str, str, float, Event]] = field(default_factory=list)  # sender, receiver, % of its food
 
     deaths: defaultdict = field(default_factory=lambda: defaultdict(list))  # (million, reason, event)

@@ -24,12 +24,13 @@ UNITS = {
     "built": "% of land",
     "other": "% of land",
     "lost_land": "% of land",
-    "tribute": "trillion US$ per year",
     "force": "billion US$",
     "reach": "share of the force",
     "deaths": "million people in this year",
     "share": "% of all income",
+    "rich_share": "% of all income",
     "against": "% of the people",
+    "rich_against": "% of the rich",
     "anger": "% of the people",
     "warming": "°C since 1997",
     "strength": "°C per 1,000 Gt of carbon",
@@ -37,8 +38,10 @@ UNITS = {
     "camp": "million people",
 }
 LAND = ("forest", "farmland", "built", "other")
-LEDGER = ("population", "GDP", "GDP per person", "poorer income", "quality", "share", "against", "energy", "CO2",
-          "food", "displaced", "camps", *LAND, "tribute", "force", "reach", "deaths")  # fmt: skip
+SIZE = {"share": 50, "rich_share": 1}  # % of the people who divide each share of all income: the poorer half, the rich
+LEDGER = ("population", "GDP", "GDP per person", "quality", "poorer income", "share", "rich income", "rich_share",
+          "against", "rich_against", "pressure", "energy", "CO2", "food", "displaced", "camps", *LAND, "force", "reach",
+          "deaths")  # fmt: skip
 # offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
 # agreements: treaties, trade agreements and ceasefires that all parties accepted.
 READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
@@ -164,17 +167,32 @@ class World:
         p = self.players[player]
         match name:
             case "GDP per person":
-                return (p["gdp"] + p.get("tribute", 0)) / p["population"] * 1e6 if p["population"] else None
-            case "poorer income":  # what each person has, if the poorer half divides its share
-                income = self.value(player, "GDP per person")
-                return income * p["share"] / 50 if income is not None and "share" in p else None
+                return p["gdp"] / p["population"] * 1e6 if p["population"] else None
+            case "poorer income":
+                return self._income(player, "share")
+            case "rich income":
+                return self._income(player, "rich_share")
+            case "pressure":
+                votes = self.votes(player)
+                return sum(vote * p[who] for who, vote in votes.items()) if votes else p.get("against")
             case "quality":
                 return self.quality(player)
             case "displaced":
                 return self.displaced(player)
             case "camps":
                 return self.in_camps(player)
-        return p.get(name.lower())  # a run of the first version has no force, reach, tribute or deaths
+        return p.get(name.lower())  # a run of the first version has no force, reach or deaths
+
+    def _income(self, player: str, share: str) -> float | None:
+        """What each person has, if these people divide their share of all income."""
+        income, part = self.value(player, "GDP per person"), self.players[player].get(share)
+        return None if income is None or part is None else income * part / SIZE[share]
+
+    def votes(self, player: str) -> dict[str, float]:
+        """How much each side counts against a government: one vote for each dollar of income. Everybody else
+        stands with the people. An older run has no rich."""
+        rich = self.players[player].get("rich_share")
+        return {} if rich is None else {"against": 1 - rich / 100, "rich_against": rich / 100}
 
     def quality(self, player: str) -> float | None:
         """The quality of life, in points. A loss weighs the same in a rich region and in a poor one. Rule 11."""
@@ -198,9 +216,10 @@ def start(world: World):
         ledger = {key: p[key] for key in ("population", "gdp", "energy", "co2", "food", "forest", "farmland", "built")}
         ledger["other"] = 100 - p["forest"] - p["farmland"] - p["built"]
         ledger["food_total"] = p["population"] * p["food"] / 1000
-        rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "tribute": 0, "deaths": 0,
+        rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "deaths": 0,
                 "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
-                "share": p["share"], "against": p["against"], "internal_war_until": 0, "internal_war": None,
+                "share": p["share"], "against": p["against"], "rich_share": p["rich_share"],
+                "rich_against": p["rich_against"], "internal_war_until": 0, "internal_war": None,
                 "anger": 0, "control": 0, "debt_until": 0,
                 "places_per_year": None}  # fmt: skip
         for key, value in {**ledger, **rest}.items():

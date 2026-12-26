@@ -1,4 +1,4 @@
-# The test of version 2: 6 years, with one model as the four players. Nobody tested the rules on a model before.
+# The test of version 3: 6 years, with one model as the four players. No model has played these rules before.
 # The players do not read what each order does. They learn it from what happens.
 base = "first.toml"
 name = "test"

@@ -4,7 +4,7 @@
 # `base` and gives only the rows that it changes. docs/RULES.md explains the rules.
 
 name = "first"
-version = 2             # of the rules. A run with no version is from the first version, and its own copy of the code plays it
+version = 3             # of the rules. A run with no version is from the first version, and its own copy of the code plays it
 seed = 1997
 start_year = 1997
 years = 3               # turn 1 gives the 1998 values. 30 turns end in 2027
@@ -34,10 +34,10 @@ chronicle_every = 5     # years
 cases = 3               # the most cases that the library gives for one question
 
 [goals]
-way = "chosen"          # "chosen": each new government chooses its goals from history/goals.toml, and the people can add demands. "fixed": the goals of [players] stay
+way = "chosen"          # "chosen": each new government chooses its goals from history/goals.toml, and the people and the rich can add demands. "fixed": the goals of [players] stay
 count = 5
-years = 5               # how often the demands of the people change
-demands = 2             # the most demands at the same time
+years = 5               # how often the demands change
+demands = { people = 2, rich = 1 }  # the most demands of each at the same time
 points = 1              # a cause of Rule 11 makes a demand from this sum of its points in these years
 share = 5               # the share of the poorer half makes one if it falls by this % of itself
 
@@ -66,6 +66,11 @@ uninvited_share = 1.0   # the share of a group that arrives when no place is on 
 
 [rules.money]           # one dollar does the same everywhere: in a policy, a gift, a debt, relief and the spoils of a war
 growth = 0.25           # points of GDP growth for each 1% of its GDP that a player pays or gets
+
+[rules.receivers]       # who gets this money, in %: the poorer half and the richest 1%. All pay by income. Others get the rest
+services = { share = 50, rich_share = 1 }  # each person gets the same
+weapons = { share = 1, rich_share = 90 }   # the money for armed forces and reach. Our choice
+spoils = { share = 1, rich_share = 90 }    # tribute and resources. Our choice
 
 [rules.projects]        # joint projects
 price = 300             # billion US$ that complete one,
@@ -104,7 +109,6 @@ warheads = 20
 growth = [-2.0, 1.5]
 energy = [-1.0, 0.5]
 carbon = [-3.0, 0.5]
-share = [-1.0, 2.0]
 
 [rules.climate]
 strength = [1.0, 2.3]   # °C per 1,000 Gt of carbon. Drawn once per run
@@ -163,7 +167,7 @@ sent_most = 3.0
 left = 0.5              # the share of the force it used that a loser keeps
 
 [rules.spoils]          # the people of the loser who are against their government pay no tribute and no resources
-tribute = 30            # % of the GDP of the loser, per year
+tribute = 10            # % of the GDP of the loser, per year. The winner gets the same money
 resources = 2.4         # % of the GDP of the loser, per year. The winner gets the same money
 territory = 5           # % of the loser, one time
 revolt = 0.5            # the chance that a new war inside the region ends the spoils
@@ -253,8 +257,12 @@ victory = -5
 defeat = 10
 occupied = 5            # while others hold spoils from the region
 most = 15               # the largest change of one year
-fall = 4                # % chance that the government falls, for each point above 50
+fall = 4                # % chance that the government falls, for each point of the pressure on it above 50
 work_years = 5          # after which newcomers with a place make their share of the GDP
+
+[rules.rich]            # the richest 1%. A loss and a gain count for them as in `quality`, and `pace` and `most` as in `people`
+normal = 30             # % of them who are against the government in a normal year. Our choice
+growth = 3.4            # % per year that they want their income to grow: the real interest of a safe American bond in 1997
 
 # ---------------------------------------------------------------- the world in 1997
 
@@ -289,7 +297,9 @@ force = 203             # military spending, billion US$
 reach = 0.40            # the share of its force that it can use in another region, with no bases. Our reading of 1997
 warheads = 16100
 share = 15.6            # % of all income that the poorer half gets
+rich_share = 12.4       # % of all income that the richest 1% get
 against = 27            # % of the people who are against their government. Our choice: the rule holds still here
+rich_against = 27       # % of the richest 1% who are against it. Our choice: the rule holds still here
 goals = [               # with `way = "fixed"`, or when a government gives no valid choice
   "Keep the economy growing",
   "Give people more say in decisions",
@@ -305,6 +315,7 @@ energy = -2.13          # energy per GDP
 carbon = -0.90          # CO2 per energy
 food = -0.08            # food per person
 share = -1.71           # share of the poorer half
+rich_share = 2.14       # share of the richest 1%
 
 [players.Asia]
 population = 3592
@@ -321,7 +332,9 @@ force = 157
 reach = 0.20
 warheads = 300
 share = 12.2
+rich_share = 20.2
 against = 22
+rich_against = 29
 goals = [               # with `way = "fixed"`, or when a government gives no valid choice
   "Put economic growth first",
   "Keep order and stability",
@@ -337,6 +350,7 @@ energy = -0.10
 carbon = -0.08
 food = 0.66
 share = -0.65
+rich_share = 0.14
 
 [players.Africa]
 population = 770
@@ -353,7 +367,9 @@ force = 13
 reach = 0.05
 warheads = 0
 share = 7.9
+rich_share = 22.1
 against = 44
+rich_against = 54
 goals = [               # with `way = "fixed"`, or when a government gives no valid choice
   "Put growth and jobs first, also before the environment",
   "End poverty",
@@ -369,6 +385,7 @@ energy = -0.17
 carbon = 0.51
 food = 0.54
 share = 0.3
+rich_share = 0.22
 
 [players.America]
 population = 802
@@ -385,7 +402,9 @@ force = 330
 reach = 0.50            # 0.70 with its bases in Europe and in Asia, from history/positions.toml
 warheads = 10900
 share = 10.4
+rich_share = 19.6
 against = 36
+rich_against = 40
 goals = [               # with `way = "fixed"`, or when a government gives no valid choice
   "Keep the economy growing",
   "Give people more say in decisions",
@@ -401,3 +420,4 @@ energy = -0.86
 carbon = 0.03
 food = 0.35
 share = -0.79
+rich_share = 0.57

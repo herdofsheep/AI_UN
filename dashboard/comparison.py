@@ -23,6 +23,7 @@ WORLD = {  # a value of one region or of the four together: its title and its fo
     "food": ("Food (kcal per person per day)", ",.0f"),
     "displaced": ("People with no place (million)", ",.1f"),
     "poorer income": ("Income per person of the poorer half (constant US$)", ",.0f"),
+    "rich income": ("Income per person of the richest 1% (constant US$)", ",.0f"),
     "against": ("People who are against their government (%)", ",.0f"),
     "population": ("Population (million)", ",.0f"),
     "GDP": ("GDP (trillion constant US$)", ",.1f"),
@@ -227,7 +228,7 @@ def world(worlds: dict[int, World], region: str = ALL) -> pd.DataFrame:
         parts = pd.DataFrame({name: state.value(me, name) for name in WORLD if name != "warming"} for me in regions)
         people, total = parts["population"], parts[["population", "GDP", "energy", "displaced"]].sum()
         person = {"GDP per person": total["GDP"] / total["population"] * 1e6}
-        for name in ("food", "poorer income", "against"):  # a run of the first version has only the food
+        for name in ("food", "poorer income", "rich income", "against"):  # the first version has only the food
             person[name] = (parts[name] * people).sum() / total["population"] if parts[name].notna().any() else None
         rows.append({"year": year, **total, **person, **climate.loc[year]})
     return pd.DataFrame(rows)

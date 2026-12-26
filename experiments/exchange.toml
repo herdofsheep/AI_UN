@@ -19,7 +19,9 @@ force = 13
 reach = 0.05
 warheads = 0
 share = 7.9
+rich_share = 22.1
 against = 44
+rich_against = 54
 
 [players.Europe.rates]
 population = 2.66
@@ -28,6 +30,7 @@ energy = -0.17
 carbon = 0.51
 food = 0.54
 share = 0.3
+rich_share = 0.22
 
 [players.Africa]      # the numbers of Europe in first.toml
 population = 730
@@ -44,7 +47,9 @@ force = 203
 reach = 0.4
 warheads = 16100
 share = 15.6
+rich_share = 12.4
 against = 27
+rich_against = 27
 
 [players.Africa.rates]
 population = 0.2
@@ -53,6 +58,7 @@ energy = -2.13
 carbon = -0.9
 food = -0.08
 share = -1.71
+rich_share = 2.14
 
 [world]               # the debts change places too
 debts = [

@@ -21,7 +21,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent.parent
-VERSION = 2  # of the rules. A run file names it, and a run folder of another version uses its own copy of the code
+VERSION = 3  # of the rules. A run file names it, and a run folder of another version uses its own copy of the code
 LONDON = ZoneInfo("Europe/London")
 
 

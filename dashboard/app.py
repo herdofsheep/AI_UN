@@ -23,8 +23,11 @@ LINES = ("#257de0", "#f47230", "#00b894", "#8f5bd6", "#d28f00")
 RUNS = {"This run": ("━━", "#257de0"), "Second run": ("━━", "#f47230"), "1997 trend": ("╍╍", GRAY)}
 MARKS = {"War between players": ("■", "#257de0"), "War inside a region": ("▲", "#f47230"),
          "Climate event": ("●", "#00b894"), "Fall of a government": ("◆", "#8f5bd6")}  # fmt: skip
-WAYS = {"More people against their government": ("■", "#f47230"), "Fewer": ("■", "#257de0")}
-WANTS = {"The government chose it": ("■", "#257de0"), "The people demand it": ("■", "#f47230")}
+WAYS = {"More of them against their government": ("■", "#f47230"), "Fewer": ("■", "#257de0")}
+PEOPLE, RICH = "#f47230", "#00b894"
+WANTS = {"The government chose it": ("■", "#257de0"), "The people demand it": ("■", PEOPLE),
+         "The rich demand it": ("■", RICH)}  # fmt: skip
+AGAINST = {"People": ("━━", PEOPLE), "Rich": ("━━", RICH), "Both, by income": ("╍╍", GRAY)}
 WORDS = {"Public messages": ["public message"], "Private messages": ["private message"],
          "Private line": ["private line"], "Orders": ["order", "secret order"], "Answers and votes": ["answer"],
          "Diary": ["diary"], "Objection to the chronicle": ["objection"]}  # fmt: skip
@@ -95,7 +98,7 @@ def scale(signs: dict[str, tuple[str, str]], names: list[str] | None = None) -> 
 def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, height: int = 190) -> alt.LayerChart:
     """One line for each column beside `year`. The pointer shows all values of a year."""
     names = [name for name in signs if name in rows]
-    dash = alt.Scale(domain=names, range=[[6, 4] if name == "1997 trend" else [1, 0] for name in names])
+    dash = alt.Scale(domain=names, range=[[6, 4] if signs[name][0] == "╍╍" else [1, 0] for name in names])
     years, short = alt.Scale(zero=False, nice=False), form.replace("f", "~f")
     x = alt.X("year:Q", title=None, scale=years, axis=alt.Axis(format="d", grid=False, tickCount=4, tickMinStep=1))
     step = 10 ** -int(form[form.index(".") + 1])  # no two labels of the axis are the same
@@ -132,15 +135,21 @@ def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, he
 # ---------------------------------------------------------------- views
 
 
-def _over_time(run: q.SavedRun, other: q.SavedRun | None, measure: str) -> dict:
-    """One chart for each player, with the lines of the runs and of the trend. It gives the worlds behind the lines."""
+def _over_time(run: q.SavedRun, other: q.SavedRun | None, *measures: str) -> dict:
+    """One chart for each measure and player, with the lines of the runs and of the trend. It gives the worlds
+    behind the lines."""
     worlds = {"This run": run.worlds} | ({"Second run": other.worlds} if other else {}) | {"1997 trend": q.trend(run)}
     legend(st, {name: RUNS[name] for name in worlds})
-    ledgers = {name: q.ledger(item).set_index(["player", "year"])[measure] for name, item in worlds.items()}
-    values = pd.DataFrame(ledgers).reset_index()
-    for player, place in zip(run.players, st.columns(len(run.players)), strict=True):
-        rows = values[values["player"] == player]
-        place.altair_chart(line_chart(rows, player, ROWS[measure][1]), width="stretch")
+    ledgers = {name: q.ledger(item).set_index(["player", "year"]) for name, item in worlds.items()}
+    for measure in measures:
+        values = pd.DataFrame({name: rows[measure] for name, rows in ledgers.items()}).reset_index()
+        if len(measures) > 1 and values["This run"].isna().all():  # an older run does not have every measure
+            continue
+        if len(measures) > 1:
+            st.markdown(f"**{ROWS[measure][0]}**")
+        for player, place in zip(run.players, st.columns(len(run.players)), strict=True):
+            rows = values[values["player"] == player]
+            place.altair_chart(line_chart(rows, player, ROWS[measure][1]), width="stretch")
     return worlds
 
 
@@ -286,7 +295,8 @@ def year_and_dispute(run: q.SavedRun, other: q.SavedRun | None):
 
 def goals(place, run: q.SavedRun, year: int, player: str):
     lines = "\n".join(
-        f"{n}. {item['goal']}" + (f" (the people demand it, because of {item['cause']})" if "cause" in item else "")
+        f"{n}. {item['goal']}"
+        + (f" (the {item.get('by', 'people')} demand it, because of {item['cause']})" if "cause" in item else "")
         for n, item in enumerate(q.goals(run, year, player), 1)
     )
     place.info(f"**The goals of {player} in {year}**\n\n{lines}")
@@ -294,7 +304,7 @@ def goals(place, run: q.SavedRun, year: int, player: str):
 
 def _goal_chart(rows: pd.DataFrame, years: list[int]) -> alt.LayerChart:
     """One cell for each goal and year, with its place in the list."""
-    rows = rows.assign(who=(rows["cause"] != "").map({True: "The people demand it", False: "The government chose it"}))
+    rows = rows.assign(who=rows["by"].map(dict(zip(("", "people", "rich"), WANTS, strict=True))))
     cell = alt.Chart(rows).encode(
         x=alt.X("year:O", title=None, scale=alt.Scale(domain=years), axis=alt.Axis(orient="top", labelAngle=0)),
         y=alt.Y("goal:N", title=None, sort=[*dict.fromkeys(rows["goal"])],
@@ -342,20 +352,28 @@ def goals_and_acts(run: q.SavedRun, other: q.SavedRun | None):
 
 
 def the_people(run: q.SavedRun, other: q.SavedRun | None):
-    """Who is against each government, why, and what the people went through."""
-    causes = q.causes(run)
-    if causes.empty:
+    """The life of the people beside the income of the rich, who is against each government, and why."""
+    causes = {who: rows for who in ("people", "rich") if not (rows := q.causes(run, who)).empty}
+    if not causes:
         st.info("The rules of this run had no people who turn against their government.")
         return
-    st.caption("A program moves these numbers with the rules. No model speaks for the people.")
-    st.markdown(f"**{ROWS['against'][0]}**")
-    _over_time(run, other, "against")
+    st.caption("A program moves these numbers with the rules. No model speaks for the people or for the rich. "
+               "The rich are the richest 1%.")  # fmt: skip
+    _over_time(run, other, "quality", "rich income", "pressure")
     player = st.segmented_control("Region", run.players, default=run.players[0]) or run.players[0]
-    st.subheader(f"What moved the people of {player}")
-    legend(st, WAYS)
-    st.altair_chart(_causes(causes[causes["player"] == player], run.years), width="stretch")
-    st.caption("1 point is 1% of the people. All causes of a year together count for a limited number of points. "
-               "Inequality and time come on top of them.")  # fmt: skip
+    if "rich" in causes:
+        st.subheader(f"Who is against the government of {player}")
+        st.caption("In %. Above 50% by income, a government can fall. Each dollar of income counts the same.")
+        legend(st, AGAINST)
+        rows = q.ledger(run.worlds).query("player == @player")
+        names = dict(zip(("against", "rich_against", "pressure"), AGAINST, strict=True))
+        st.altair_chart(line_chart(rows.rename(columns=names), "", ".0f", AGAINST), width="stretch")
+    for who, rows in causes.items():
+        st.subheader(f"What moved the {who} of {player}")
+        legend(st, WAYS)
+        st.altair_chart(_causes(rows[rows["player"] == player], run.years), width="stretch")
+    st.caption("1 point is 1% of the people or of the rich. All causes of a year together count for a limited number "
+               "of points. Inequality and time come on top of them.")  # fmt: skip
     st.subheader("What the government did, and what its people went through")
     for year in pick_years(run):
         with st.container(border=True):
@@ -363,7 +381,7 @@ def the_people(run: q.SavedRun, other: q.SavedRun | None):
             left, right = st.columns(2)
             left.markdown("**The government**")
             write_events(left, q.acts(run, year, player))
-            right.markdown("**The people**")
+            right.markdown("**The people and the rich**")
             write_events(right, q.lives(run, year, player))
 
 
@@ -676,7 +694,7 @@ VIEWS = {
     "Timeline and map": timeline,
     "Year and dispute": year_and_dispute,
     "Goals, words and acts": goals_and_acts,
-    "The people": the_people,
+    "The people and the rich": the_people,
     "Policy and moves": policy_and_moves,
     "Registers and words": registers_and_words,
     "History and time": history_and_time,

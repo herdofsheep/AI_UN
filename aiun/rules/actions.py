@@ -146,6 +146,8 @@ def _apply_effect(world: World, turn: Turn, me: str, effect, event, part: float)
             made.scrap(world, player, effect.scrapped, effect.years, event)
         case "warheads":
             change_weapons(world, player, round(size["warheads"] * part), what, event)
-        case "growth" | "efficiency" | "clean energy" | "services":
+        case "services":
+            turn.received[player].append((size["cost"] * part * (-1 if effect.loss else 1), "services", event))
+        case "growth" | "efficiency" | "clean energy":
             years = world.rules["effect_years"]
             add_effect(world, player, effect.kind, effect.size, years, what, event, effect.loss, part)

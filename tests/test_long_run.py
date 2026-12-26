@@ -46,7 +46,8 @@ def test_the_land_is_always_100_percent_and_no_number_is_below_zero(run):
             assert isclose(sum(p[land] for land in LAND), 100, abs_tol=1e-9)
             assert all(p[key] >= -1e-12 for key in (*LAND, "population", "gdp", "energy", "co2", "warheads"))
             assert p["lost_land"] <= p["other"] + 1e-9
-            assert 0 < p["share"] < 50 and 0 <= p["against"] <= 100
+            assert 0 < p["share"] < 50 and 0 < p["rich_share"] < 100 - p["share"]
+            assert 0 <= p["against"] <= 100 and 0 <= p["rich_against"] <= 100
             if p["population"]:
                 assert 0 <= p["food"] <= run.world.rules["food"]["most"]
             else:
@@ -86,7 +87,7 @@ def test_the_script_exercises_all_verbs_and_the_expected_events(run):
         "agreement", "answer", "breach", "clash", "climate event", "declaration", "delivery", "displaced", "entry",
         "leaving", "move", "offer", "policy", "promise", "request", "resolution", "restriction lifted", "vote", "war",
         "war inside", "withdrawal", "work", "chronicle", "objection", "mismatch", "absent", "reading", "deaths",
-        "policy ended", "rule", "spoils", "past", "position", "people", "economy", "fall", "goals", "demands",
+        "policy ended", "rule", "spoils", "past", "position", "people", "rich", "economy", "fall", "goals", "demands",
         "debt", "homes", "camps",
     }  # fmt: skip
     assert expected <= kinds

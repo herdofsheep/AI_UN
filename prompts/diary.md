@@ -2,7 +2,7 @@
 
 {{so_far}}
 
-{{library}}### The people at the end of {{year}}
+{{library}}### The people and the rich at the end of {{year}}
 
 {{people}}
 

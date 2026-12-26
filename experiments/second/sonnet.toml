@@ -1,4 +1,5 @@
-# The second comparison: the rules of version 2, a past for each player, and players who discover the rules.
+# The second comparison: a past for each player, and players who discover the rules.
+# Its runs of 24 December 2026 played version 2 of the rules. A new run from this file plays the version of first.toml.
 # Four Sonnet players from 1998 to 2026. The other files in this folder change only the models of the players.
 base = "../test.toml"
 name = "sonnet-2"

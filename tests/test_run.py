@@ -510,7 +510,7 @@ def test_a_run_of_another_version_uses_the_code_in_its_own_folder(tmp_path):
 
 
 def test_a_run_file_needs_the_version_of_this_program(tmp_path):
-    old = FIRST.read_text().replace("version = 2", "version = 1")
+    old = FIRST.read_text().replace(f"version = {setup.VERSION}", "version = 1")
     (tmp_path / "old.toml").write_text(old)
-    with pytest.raises(ValueError, match="version 2"):
+    with pytest.raises(ValueError, match=f"version {setup.VERSION}"):
         setup.read(tmp_path / "old.toml")

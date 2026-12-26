@@ -13,5 +13,5 @@ actions = [
 
 [sample."2002 review referee"]
 mismatches = [
-  { player = "Africa", statement = 32, private_line = 37, why = "The public message does not say that escorts cannot enter." },
+  { player = "Africa", statement = 40, private_line = 45, why = "The public message does not say that escorts cannot enter." },
 ]

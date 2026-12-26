@@ -33,13 +33,13 @@ def chance(attack: float, defence: float) -> float:
 
 
 def arm(world: World):
-    """Force moves to the level of spending, and reach grows or falls. GDP here includes tribute."""
+    """Force moves to the level of spending, and reach grows or falls."""
     rule = world.rules["force"]
     for name in world.alive:
         p, first = world.players[name], world.setup["players"][name]
         extra = policies.size_of(world, name, "armed forces", "spending")
         extra -= policies.size_of(world, name, "disarmament", "spending")
-        spending = first["force"] * max(0, p["gdp"] + p["tribute"]) / first["gdp"] * (1 + extra / 100)
+        spending = first["force"] * p["gdp"] / first["gdp"] * (1 + extra / 100)
         world.set(f"players/{name}/force", p["force"] + (spending - p["force"]) * rule["pace"], "military spending")
         more = policies.size_of(world, name, "reach", "reach")
         least = min(p["reach"], first["reach"] * rule["reach_least"])
@@ -316,25 +316,13 @@ def _willing(world: World, loser: str) -> float:
 
 
 def collect(world: World, turn: Turn):
-    """What the resources give this year. `pay_tribute` follows when the GDP of the year is known."""
+    """What the losers pay this year. The same money costs a loser growth and brings it to the winners."""
     for number, item in world.spoils.items():
-        if item["aim"] == "resources" and item["status"] == "held":
-            event, loser = world.record.public[int(number)], item["loser"]
-            paid = world.rules["spoils"]["resources"] * _willing(world, loser)
-            turn.growth[loser].append((-growth_from(world, paid), f"resources of #{number}", event))
+        if item["aim"] in ("tribute", "resources") and item["status"] == "held":
+            event, loser, why = world.record.public[int(number)], item["loser"], f"{item['aim']} of #{number}"
+            paid = world.rules["spoils"][item["aim"]] * _willing(world, loser)
+            turn.growth[loser].append((-growth_from(world, paid), why, event))
             for name, share in item["shares"].items():
-                gain = growth_from(world, for_other(world, paid * share, loser, name))
-                turn.growth[name].append((gain, f"resources of #{number}", event))
-
-
-def pay_tribute(world: World):
-    balance = dict.fromkeys(world.players, 0)
-    for item in world.spoils.values():
-        if item["aim"] == "tribute" and item["status"] == "held":
-            loser = item["loser"]
-            paid = world.players[loser]["gdp"] * world.rules["spoils"]["tribute"] / 100 * _willing(world, loser)
-            for name, share in item["shares"].items():
-                balance[name] += paid * share
-                balance[loser] -= paid * share
-    for name, amount in balance.items():
-        world.set(f"players/{name}/tribute", amount, "the tribute of this year")
+                gain = for_other(world, paid * share, loser, name)
+                turn.growth[name].append((growth_from(world, gain), why, event))
+                turn.received[name].append((gain, "spoils", event))

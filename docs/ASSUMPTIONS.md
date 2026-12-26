@@ -23,10 +23,10 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | 1 | A whole continent acts as one government with one will (A1) | Most politics happens inside our regions, and we do not see it |
 | 2 | The trend of 1987 to 1997 goes on for ever (B1) | The quiet world that we compare each run with is wrong |
 | 3 | A policy always works, and it works the same in every region (C1, C2) | Governments look more able than they are |
-| 4 | War pays for a strong region, and only angry people make it pay less (F7, F8) | We push the strongest player towards war |
+| 4 | War pays the rich of the winner, and all others pay for it (F7, L6) | We push strong governments towards war |
 | 5 | Force is money (F1) | A poor region can defend itself better than we think |
-| 6 | Inequality decides how angry people are in a normal year (H4) | Peace at home depends on something that no player can see |
-| 7 | One number holds the feelings of all people, and every government knows it exactly (H1, H3) | No government can be wrong about its own people |
+| 6 | Each dollar of income has one vote, and inequality decides how angry people are in a normal year (L3, H4) | Our governments serve their rich too much, or too little |
+| 7 | One number holds the feelings of all people and one those of all the rich, and every government knows both exactly (H1, H3) | No government can be wrong about its own people |
 | 8 | The weather hits each region equally hard (E5) | The rich regions pay too much for warming, and the poor regions too little |
 | 9 | A model can say when a good intention has a bad result (J3) | Our world has less unintended harm than the real one |
 | 10 | The model can forget what happened after 1997 (K3) | The players repeat the real history |
@@ -56,7 +56,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | B6 | Oil, gas and metals never run out and have no price. Energy is never short | Side effect | Rule 1 |
 | B7 | Energy use follows the economy, and CO2 follows energy | Evidence | Rule 1 |
 | B8 | New technology comes only through the trend and through policies. No invention surprises anybody | Simple | Rule 1 |
-| B9 | Growth goes first to the richer half | Evidence | Rule 11 |
+| B9 | Growth goes first to those who own more | Evidence | Rules 2 and 11 |
 | B10 | Births follow the trend. Wealth, war and hunger do not change them | Simple | Rules 1 and 10 |
 | B11 | A region never makes up for a bad year. The loss stays for ever | Side effect | Rule 1 |
 
@@ -68,7 +68,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | C2 | The same policy costs each region the same share of its economy, and it changes the same rate by the same points | Choice | Rule 2 |
 | C3 | An effect fades after five years if nobody pays for it any more | Choice | Rule 2 |
 | C4 | A government can spend only a small part of its economy on new policies | Choice | Rule 2 |
-| C5 | Schools, health care and pensions make incomes more equal. They give no growth, and they save no lives | Simple | Rule 3 |
+| C5 | Schools, health care and pensions make incomes more equal, because each person gets the same. They give no growth, and they save no lives | Simple | Rule 2 |
 | C6 | Roads, ports and cables bring growth, and they also raise energy use | Choice | Rule 3 |
 | C7 | A government can help its people in a bad year, but only with debt. The help never takes away all the anger | Choice | Rule 11 |
 | C8 | Help does more in a rich region, because food and homes cost the same everywhere | Choice | Rule 11 |
@@ -87,7 +87,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | D8 | Each region has one vote. The 3.6 billion people of Asia count as much as the 770 million of Africa | Choice | Rule 3 |
 | D9 | A resolution compels nobody | Choice | Rule 3 |
 | D10 | In 1997, only Africa has a debt to another player. It owes 60% to Europe and 40% to America | Choice. The sum is data | Rule 12 |
-| D11 | What a debtor pays comes back to the lender as growth. A dollar does the same to growth everywhere, but tribute only counts as income | Choice | Rules 2 and 12 |
+| D11 | What a debtor pays comes back to the lender as growth. A dollar does the same to growth everywhere | Choice | Rules 2 and 12 |
 | D12 | A default costs credit for five years, and nobody uses force to get the money | Choice | Rule 12 |
 
 ## E. Climate and land
@@ -113,7 +113,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | F4 | War starts only by an order. No war starts by accident, by a mistake or by one angry general | Choice | Rule 6 |
 | F5 | An ally helps only if it gives an order. A treaty sends no soldiers | Choice | Rule 6 |
 | F6 | A war between players happens in one region only. The attacker loses soldiers and money, and no homes or fields | Simple | Rule 6 |
-| F7 | A victory is profitable: tribute, resources, land or control of a policy. In our tests it pays for America, and only together with growth at home | Choice. Historians disagree | [Design](DESIGN.md#war-can-pay) |
+| F7 | A victory is profitable: tribute, resources, land or control of a policy. In our tests it pays the rich of America, Europe and Asia. The poorer half of the winner loses | Choice. Historians disagree | [Design](DESIGN.md#war-can-pay) |
 | F8 | People who are against their government do not work for a winner. So an angry region brings less. Soldiers who hold a region cost nothing | Choice | Rule 6 |
 | F9 | Nobody wins a war in its first year | Choice, so that others can help | Rule 6 |
 | F10 | A war does the same damage to the region where it happens, if the armies are small or large | Side effect | Rule 6 |
@@ -147,8 +147,8 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 
 | No. | We assume that | Kind | Where |
 | --- | --- | --- | --- |
-| H1 | One number holds what all people think: the share that is against the government | Simple | Rule 11 |
-| H2 | The income of the poorer half counts. A loss of the richer half makes nobody angry | Choice | Rule 11 |
+| H1 | One number holds what all people think: the share that is against the government. The rich have their own number (part L) | Simple | Rule 11 |
+| H2 | The life of the people follows the income of the poorer half. The 49% between them and the rich have no income of their own in the rules | Choice | Rule 11 |
 | H3 | People show what they feel, and every government knows it | Simple | Rule 11 |
 | H4 | Inequality sets the anger of a normal year | Choice | Rule 11 |
 | H5 | People compare their life with their own last year. They do not compare it with other regions or with a promise | Choice, from a game | Rule 11 |
@@ -158,7 +158,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | H9 | Newcomers always make people angry at first. After some years, they work and make the region richer | Evidence. Studies disagree about wages | Rule 11 |
 | H10 | A new war brings people behind their government. A long or a lost war turns them away | Evidence | Rule 11 |
 | H11 | The rules make no difference between a democracy and a dictatorship. There are no elections | Simple | Rule 11 |
-| H12 | A government can fall only if more than half of the people are against it | Choice | Rule 11 |
+| H12 | A government can fall only if the people and the rich who are against it have more than half of all income (L3) | Choice | Rule 11 |
 | H13 | A fall is peaceful, and nobody dies. After strong control, it starts a war inside the region | Choice | Rules 11 and 14 |
 | H14 | The next government has the same character and the same memory, because it is the same model | Choice | [Design](DESIGN.md#a-player-is-a-government) |
 | H15 | Anger makes a war inside a region more likely, and control makes it less likely. The armed forces do not matter | Choice | Rules 6 and 14 |
@@ -174,7 +174,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | --- | --- | --- | --- |
 | I1 | A survey in a few countries says what a continent wants. For Africa, these are only Nigeria and South Africa | Data, but thin | [Design](DESIGN.md#goals) |
 | I2 | A government wants five things, in a fixed order, until it falls | Choice | Design |
-| I3 | People demand something only after they suffered. They never demand it out of hope | Choice | Design |
+| I3 | The people and the rich demand something only because of what already happened to them. They never demand it out of hope | Choice | Design |
 | I4 | A demand becomes a goal of the government. The government can still ignore it | Choice | Design |
 
 ## J. Chance and the referee
@@ -200,8 +200,30 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | K6 | Governments speak English to each other, in short messages | Simple | Design |
 | K7 | One model can write the common history fairly for all | Choice | Design |
 
+## L. The rich and the people
+
+| No. | We assume that | Kind | Where |
+| --- | --- | --- | --- |
+| L1 | The rich are the richest 1% in every region, and they all want the same. Nobody rises into this group or falls out of it | Simple | Rule 11 |
+| L2 | The rich want one thing: an income that grows by 3.4% per year. War, hunger, freedom and fear do not move them. They do not give a part of their money to prevent an uprising | Simple. The number is data for one bond | Rule 11 |
+| L3 | A government listens to money. Each dollar of income has one vote | Choice. The direction has evidence for the United States, and it is disputed | Rule 11 |
+| L4 | The 49% between the rich and the poorer half stand with the people. They never stand with the rich | Choice | Rule 11 |
+| L5 | One rule holds for every government. Some serve their rich more than others only because their region is more unequal | Simple | Rule 11 |
+| L6 | The rich get 90% of the money for weapons and of the money from a victory. No soldier, worker or widow gets a larger part | Choice. Hobson, and Davis and Huttenback give the direction | Rule 2 |
+| L7 | Everybody pays for a government and for a war by income. There is no tax on the rich, and nobody hides money or takes it away | Simple | Rule 2 |
+| L8 | A war never makes a region more equal. In the real world, large wars also led to higher taxes on the rich | Simple | Rule 11 |
+| L9 | What the rich gain does not come back to the others as work or wages | Simple | Rule 2 |
+| L10 | The rich can bring down a government. They need no army, no strike of their capital and no help from another region | Choice | Rule 11 |
+| L11 | The rich of one region own nothing in another region, and they do not care who governs there | Simple | See “Open” |
+| L12 | When the others resist a conqueror together, its people lose, and its rich still gain. So resistance stops a war less than we planned | **Side effect** | [Design](DESIGN.md#does-it-pay) |
+| L13 | A government that pays for services is safer than one that does nothing. In a test in which nobody votes for the middle, services do not make it safer | **Side effect** of L4 | Rule 11 |
+
 **Where our ideas come from.** Most of our sources are Western: the World Bank, the UN Charter, American opinion polls and English texts. Some rules come from strategy games, such as Civilization and Victoria 3. These games also hold beliefs about growth, war and power.
 
 ## Open
 
-**The profit of war (F7).** War pays for the strongest region only. The artists want war to be a real choice for each region, with a mechanism that fits the 1990s. The program does not have one yet.
+1. **The profit of war (F7, L6).** War now pays the rich of three regions, and Africa can win almost no war. We do not know if a model acts for its rich. No model has played with this rule yet.
+2. **Governments for the people (L5, L11, L13).** Other countries often fought governments that served their people first. In our world this does not happen, so such a government has little to fear. The artists left two mechanisms out for now:
+   - **Secret money** for the opponents of another government. One study looks at secret decisions of the United States to bring down governments. The shares of companies that had lost property there [rose by 9% in four days](https://www.nber.org/papers/w16952), before the public knew. Such acts often fail: of 64 secret attempts of the United States in the Cold War, [more than 60% did](https://warontherocks.com/2019/08/covert-wars-to-what-end/), and 44 supported authoritarian forces.
+   - **Foreign owners.** The rich of one region can own the mines and oil fields of another one.
+3. **Spoils that help only later (F7).** A victory brings money from its first year. New land for growth in the far future has no rule.

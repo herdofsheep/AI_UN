@@ -1,13 +1,12 @@
 """Population, land, food, GDP and who gets it, energy and CO2. RULES.md, Rules 1 and 8."""
 
 from aiun.rules.turn import Turn
-from aiun.world import World
+from aiun.world import SIZE, World
 
 GOALS = {  # goal: rate, sign
     "growth": ("growth", 1),
     "efficiency": ("energy", -1),
     "clean energy": ("carbon", -1),
-    "services": ("share", 1),
 }
 
 
@@ -153,8 +152,7 @@ def close(world: World, turn: Turn):
             parts += [f"deaths and attacks −{turn.gdp_lost[name]:.2g}% of GDP"] * (turn.gdp_lost[name] > 0)
             reason, events = "growth: " + ", ".join(parts), [event for _, _, event in turn.growth[name] if event]
             energy, co2 = energy_and_co2(world, name, gdp)
-            share = p["share"] * (1 + (rate["share"] + change_in_rate(world, name, "share")) / 100)
-            world.set(f"players/{name}/share", share, "trend, services and growth")
+            divide_income(world, turn, name)
         else:
             gdp = energy = co2 = 0
             reason, events = "no people", []
@@ -165,6 +163,18 @@ def close(world: World, turn: Turn):
             world.tell("economy", _in_words(world, turn, name), [name])
         total += co2
     world.set("warming", world.warming + world.strength * total * 12 / 44 / 1000, "world CO2 of this year")
+
+
+def divide_income(world: World, turn: Turn, name: str):
+    """The shares of the rich and of the poorer half: the trend, and who gets the money of the year.
+
+    Everybody pays by income, and that changes no share. The rules say who gets each kind of money."""
+    receivers, events = world.rules["receivers"], [event for _, _, event in turn.received[name]]
+    for who in SIZE:
+        share = world.players[name][who] * (1 + rates(world, name)[who] / 100)
+        for percent, kind, _ in turn.received[name]:
+            share += growth_from(world, percent) * (receivers[kind][who] - share) / 100
+        world.set(f"players/{name}/{who}", share, "trend, and who gets the money", events)
 
 
 def _in_words(world: World, turn: Turn, me: str) -> str:

@@ -1,6 +1,6 @@
 The AI UN project.
 
-Four AI players act as the governments of Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and what the people think of each government, and it saves every word. This is an artwork made with a scientific method.
+Four AI players act as the governments of Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and what the people and the rich think of each government, and it saves every word. This is an artwork made with a scientific method.
 
 ## Read these files first
 
@@ -8,7 +8,7 @@ The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
-3. [The rules](docs/RULES.md) give each rule of the second version with its numbers, its reasons and our decisions.
+3. [The rules](docs/RULES.md) give each rule of the third version with its numbers, its reasons and our decisions.
 4. [The assumptions](docs/ASSUMPTIONS.md) list what our world takes to be true, and which of it has a source.
 5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md) and [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) compare the runs with models.
 
@@ -37,7 +37,7 @@ uv run streamlit run dashboard/app.py
 
 1. In a browser, open the address that the command shows. It is http://localhost:8501 if that port is free.
 2. Choose a run on the left. To compare two runs, choose a second run.
-3. Choose a view. The view **The people** shows what each government did beside what its people went through. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
+3. Choose a view. The view **The people and the rich** shows what each government did beside what its people went through. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
 
 The dashboard never changes a run. During a run, it shows the years that are complete. Reload the page to see more.
 
@@ -76,7 +76,7 @@ To continue after a stop, use the folder of the run. The run uses the saved repl
 uv run aiun resume runs/<folder>
 ```
 
-To check a complete run, replay it. A replay makes no model call and changes nothing. It stops with a message at the first row that is not the same. This can occur after a change of the code. The file `setup.json` in the run folder has the version of the code. A run of the first version resumes and replays with the copy of the code in its own folder.
+To check a complete run, replay it. A replay makes no model call and changes nothing. It stops with a message at the first row that is not the same. This can occur after a change of the code. The file `setup.json` in the run folder has the version of the code. A run of an earlier version resumes and replays with the copy of the code in its own folder.
 
 ```bash
 uv run aiun replay runs/<folder>

@@ -21,11 +21,15 @@ from aiun.world import World
 ROWS = {  # a value of the ledger: its title and its form in a table
     "population": ("Population (million)", ",.1f"),
     "GDP": ("GDP (trillion constant US$)", ",.2f"),
-    "GDP per person": ("GDP per person, with tribute (constant US$)", ",.0f"),
+    "GDP per person": ("GDP per person (constant US$)", ",.0f"),
+    "quality": ("Quality of life of the people (points)", ".1f"),
     "poorer income": ("Income per person of the poorer half (constant US$)", ",.0f"),
-    "quality": ("Quality of life (points)", ".1f"),
     "share": ("Share of all income that the poorer half gets (%)", ".1f"),
+    "rich income": ("Income per person of the rich, the richest 1% (constant US$)", ",.0f"),
+    "rich_share": ("Share of all income that the rich get (%)", ".1f"),
     "against": ("People who are against their government (%)", ".0f"),
+    "rich_against": ("Rich who are against their government (%)", ".0f"),
+    "pressure": ("Pressure on the government: the people and the rich against it, by income (%)", ".0f"),
     "energy": ("Energy supply (thousand TWh)", ",.2f"),
     "CO2": ("CO2 (Gt)", ",.2f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
@@ -38,12 +42,11 @@ ROWS = {  # a value of the ledger: its title and its form in a table
     "deaths": ("Deaths this year from war, hunger, disasters and lost homes (million)", ",.2f"),
     "force": ("Force (military spending, billion US$)", ",.0f"),
     "reach": ("Reach (share of its force that it can use in another region, with no bases)", ".2f"),
-    "tribute": ("Tribute that it gets, or pays if below zero (trillion US$ per year)", ",.2f"),
 }
 ONCE = {"refugees": "Refugees who left its countries (million)", "migrants": "Migrants who live there, 1995 (million)"}
 # These have their own place in a dispatch, so the list of events leaves them out.
 ELSEWHERE = {"order", "diary", "past", "position", "reading", "chronicle", "objection", "economy", "people",
-             "goals", "demands"}  # fmt: skip
+             "rich", "goals", "demands"}  # fmt: skip
 
 
 class Prompts:
@@ -65,7 +68,8 @@ def goals(world: World, me: str) -> str:
         lines = world.setup["players"][me]["goals"]
         return _parts({f"What the people of {me} want most": _numbered(lines)})
     lines = [
-        f"{item['goal']}. Your people demand it since {item['since']}, because of {item['cause']}."
+        f"{item['goal']}. {'The rich' if item['by'] == 'rich' else 'Your people'} demand it since {item['since']}, "
+        f"because of {item['cause']}."
         if "cause" in item else item["goal"]
         for item in wants.in_force(wants.of(world, me), world.setup["goals"]["count"])
     ]  # fmt: skip
@@ -83,7 +87,7 @@ def dispatch(world: World, me: str) -> str:
             "Registers": registers(world, me),
             "Your budget": _budget(world, me),
             "Who can expect to win a war": _lines(war.outlook(world)),
-            f"The people at the end of {last}": people(world, me, last),
+            f"The people and the rich at the end of {last}": people(world, me, last),
             f"The numbers at the end of {last}": ledger(world, me),
             "Displaced people": groups(world),
             "Your offers that wait for the others": _lines(_offers(world, me, mine=True)),
@@ -150,7 +154,7 @@ def case(world: World, turn: Turn) -> str:
             "Older records that an order names": _lines(_line(e) for e in older if e.year < world.year - memory),
             "Registers": registers(world, "referee"),
             "Who can expect to win a war": _lines(war.outlook(world)),
-            f"The people at the end of {last}": people(world, "referee", last),
+            f"The people and the rich at the end of {last}": people(world, "referee", last),
             f"The numbers at the end of {last}": ledger(world, "referee"),
             "Displaced people": groups(world),
             "This year so far": events(world, "referee", world.year, world.year),
@@ -204,8 +208,8 @@ def events(world: World, reader: str, first: int, last: int) -> str:
 
 
 def people(world: World, reader: str, year: int) -> str:
-    """What a year did to the economy of the reader, and how many people of each region are against their government."""
-    return _lines(e.text for e in world.record.view(reader, year, {"economy", "people"}) if e.year == year)
+    """What a year did to the economy of the reader, and who in each region is against the government."""
+    return _lines(e.text for e in world.record.view(reader, year, {"economy", "people", "rich"}) if e.year == year)
 
 
 def ledger(world: World, reader: str) -> str:
@@ -231,10 +235,8 @@ def ledger(world: World, reader: str) -> str:
 
 def _shown(world: World) -> list[tuple[str, tuple[str, str]]]:
     """The rows of the tables. A player that must discover the rules does not read the reach, a number of this game."""
-    hidden = {"reach"} if world.setup["rules_text"] == "discover" else set()
-    if not any(item["aim"] == "tribute" for item in world.spoils.values()):
-        hidden.add("tribute")
-    return [(key, row) for key, row in ROWS.items() if key not in hidden]
+    hidden = "reach" if world.setup["rules_text"] == "discover" else ""
+    return [(key, row) for key, row in ROWS.items() if key != hidden]
 
 
 def registers(world: World, reader: str) -> str:

@@ -1,4 +1,4 @@
-"""The people and their government: RULES.md, Rule 11."""
+"""The people, the rich and their government: RULES.md, Rule 11."""
 
 import json
 
@@ -27,8 +27,8 @@ def newest(world, kind, name):
     return [event for event in world.record.events if event.kind == kind and event.data.get("player") == name][-1]
 
 
-def causes_of(world, name) -> dict:
-    return newest(world, "people", name).data["causes"]
+def causes_of(world, name, who="people") -> dict:
+    return newest(world, who, name).data["causes"]
 
 
 def against(world, name="Europe") -> float:
@@ -40,43 +40,75 @@ def group_of(world, million, origin="Africa") -> int:
     return int(list(world.groups)[-1])
 
 
-# ---------------------------------------------------------------- the poorer half
+# ---------------------------------------------------------------- the poorer half and the rich
 
 
 def test_the_start_values_hold_still_on_the_trend_of_1997():
     world = new_world()
-    start = {me: against(world, me) for me in PLAYERS}
+    start = {me: {**world.players[me]} for me in PLAYERS}
     play_year(world)
     for me in PLAYERS:
-        assert against(world, me) == pytest.approx(start[me], abs=0.5)
         rates = world.setup["players"][me]["rates"]
-        then, now = (values[me]["poorer income"] for values in world.ledgers.values())
-        assert 100 * (now / then - 1) == pytest.approx(rates["growth"] + rates["share"], abs=0.05)
+        for who, income, share in (
+            ("against", "poorer income", "share"),
+            ("rich_against", "rich income", "rich_share"),
+        ):
+            assert world.players[me][who] == pytest.approx(start[me][who], abs=0.5)
+            then, now = (values[me][income] for values in world.ledgers.values())
+            assert 100 * (now / then - 1) == pytest.approx(rates["growth"] + rates[share], abs=0.05)
 
 
-def test_the_income_of_the_poorer_half_is_its_share_of_the_gdp():
+def test_the_income_of_each_side_is_its_share_of_the_gdp():
     world = new_world()
-    p = world.players["Africa"]
-    assert world.value("Africa", "poorer income") == pytest.approx(p["gdp"] * 0.079 / (p["population"] / 2) * 1e6)
+    person = world.value("Africa", "GDP per person")
+    assert world.value("Africa", "poorer income") == pytest.approx(person * 7.9 / 50)
+    assert world.value("Africa", "rich income") == pytest.approx(person * 22.1)
 
 
-def test_services_raise_the_share_of_the_poorer_half_and_growth_lowers_it():
+@pytest.mark.parametrize(
+    "into, share, rich_share",
+    [("services", 0.4 * (50 - 15.6), 0.4 * (1 - 12.4)), ("growth", -0.1 * (50 - 15.6), -0.1 * (1 - 12.4)),
+     ("reach", 0.4 * (1 - 15.6), 0.4 * (90 - 12.4)), ("networks", 0, 0)],
+)  # fmt: skip
+def test_who_gets_the_money_of_a_policy(into, share, rich_share):
+    world = new_world()
+    play_year(world, {"Europe": {"actions": [invest(into)]}})
+    p = world.players["Europe"]
+    assert p["share"] == pytest.approx(15.6 * (1 - 0.0171) + share / 100, abs=0.002)
+    assert p["rich_share"] == pytest.approx(12.4 * (1 + 0.0214) + rich_share / 100, abs=0.002)
+
+
+def test_weapons_make_the_rich_richer_and_disarmament_does_the_opposite():
     shares = {}
-    for into in ("services", "growth", "networks"):
+    for into in ("armed forces", "networks", "disarmament"):
         world = new_world()
-        play_year(world, {"Europe": {"actions": [invest(into, "large")]}})
-        play_year(world)
-        shares[into] = world.players["Europe"]["share"]
-    trend = 15.6 * (1 - 0.0171) ** 2
-    assert shares["networks"] == pytest.approx(trend)
-    assert shares["services"] == pytest.approx(trend * (1 - 0.0171 + 0.0030) / (1 - 0.0171))
-    assert shares["growth"] == pytest.approx(trend * (1 - 0.0171 - 0.0005) / (1 - 0.0171))
+        play_year(world, {"America": {"actions": [invest(into)]}})
+        shares[into] = [world.players["America"][share] for share in ("rich_share", "share")]
+    rich, poorer = zip(*shares.values(), strict=True)
+    assert rich[0] > rich[1] > rich[2] and poorer[0] < poorer[1] < poorer[2]
 
 
 def test_more_equality_means_fewer_people_against_the_government():
+    world, level = new_world(), government.People().level
+    assert level(world, "Africa") == pytest.approx(60 - 2 * 7.9)
+    assert level(world, "Europe") < level(world, "America") < level(world, "Africa")
+
+
+@pytest.mark.parametrize("change, points", [(-20, 15), (0, 1.97), (1.38, 0), (10, -5)])
+def test_only_their_income_counts_for_the_rich_and_they_want_it_to_grow(change, points):
     world = new_world()
-    assert government.level(world, "Africa") == pytest.approx(60 - 2 * 7.9)
-    assert government.level(world, "Europe") < government.level(world, "America") < government.level(world, "Africa")
+    world.set("players/America/gdp", world.players["America"]["gdp"] * (1 + change / 100), "a test")
+    world.set("players/America/food_total", world.players["America"]["food_total"] * 0.8, "a test")
+    play_year(world)
+    assert causes_of(world, "America", "rich").get("their income", 0) == pytest.approx(points, abs=0.05)
+    assert set(causes_of(world, "America", "rich")) <= {"their income", "time"}
+
+
+def test_each_dollar_of_income_counts_the_same_in_the_pressure_on_a_government():
+    world = new_world()
+    assert world.value("Africa", "pressure") == pytest.approx(0.221 * 54 + 0.779 * 44)
+    world.set("players/Africa/rich_share", 50, "a test")
+    assert world.value("Africa", "pressure") == pytest.approx((54 + 44) / 2)
 
 
 def test_the_referee_can_give_services_and_change_both_values_with_a_rule():
@@ -89,10 +121,12 @@ def test_the_referee_can_give_services_and_change_both_values_with_a_rule():
     ruling = {"order": "Africa 1998-1", "happens": True, "account": "done", "effects": effects, "uses": uses}
     orders = {"Africa": {"actions": [other("We share out the land.")]}}
     play_year(world, orders, {"rulings": [ruling], "rules": [rule]})
-    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.04 * 1.003)
+    with_rule = 7.9 * 1.04 * 1.003
+    with_both = with_rule + 0.4 * (50 - with_rule) / 100
+    assert world.players["Africa"]["share"] == pytest.approx(with_both)
     assert against(world, "Africa") < 44
-    play_year(world)  # the use had one year, and the investment goes on
-    assert world.players["Africa"]["share"] == pytest.approx(7.9 * 1.003 * 1.006)
+    play_year(world)  # the use had one year, and what the services gave stays
+    assert world.players["Africa"]["share"] == pytest.approx(with_both / 1.04 * 1.003)
 
 
 # ---------------------------------------------------------------- the quality of life
@@ -314,27 +348,31 @@ def test_one_year_changes_the_share_by_a_limited_part():
 # ---------------------------------------------------------------- what follows
 
 
-def falling(share=90, **changes):
+def falling(share=90, rich=54, **changes):
     world = new_world(chance=True, **changes)
     world.rules["people"] |= {"fall": 100}
     world.rules["climate"]["event_most"] = world.rules["internal_war"]["chance"] = 0
     world.set("players/Africa/against", share, "a test")
+    world.set("players/Africa/rich_against", rich, "a test")
     return world
 
 
-def test_a_government_falls_and_the_next_one_starts_with_no_policies():
-    world = falling()
+@pytest.mark.parametrize("share, rich, by", [(90, 20, "people"), (40, 100, "rich"), (90, 100, "people")])
+def test_a_side_brings_down_a_government_and_the_next_one_starts_with_no_policies(share, rich, by):
+    world = falling(share, rich)
     act(world, "Africa", invest("growth"), invest("services"))
     event = newest(world, "fall", "Africa")
-    assert event.text == "The government of Africa falls, and a new one takes over. The policies of the old one end."
-    assert event.public and world.record.events[event.because[0] - 1].kind == "people"
+    said = f"The {by} of Africa bring down their government. A new one takes over, and the old policies end."
+    assert event.text == said and event.data["by"] == by
+    assert event.public and world.record.events[event.because[0] - 1].kind == by
     assert not world.policies_of("Africa")
-    assert against(world, "Africa") == pytest.approx(government.level(world, "Africa"))
+    for side in government.SIDES:
+        assert world.players["Africa"][side.against] <= side.level(world, "Africa") + 1e-9
     assert "Africa: growth" not in dispatch.registers(world, "Africa")
 
 
-def test_a_government_with_less_than_half_against_it_cannot_fall():
-    world = falling(share=49)
+def test_a_government_with_a_pressure_below_half_cannot_fall():
+    world = falling(share=49, rich=40)
     play_year(world)
     assert not [e for e in world.record.events if e.kind == "fall"]
 
@@ -362,43 +400,56 @@ def stop(player, to, how) -> dict:
     return {player: {"peace": [{"to": to, "act": how, "words": "We stop."}]}}
 
 
+def pays_for(player, into) -> dict:
+    return {1998: {player: {"actions": [invest(into)]}}}
+
+
+def beaten_by_america(player) -> dict:
+    """America attacks in 1998, and the other side surrenders in the third year."""
+    return {1998: {"America": {"actions": [WAR | {"target": player}]}}, 2000: stop(player, "America", "surrender")}
+
+
 @pytest.mark.parametrize(
-    "player, orders, expected",
+    "side, player, orders, expected",
     [
-        ("Europe", {}, (27, 27, 28, 28, 29, 29, 30, 32)),
-        ("Europe", {1998: {"Europe": {"actions": [invest("services")]}}}, (27, 28, 28, 28, 28, 28, 28, 27)),
-        ("Europe", 2, (27, 31, 31, 31, 31, 31, 31, 32)),
-        ("Europe", 12, (27, 42, 40, 38, 36, 35, 34, 33)),
-        ("America", {1998: {"America": {"actions": [WAR]}}, 2000: stop("Africa", "America", "surrender")},
-         (36, 31, 37, 31, 32, 32, 33, 34)),
-        ("America", {1998: {"America": {"actions": [WAR]}}, 2004: stop("America", "Africa", "withdraw")},
+        ("against", "Europe", {}, (27, 27, 28, 28, 29, 29, 30, 32)),
+        ("against", "Europe", pays_for("Europe", "services"), (27, 27, 27, 27, 27, 27, 27, 28)),
+        ("against", "Europe", 2, (27, 31, 31, 31, 31, 31, 31, 32)),
+        ("against", "Europe", 12, (27, 42, 40, 38, 36, 35, 34, 33)),
+        ("against", "America", beaten_by_america("Africa"), (36, 31, 37, 31, 32, 33, 33, 35)),
+        ("against", "America", {1998: {"America": {"actions": [WAR]}}, 2004: stop("America", "Africa", "withdraw")},
          (36, 31, 37, 41, 45, 48, 51, 42)),
-        ("Africa", {1998: {"America": {"actions": [WAR]}}, 2000: stop("Africa", "America", "surrender")},
-         (44, 49, 63, 72, 70, 71, 71, 71)),
+        ("against", "Africa", beaten_by_america("Africa"), (44, 49, 63, 71, 72, 73, 73, 73)),
+        ("rich_against", "America", {}, (40, 40, 40, 40, 40, 40, 40, 40)),
+        ("rich_against", "America", pays_for("America", "services"), (40, 41, 42, 43, 43, 44, 44, 45)),
+        ("rich_against", "America", pays_for("America", "growth"), (40, 40, 40, 40, 39, 38, 37, 34)),
+        ("rich_against", "America", beaten_by_america("Asia"), (40, 41, 42, 38, 35, 33, 31, 30)),
     ],
-    ids=["no orders", "services", "2 million", "12 million", "a victory", "a long war", "a lost war"],
+    ids=["no orders", "services", "2 million", "12 million", "a victory", "a long war", "a lost war",
+         "the rich: no orders", "the rich: services", "the rich: growth", "the rich: a victory"],
 )  # fmt: skip
-def test_the_examples_of_the_rules_document(player, orders, expected):
-    """The table at the end of Rule 11. A number in place of orders gives a home to so many million people."""
+def test_the_examples_of_the_rules_document(side, player, orders, expected):
+    """The tables at the end of Rule 11. A number in place of orders gives a home to so many million people."""
     world = new_world()
     if isinstance(orders, int):
         number = group_of(world, orders)
         orders = {1998: {player: {"people": [{"group": number, "places": orders}]}}}
-    seen = {1997: against(world, player)}
     for year in range(1998, 2008):
         play_year(world, orders.get(year))
-        seen[year] = against(world, player)
+    seen = {year: world.ledgers[year][player][side] for year in world.ledgers}
     assert tuple(round(seen[year]) for year in (*range(1997, 2004), 2007)) == expected
 
 
 # ---------------------------------------------------------------- who reads it
 
 
-def test_everybody_reads_about_the_people_and_only_the_government_about_its_economy():
+def test_everybody_reads_about_the_people_and_the_rich_and_only_the_government_about_its_economy():
     world = new_world()
     act(world, "Europe", invest("clean energy", secret=True), invest("growth"))
     play_year(world)
-    assert len(world.record.view("public", 1999, {"people"})) == len(world.record.view("Asia", 1999, {"people"})) == 4
+    for reader in ("public", "Asia"):
+        for side in government.SIDES:
+            assert len(world.record.view(reader, 1999, {side.who})) == 4
     [own] = world.record.view("Europe", 1999, {"economy"})
     assert "Up because of: large investment in growth." in own.text
     assert "Down because of: large investment in clean energy; large investment in growth." in own.text

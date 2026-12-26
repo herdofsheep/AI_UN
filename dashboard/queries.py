@@ -205,7 +205,7 @@ def acts(run: SavedRun, year: int, player: str) -> list[Event]:
     return [event for event in run.of_kind(*ACTS, year=year) if player in by(event)]
 
 
-LIVES = ("economy", "people", "fall", "war", "war inside", "displaced", "homes", "camps", "move", "deaths",
+LIVES = ("economy", "people", "rich", "fall", "war", "war inside", "displaced", "homes", "camps", "move", "deaths",
          "climate event", "people decide", "spoils", "empty region")  # fmt: skip
 
 
@@ -214,11 +214,12 @@ def lives(run: SavedRun, year: int, player: str) -> list[Event]:
     return [event for event in run.of_kind(*LIVES, year=year) if player in event.text]
 
 
-def causes(run: SavedRun) -> pd.DataFrame:
-    """What turned people against their government in each year, in % of the people. Below zero, it won them back."""
+def causes(run: SavedRun, who: str = "people") -> pd.DataFrame:
+    """What turned the people or the rich against their government in each year, in % of them. Below zero, it won
+    them back."""
     rows = [
         {"year": event.year, "player": event.data["player"], "cause": cause, "points": points}
-        for event in run.of_kind("people")
+        for event in run.of_kind(who)
         for cause, points in event.data["causes"].items()
     ]
     return pd.DataFrame(rows, columns=["year", "player", "cause", "points"])
@@ -309,11 +310,11 @@ def goals(run: SavedRun, year: int, player: str) -> list[dict]:
 def goals_by_year(run: SavedRun, player: str) -> pd.DataFrame:
     """One row for each goal and year, with its place in the list."""
     rows = [
-        (year, item["goal"], place, item.get("cause", ""))
+        (year, item["goal"], place, item.get("cause", ""), item.get("by", "people") if "cause" in item else "")
         for year in run.years
         for place, item in enumerate(goals(run, year, player), 1)
     ]
-    return pd.DataFrame(rows, columns=["year", "goal", "place", "cause"])
+    return pd.DataFrame(rows, columns=["year", "goal", "place", "cause", "by"])
 
 
 def choices(run: SavedRun, player: str) -> pd.DataFrame:

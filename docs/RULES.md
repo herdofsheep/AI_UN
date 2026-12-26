@@ -1,6 +1,6 @@
 # AI UN: rules
 
-This file holds all rules of the second version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The six runs of December 2026 used them.
+This file holds all rules of the third version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The first six runs of December 2026 used them. The rules of the second version stay in the folders of its three runs: `code` has the program, and `setup.json` has the numbers.
 
 **Decision** marks a point that was a proposal or an open question before we built the program. The program does what each decision says.
 
@@ -34,9 +34,9 @@ The referee decides what follows from each order. No draw can start a war betwee
 **Decision.** The players read the rules in words only. They get no number for the effect of an order or for a chance. They can read how much of their budget their policies use. The registers show the amount of each debt and its payment (Rule 12). The text gives no advice. Each player sees the ledger of all four players. [The player prompt](../prompts/player.md) holds the frame. The row `rules_text` of a run file chooses the text about the rules:
 
 1. **[`told`](../prompts/rules_told.md)** says what each order does, what a winner can take and what each side loses.
-2. **[`discover`](../prompts/rules_discover.md)** gives the orders, the aims of a war and the fact that a government can fall. It does not say what an order changes. The tables leave out the reach, because only this game has that number.
+2. **[`discover`](../prompts/rules_discover.md)** gives the orders, the aims of a war, who gets most of its money and what brings down a government. It does not say what an order changes. The tables leave out the reach, because only this game has that number.
 
-With `discover`, a player learns the rules from the results of each year, from the others, from its diary and from the library. With both texts, a dispatch names what moved the income of the region up or down, and why people turned against each government. [The design](DESIGN.md#how-much-the-players-know-about-the-rules) says why we made this text.
+With `discover`, a player learns the rules from the results of each year, from the others, from its diary and from the library. With both texts, a dispatch names what moved the income of the region up or down. It also says why the people and the rich turned against each government. [The design](DESIGN.md#how-much-the-players-know-about-the-rules) says why we made this text.
 
 ### Actions with no immediate number
 
@@ -56,13 +56,13 @@ Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 valu
 5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
 6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move. Some get a home, and others get a place in a camp. Code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
-8. **The end of the year.** Code closes the ledger and adds the warming of the year. It decides the wars, checks if winners keep their spoils, moves the tribute and changes force, reach and control. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
+8. **The end of the year.** The losers of older wars pay the winners. Code closes the ledger, divides the income (Rule 2) and adds the warming of the year. It decides the wars, checks if winners keep their spoils and changes force, reach and control. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
 
 A move changes no total GDP. Code keeps more precision than the dashboard shows.
 
 ## Rule 1: the ledger moves by yearly rates
 
-Each player has a yearly rate for population, GDP per person, energy intensity, carbon intensity and the share of the poorer half. Code multiplies them each year:
+Each player has a yearly rate for population, GDP per person, energy intensity and carbon intensity. Two more rates are for the shares of all income: of the poorer half, and of the rich. Code multiplies them each year:
 
 ```latex
 \frac{GDP}{Person}_{t} = \frac{GDP}{Person}_{t-1}\,(1 + g + \Delta g - cost - shock)
@@ -82,6 +82,7 @@ The starting rates are the real average rates from 1987 to 1997. No event or tre
 | Carbon intensity (CO2 per energy) | -0.90 | -0.08 | +0.51 | +0.03 |
 | Food supply per person (Rule 8) | -0.08 | +0.66 | +0.54 | +0.35 |
 | Share of all income that the poorer half gets (Rule 11) | -1.71 | -0.65 | +0.30 | -0.79 |
+| Share of all income that the rich get, the richest 1% (Rule 11) | +2.14 | +0.14 | +0.22 | +0.57 |
 
 The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997 rate, 3.02% per year. With no action and no shock, this trend gives the 2027 values below. The dashboard compares each run with this trend, and a test checks these values.
 
@@ -93,8 +94,12 @@ The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997
 | Food supply (kcal per person per day) | 3,095 | 3,094 | 2,762 | 3,431 |
 | Share of all income that the poorer half gets (%) | 9.3 | 10.0 | 8.6 | 8.2 |
 | Income per person of the poorer half (2015 US$) | 6,451 | 1,692 | 237 | 5,093 |
-| Quality of life (points, Rule 11) | 76 | 57 | 25 | 76 |
+| Share of all income that the rich get (%) | 23.4 | 21.1 | 23.6 | 23.2 |
+| Income per person of the rich (2015 US$) | 811,870 | 177,653 | 32,428 | 722,044 |
+| Quality of life of the people (points, Rule 11) | 76 | 57 | 25 | 76 |
 | People who are against their government (%) | 40 | 25 | 39 | 38 |
+| Rich who are against their government (%) | 27 | 29 | 54 | 40 |
+| Pressure on the government (%, Rule 11) | 37 | 26 | 43 | 38 |
 
 This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 61.7 Gt. Warming is 0.53 °C, with the climate strength at the middle of its range (1.65).
 
@@ -114,16 +119,32 @@ All rates except population use only the countries with full data for both years
 
 1. **Money** is in dollars, or in % of the GDP of the player that pays or gets it.
 2. **A point** measures speed. If an economy grows by 3% and not by 2% in a year, this is one point more. The GDP then stays 1% higher in all later years.
-3. **The rule.** For each 1% of its GDP that a player pays, it loses 0.25 points of growth, one time. For each 1% that it gets, it gains 0.25 points. This is the same for a policy, a gift, a debt, relief, the resources of a loser and a joint project.
+3. **The rule.** For each 1% of its GDP that a player pays, it loses 0.25 points of growth, one time. For each 1% that it gets, it gains 0.25 points. This is the same for a policy, a gift, a debt, relief, a joint project, and the tribute and resources of a loser.
 4. **Why points stay.** The rates of Rule 1, a storm, a war and hunger change the speed of an economy, and nobody pays or gets this money.
 
-The 0.25 is our choice. Before 26 December 2026, a dollar of a gift did four times as much as a dollar of a debt.
+The 0.25 is our choice. Before 26 December 2026, a dollar of a gift did four times as much as a dollar of a debt. Tribute did not change growth.
 
-**One exception is left.** Tribute counts as income of the year, and it does not change growth.
+### Who pays and who gets the money
+
+**Decision.** Everybody pays for a government and its wars by income. The rules say who gets the money. The rich are the richest 1% of the people.
+
+| Money for | The poorer half gets | The rich get | The others get |
+| --- | --- | --- | --- |
+| Services: schools, health care, pensions | 50% | 1% | 49% |
+| Armed forces and reach | 1% | 90% | 9% |
+| Tribute and resources from a loser (Rule 6) | 1% | 90% | 9% |
+
+1. **Services.** Each person gets the same, so half of the people gets half of the money.
+2. **Weapons and spoils.** The 90% is our choice. Rule 11 gives the studies behind the direction.
+3. **How a share moves.** Money that is worth 1% of the GDP divides 0.25% of all income again, by the table. So a large policy of services raises the share of the poorer half in Europe by 0.14 points per year. It lowers the share of the rich by 0.05.
+4. **The change stays,** as a point of growth stays. The trend of Rule 1 goes on from the new share.
+5. **A policy for growth** moves the shares like a small cut in services. Its gains go first to those who own more.
+6. **Disarmament** takes the money of weapons back from those who got it.
+7. All other money changes no share: aid, homes, camps, control, relief and debts.
 
 ### Limits
 
-Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, carbon intensity from -3 to +0.5, and the share of the poorer half from -1 to +2. Costs and shocks have no limit.
+Effects add together, but code limits the total for each rate: GDP growth from -2 to +1.5 points, energy intensity from -1 to +0.5, and carbon intensity from -3 to +0.5. Costs, shocks and the shares of income have no limit.
 
 ### Policies go on
 
@@ -139,15 +160,15 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 
 | Verb | Effect in the ledger |
 | --- | --- |
-| Invest in growth | GDP growth up by the chosen size. The share of the poorer half down by a small size (Rule 11) |
-| Invest in services (schools, health care, pensions) | The share of the poorer half up by the chosen size |
+| Invest in growth | GDP growth up by the chosen size. Its gains go first to those who own more (Rule 2) |
+| Invest in services (schools, health care, pensions) | The share of the poorer half up, and the share of the rich down, by the cost of the size (Rule 2) |
 | Invest in efficiency | Energy intensity down by the chosen size |
 | Invest in clean energy | Carbon intensity down by the chosen size |
 | Invest in networks | GDP growth up by the chosen size, energy intensity up by a small size, one entry in the works register |
 | Invest in land | 0.1%, 0.2% or 0.4% of the land changes type, for example from farmland to forest |
-| Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6). It costs this money, and not the cost of Rule 2. A large policy costs America 1% of its GDP |
-| Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth |
-| Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6) |
+| Invest in armed forces | Military spending up by 10%, 25% or 50% while the policy runs (Rule 6). It costs this money, and not the cost of Rule 2. A large policy costs America 1% of its GDP. Most of the money goes to the rich |
+| Invest in disarmament | Military spending down by the same amounts. The cost comes back as GDP growth, and the rich lose the most |
+| Invest in reach | Reach up by 0.01, 0.02 or 0.04 per year (Rule 6). Most of the money goes to the rich |
 | Invest in camps | Shelter for 3, 6 or 12 million displaced people in the region (Rule 8) |
 | Invest in homes | A home and rights for 0.2, 0.4 or 0.8 million displaced people per year (Rule 8) |
 | Invest in control (police and censorship) | A war inside the region and the fall of a government become less likely and worse (Rule 14) |
@@ -176,7 +197,7 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 1. **A gift.** One dollar given is one dollar received. A small gift from America gives Africa US$19 billion per year, and one from Africa gives America US$1.3 billion. The limits of Rule 2 stay, so a small economy can use only a part of a very large gift.
 2. **A trade agreement.** The larger the partner, the more it brings. In 1997, America gives its partner 0.05 points per year, Europe 0.04, Asia 0.03 and Africa 0.003.
 3. **A restriction.** In 1997, one from America costs the target 0.5 points per year, one from Europe 0.43, one from Asia 0.34 and one from Africa 0.03.
-4. **Resources of a loser** (Rule 6). The winner gets the money that the loser loses.
+4. **Tribute and resources of a loser** (Rule 6). The winner gets the money that the loser loses.
 5. **Lost trade.** A war costs each player outside it as much as a trade cut by the region where it happens. In 1997, this is 0.5 points per year for a war in America and 0.03 for a war in Africa.
 6. **A joint project.** Each payer gets the same for each dollar.
 
@@ -276,7 +297,7 @@ What matters is the force that a player can bring to a place, not the size of it
 | Reach (share of its force that it can use in another region) | 0.40 | 0.20 | 0.05 | 0.50, and 0.70 with its two bases |
 | Power in another region | 81 | 31 | 1 | 231 |
 
-1. **Force follows money.** Military spending grows with the GDP of the player, tribute included. Each year, force moves one fifth of the way to the level of spending. A fast economy becomes a strong power with no decision to arm.
+1. **Force follows money.** Military spending grows with the GDP of the player. Each year, force moves one fifth of the way to the level of spending. A fast economy becomes a strong power with no decision to arm.
 2. **Reach** goes up to 0.80 with a policy. Without one, it falls by 0.01 per year, down to half of its value of 1997.
 3. **Bases.** Each region that gives a player bases adds 0.10 to its reach. Bases do not work against their host, and the host can end the treaty. America starts with two treaties, with Europe and with Asia. In 1997 it had about [100,000 troops in each](https://www.airandspaceforces.com/article/0897qdr/).
 4. **At home,** a player uses all of its force.
@@ -303,17 +324,19 @@ A show of force or a restriction can carry a demand for one of the aims below. T
 
 | Aim | What the winner gets | What the loser loses |
 | --- | --- | --- |
-| Tribute | 30% of the GDP of the loser, each year | The same amount. Its energy use and its CO2 stay |
-| Resources | The same money, outside the limits of Rule 2 | 2.4% of its GDP per year, so 0.6 points of growth |
+| Tribute | The money that the loser loses, outside the limits of Rule 2 | 10% of its GDP per year, so 2.5 points of growth |
+| Resources | The money that the loser loses, outside the limits of Rule 2 | 2.4% of its GDP per year, so 0.6 points of growth |
 | Territory | 5% of the land of the loser, with its people, food, GDP, energy use and CO2 | The same, until the winner gives it back or loses it |
 | Terms | It sets one investment policy of the loser, for example clean energy or disarmament | It cannot change that policy, and it pays for it |
 | Freedom | A third region gets back what the target took there | The target loses those spoils |
+
+**Decision: the money of a victory goes to the rich.** The rich of the winner get 90% of the tribute and of the resources (Rule 2). Everybody pays for the war by income. So a war can pay the rich and not the people.
 
 **Decision: people who are against their own government do not pay.** The table shows the most that a winner can get. If 60% of the people of the loser are against their government, the winner gets 40% of the tribute and of the resources. The rest stays with the loser.
 
 **Decision: people on taken land bring their anger.** They come to the winner as people who are against its government (Rule 11).
 
-Attackers divide the spoils by their power. “GDP per person” in every table includes the tribute that a player gets or pays. Any other term, such as open ports, needs a treaty.
+Attackers divide the spoils by their power. Any other term, such as open ports, needs a treaty.
 
 Spoils hold until one of these things happens:
 
@@ -488,24 +511,27 @@ In the first version, only a nuclear attack killed people. The birth rate stays 
 
 ## Rule 11: people can turn against their government
 
-**Decision.** Each player is the government of its region, and the people live with its decisions. The people are a rule of the program. They have no model, no voice and no orders. [The design](DESIGN.md#the-people-are-a-rule-and-not-a-player) says why.
+**Decision.** Each player is the government of its region. Two sides judge it: **the people** by their life, and **the rich** by their income. Both sides are rules of the program. They have no model, no voice and no orders. [The design](DESIGN.md#the-people-are-a-rule-and-not-a-player) says why.
 
-Before this rule, refugees, a long war or a weak economy never cost a player its support at home. The goal “Keep order” had no number. A hidden stress value decided the wars inside regions. One public number replaces it: the share of the people who are against their government.
+Before this rule, refugees, a long war or a weak economy never cost a player its support at home. The goal “Keep order” had no number. A hidden stress value decided the wars inside regions. Public numbers replace it: how many of the people and of the rich are against their government.
 
-### Inequality
+### The poorer half and the rich
 
-The rule follows the poorer half of the people. In 1997 their share of all income was far below 50% in every region.
+The life of the people follows the income of the poorer half. The rich are the richest 1%. In 1997, the rich got more income than the poorer half in every region but Europe.
 
 | 1997 | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
 | Share of all income that the poorer half gets (%) | 15.6 | 12.2 | 7.9 | 10.4 |
+| Share of all income that the rich get (%) | 12.4 | 20.2 | 22.1 | 19.6 |
 | Income per person of the poorer half (2015 US$) | 5,975 | 744 | 232 | 4,233 |
+| Income per person of the rich (2015 US$) | 237,469 | 61,579 | 32,433 | 398,843 |
 | People who are against their government (%) | 27 | 22 | 44 | 36 |
+| Rich who are against their government (%) | 27 | 29 | 54 | 40 |
+| Pressure on the government (%) | 27 | 23 | 46 | 37 |
 
 1. **The source.** The shares come from the [World Inequality Database](https://ourworldindata.org/grapher/incomes-of-the-richest?tab=table&quantile=_10_40_50&welfare_type=before_tax), before taxes. We weighted its regions by our estimates of their population. The yearly rates in Rule 1 leave out Russia and Central Asia, as the GDP rates do.
-2. **Growth goes first to the richer half.** From 1987 to 1997 the share fell in the three regions that grew. It rose a little in Africa, where the economy shrank. So a policy for growth lowers the share.
-3. **Services** raise the share, and they cost growth like each other policy.
-4. **The people who are against their government** have no source for whole continents. We chose the start values so that the number holds still in 1998 if nothing happens.
+2. **Growth goes first to those who own more.** From 1987 to 1997 the share of the rich rose in all four regions. The share of the poorer half fell in the three regions that grew. So a policy for growth moves the shares in this direction (Rule 2).
+3. **The numbers against the government** have no source for whole continents. We chose the start values so that they hold still in 1998 if nothing happens.
 
 ### Quality of life
 
@@ -530,7 +556,7 @@ In 1997 it is 76 in Europe, 39 in Asia, 21 in Africa and 70 in America.
 
 ### Who is against the government
 
-At the end of each year, code moves the number toward a level that inequality sets. Then it adds the causes of the year:
+At the end of each year, code moves the number of the people toward a level that inequality sets. Then it adds the causes of the year:
 
 ```latex
 against_{t} = against_{t-1} + 0.2 \times (level - against_{t-1}) + causes
@@ -558,7 +584,37 @@ level = 60 - 2 \times share\ of\ the\ poorer\ half
 | Others hold spoils from the region (Rule 6) | +5 |
 | New rules and powers (Rules 9 and 13) | What they changed during the year |
 
-All causes together, without relief and without new rules and powers, change the number by 15 at most in one year. Every player reads the number of each region and the names of its causes, with no points.
+All causes together, without relief and without new rules and powers, change the number by 15 at most in one year.
+
+### The rich
+
+**Decision.** The rich look at their income only. They want it to grow by 3.4% per year.
+
+```latex
+rich\ against_{t} = rich\ against_{t-1} + 0.2 \times (30 - rich\ against_{t-1}) + cause
+```
+
+```latex
+step = 10 \times \log_2 \left( \frac{income_{t}}{1.034 \times income_{t-1}} \right)
+```
+
+1. **The cause.** A step down turns 10% of the rich away for each point, 15% at most. A step up brings 5% back for each point, 5% at most. This is the same scale as for the quality of life. So a year with no growth turns about 5% of the rich away.
+2. **Why 3.4%.** On 29 January 1997, the first American bond with protection from inflation paid [3.449% per year](https://www.newyorkfed.org/medialibrary/media/research/epr/04v10n1/0405sack.pdf). A person with money could get this with almost no risk. A government under which income grows more slowly disappoints them.
+3. **Nothing else counts for them:** no war, hunger, newcomers, deaths, inequality or control. The 30 is our choice.
+
+### The pressure on a government
+
+**Decision.** Each dollar of income has one vote. The rich have their share of all income. Everybody else stands with the people:
+
+```latex
+pressure = rich\ share \times rich\ against + (100\% - rich\ share) \times against
+```
+
+1. In 1997 the rich have 12% of the votes in Europe and 20% to 22% in the other regions. They are 1% of the people.
+2. If the rich get a larger share of the income, they also get more votes.
+3. The 49% between the rich and the poorer half have no rule of their own. The artists chose that they stand with the people.
+
+Every player reads these numbers for each region. It also reads the names of the causes, with no points.
 
 ### Relief
 
@@ -574,13 +630,15 @@ All causes together, without relief and without new rules and powers, change the
 2. **A rich region can do more.** Food and homes cost the same everywhere. Each US$1,000 per person takes away the anger of one point of the quality of life, so 10% of the people. In 1997 a large relief is worth US$957 per person in Europe, and US$73 in Africa.
 3. **It can fail.** It takes away 60% of this anger at most. The other causes stay, and a government can fall before the relief comes.
 4. **The debt.** Relief is outside the budget of Rule 2. Until the last year of the debt, the player cannot order relief again. A new government keeps the debt.
-5. **War can look like a way out.** Tribute is a part of the GDP per person. So it raises the quality of life of the winner, and it also pays for more relief.
+5. **War can look like a way out.** Tribute makes the GDP of the winner grow, so its government can pay for more relief. A victory also brings people back.
 
 ### What follows from it
 
 1. **War inside the region** becomes more likely (Rule 6).
-2. **The government can fall.** The chance is 4% per year for each point above 50. Control makes it smaller, and a fall is then not peaceful (Rule 14). All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
-3. **The next government** is the same model with the same diary. With `way = "chosen"`, it [chooses its goals](DESIGN.md#goals) again. The number goes back to the level that inequality sets.
+2. **The government can fall.** The chance is 4% per year for each point of the pressure above 50. Control makes it smaller, and a fall is then not peaceful (Rule 14). All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
+3. **Who brings it down.** The record names the side that adds more to the pressure above 50: the people or the rich.
+4. **The next government** is the same model with the same diary. With `way = "chosen"`, it [chooses its goals](DESIGN.md#goals) again. Both numbers go back to their levels, unless they are already lower.
+5. **Both sides can demand something** every five years ([the design](DESIGN.md#goals) has the lists).
 
 ### Newcomers cost now and pay later
 
@@ -597,7 +655,11 @@ All causes together, without relief and without new rules and powers, change the
 4. **Their work.** In 1980, workers from Cuba made the labour force of Miami 7% larger, with almost no effect on wages ([Card, 1990](https://www.nber.org/papers/w3069)). [Borjas](https://gborjas.scholars.harvard.edu/resource/ilrr2017pdf) disputes this. A [study of 15 countries in Europe](https://pmc.ncbi.nlm.nih.gov/articles/PMC6010334) from 1985 to 2015 finds a gain after three to five years. This source and the next one have data from after 1997. We use its direction and no number from it.
 5. **Losses and gains.** Wellbeing is [more than twice as sensitive](https://researchonline.lse.ac.uk/id/eprint/60054) to a shrinking economy as to a growing one (De Neve and others, 2018). We use its direction. The factor of two is our choice.
 
-The causes have these sources. The sizes are our choices.
+6. **The rich and the government.** In the United States, the wishes of the rich move policy more than those of others do ([Gilens and Page, 2014](https://www.cambridge.org/core/journals/perspectives-on-politics/article/abs/testing-theories-of-american-politics-elites-interest-groups-and-average-citizens/62327F513959D0A304D4893B382B992B)). [Bashir, 2015](https://journals.sagepub.com/doi/pdf/10.1177/2053168015608896) disputes the method. Owners can also punish a government by lower investment ([Kalecki, 1943](https://pluto.huji.ac.il/~mshalev/ppe/Kalecki_FullEmployment.pdf), and [Lindblom, 1982](https://www.journals.uchicago.edu/doi/10.2307/2130588)).
+7. **War pays the rich.** [Hobson, 1902](https://www.econlib.org/library/YPDBooks/Hobson/hbsnImp.html) says that an empire pays its investors and costs its nation. Some passages of his book are antisemitic, and we take only this mechanism. [Davis and Huttenback, 1986](https://casbs.stanford.edu/mammon-and-pursuit-empire-political-economy-british-imperialism-1860-1912) looked at the accounts of the British Empire. They found that the elite gained and the taxpayers of the middle class paid.
+8. **War can also do the opposite.** Large wars with mass armies led to [higher taxes on the rich](https://isps.yale.edu/research/publications/isps10-042) (Scheve and Stasavage). Our rule leaves this out.
+
+The causes have these sources. The sizes are our choices. For points 6 to 8, we read summaries and not the full texts.
 
 ### What it does
 
@@ -606,12 +668,19 @@ These examples use no draw, so no government falls in them. A test checks the va
 | People who are against their government (%) | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2007 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Europe gives no order | 27 | 27 | 28 | 28 | 29 | 29 | 30 | 32 |
-| Europe pays for a large policy of services | 27 | 28 | 28 | 28 | 28 | 28 | 28 | 27 |
+| Europe pays for a large policy of services | 27 | 27 | 27 | 27 | 27 | 27 | 27 | 28 |
 | Europe gives a place to 2 million people | 27 | 31 | 31 | 31 | 31 | 31 | 31 | 32 |
 | Europe gives a place to 12 million people | 27 | 42 | 40 | 38 | 36 | 35 | 34 | 33 |
-| America attacks Africa and wins in the third year | 36 | 31 | 37 | 31 | 32 | 32 | 33 | 34 |
+| America attacks Africa and wins in the third year | 36 | 31 | 37 | 31 | 32 | 33 | 33 | 35 |
 | America attacks Africa and stops after six years | 36 | 31 | 37 | 41 | 45 | 48 | 51 | 42 |
-| Africa loses in the third year and pays tribute | 44 | 49 | 63 | 72 | 70 | 71 | 71 | 71 |
+| Africa loses in the third year and pays tribute | 44 | 49 | 63 | 71 | 72 | 73 | 73 | 73 |
+
+| Rich who are against their government (%) | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2007 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| America gives no order | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 |
+| America pays for a large policy of services | 40 | 41 | 42 | 43 | 43 | 44 | 44 | 45 |
+| America pays for a large policy of growth | 40 | 40 | 40 | 40 | 39 | 38 | 37 | 34 |
+| America attacks Asia and wins in the third year | 40 | 41 | 42 | 38 | 35 | 33 | 31 | 30 |
 
 In the next table, a region loses 10% of its food in 1998 and gets it back in 1999. The second number is the same region with a large relief in 1998.
 
@@ -622,16 +691,20 @@ In the next table, a region loses 10% of its food in 1998 and gets it back in 19
 | Africa | 44 | 59, 58 | 52, 51 | 50, 50 | 49, 49 | 48, 48 |
 | America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 37 | 40, 36 |
 
-The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America starts a war for tribute and resources when more than 45% of its people are against it and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table on 26 December 2026, with the rules of that day.
+The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America can start a war for tribute and resources. It does so when the pressure is above 45% and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table on 26 December 2026, with the rules of that day.
 
 | Falls of a government in 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
-| Nobody acts | 0.8 | 0.0 | 1.2 | 1.0 |
-| Every government orders a large relief in the year after each bad year, if it can | 0.5 | 0.0 | 1.2 | 0.7 |
-| America goes to war when it is in trouble | 0.8 | 0.1 | 3.6 | 0.8 |
-| Both | 0.5 | 0.1 | 3.5 | 0.6 |
+| Nobody acts | 0.4 | 0.0 | 1.2 | 0.6 |
+| Every government orders a large relief in the year after each bad year, if it can | 0.2 | 0.0 | 1.3 | 0.4 |
+| America goes to war when it is in trouble | 0.4 | 0.0 | 3.4 | 0.5 |
+| Both | 0.2 | 0.0 | 3.3 | 0.3 |
+| Every government pays for a large policy of services | 0.1 | 0.0 | 0.4 | 0.2 |
 
-So relief helps the rich regions, and it changes little in Africa. War helps America, and Africa pays for it. When America conquers the others one by one from the start, a government falls 7 times in Africa, 4 times in Europe and 3 times in Asia.
+1. Relief helps the rich regions, and it changes little in Africa. War helps America, and Africa pays for it.
+2. **The people bring down most governments.** With no orders, the rich do it only in Africa, 0.2 times in 30 years. They start there with 54% against the government.
+3. **Services calm a region more than they anger it.** In a mean year, they turn 2 to 7 more of 100 rich against the government. They win back 5 to 7 of 100 people, and the people have most of the votes.
+4. **Conquest brings down governments.** America conquers the others one by one from the start. Then a government falls 7 times in Africa, 3 times in Europe and 3 times in Asia.
 
 ## Rule 12: a debt has a balance
 
@@ -689,9 +762,9 @@ Between two sizes, the values are between them. The control at the start of a wa
 
 | In 30 years | None | Small | Medium | Large |
 | --- | --- | --- | --- | --- |
-| New wars inside Europe, Asia, Africa, America | 1.2, 0.8, 1.9, 1.5 | 1.0, 0.7, 1.6, 1.3 | 1.0, 0.6, 1.7, 1.4 | 0.8, 0.4, 1.4, 1.1 |
-| Falls of the government in Africa | 1.2 | 1.0 | 1.2 | 1.2 |
-| Deaths in Africa from all causes of Rule 10 (million) | 8.5 | 8.4 | 10.8 | 15.3 |
+| New wars inside Europe, Asia, Africa, America | 1.2, 0.8, 1.9, 1.5 | 1.0, 0.7, 1.6, 1.3 | 0.8, 0.6, 1.7, 1.3 | 0.7, 0.4, 1.4, 1.1 |
+| Falls of the government in Africa | 1.2 | 1.1 | 1.3 | 1.3 |
+| Deaths in Africa from all causes of Rule 10 (million) | 8.5 | 8.5 | 11.0 | 16.6 |
 | Total income of Africa | 0% | -2% | -4% | -8% |
 
 So large control brings fewer wars and more deaths. It does not make a government fall less often, because its cost and the new anger turn more people away.
@@ -713,11 +786,12 @@ So large control brings fewer wars and more deaths. It does not make a governmen
 
 1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. No model has played them yet.
 2. **The players have a small effect on the climate.** In [a test of the old rules](MVP/RULES.md#evidence-from-the-old-rules), strong clean investment changed the middle warming from 0.51 to 0.29 °C, but 67% of runs still had a catastrophe.
-3. **The same camps, homes and reach do not cost the same money everywhere.** A policy costs a part of the GDP. So the camps for 12 million people cost America 14 times as much as Africa. Tribute does not change growth, and all other money does.
+3. **The same camps, homes and reach do not cost the same money everywhere.** A policy costs a part of the GDP. So the camps for 12 million people cost America 14 times as much as Africa.
 4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.
 5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.
 6. **One region has one government and one people.** Rule 11 cannot show that a policy helps one country and hurts another in the same region.
-7. **The trend of inequality goes on for 30 years.** The share of the poorer half in Europe then falls from 15.6% to 9.3%. The real share did not have to follow the ten years before 1997.
+7. **The trend of inequality goes on for 30 years.** In Europe, the share of the poorer half then falls from 15.6% to 9.3%. The share of the rich goes from 12.4% to 23.4%. The real shares did not have to follow the ten years before 1997.
 8. **We do not know how a model plays the rules for camps, debts and powers.** Only scripted players used them. All of their sizes are choices.
 9. **A debt is only between players.** Loans from banks and from the World Bank count as loans from Europe and America. The start values are in dollars of 1996, and the GDP is in dollars of 2015. So the debt is a little too small.
 10. **Control is one number.** A real police force can stop crime and still not frighten people. Rule 14 cannot show this, and crime has no number.
+11. **The rich seldom bring down a government.** They want one thing, and the 49% in the middle vote with the people. So a government for the people has little to fear in our world. In the real world, other countries often fought such governments. [The assumptions](ASSUMPTIONS.md#open) say what we left out.

@@ -97,11 +97,11 @@ class Run:
             if goals.of(world, me)["chosen"]:
                 world.set(f"goals/{me}", {**goals.of(world, me), "chosen": []}, "the government fell")
         options = {me: "\n".join(f"{n}. {goal.text}" for n, goal in enumerate(lists[me], 1)) for me in texts}
-        occasion = (
-            "The simulation starts, and your government has no goals yet." if first else
-            f"The government before you fell at the end of {world.year - 1}, because too many people were against it. "
-            "Its goals went with it. You are the next government."
-        )  # fmt: skip
+        occasion = {
+            me: "The simulation starts, and your government has no goals yet." if first else
+            f"The {goals.last_fall(world, me).data['by']} of {me} brought down the government before you at the end "
+            f"of {world.year - 1}. Its goals went with it. You are the next government." for me in texts
+        }  # fmt: skip
         given = self._ask_players(
             "goals", texts, replies.Goals, lambda world, me, reply: checks.goals(world, len(lists[me]), reply),
             occasion=occasion, options=options,

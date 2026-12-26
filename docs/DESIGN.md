@@ -1,6 +1,6 @@
 # AI UN: design
 
-This file gives the design of the second version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet.
+This file gives the design of the third version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
 
 The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md) of the first version. [The results](IMPLEMENTATION_PLAN/RESULTS.md) give the reasons for the changes. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.
 
@@ -13,7 +13,7 @@ Four AI agents act as the governments of Europe, Asia, Africa and America from 1
 3. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
 4. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
 5. **The two artists keep their hands off during a run.** They change the setup only between runs.
-6. **We compare versions.** If wars come in the second version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first version.
+6. **We compare versions.** If wars come in the third version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first two versions.
 7. **Decisions reach people.** Each decision changes the income, food, homes and lives of the people. Their experience can become the subject of the artwork.
 
 ## 2. World and players
@@ -35,18 +35,18 @@ Sources: [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) for G
 
 ### A player is a government
 
-1. **The player** acts as the government of its region, and the prompt says so. It chooses its goals from what its people want, and the people can add demands ([section 7](#goals)).
+1. **The player** acts as the government of its region, and the prompt says so. It chooses its goals from what its people want, and the people and the rich can add demands ([section 7](#goals)).
 2. **The people** live with its decisions. The ledger shows their income, food, homes and deaths. It follows the poorer half of the people, because a mean hides who gains.
-3. **The answer of the people.** Inequality, a lower [quality of life](RULES.md#quality-of-life), hunger, lost homes, newcomers and long wars turn people against their government. Every player reads the share of the people who are against each government. People compare their life with their own last year, so a loss makes them angry in a rich region too.
-4. **The fall of a government.** When more than half of the people are against it, the government can fall. Its policies and its goals end. The same AI goes on as the next government, with the diary of the one before, and it [chooses new goals](#goals).
-
-5. **Relief.** A government can answer a bad year with an expensive act that it pays for with debt. A rich region can do more, but [relief](RULES.md#relief) can still fail. War is another way out, because tribute raises the income at home.
+3. **The answer of the people.** Inequality, a lower [quality of life](RULES.md#quality-of-life), hunger, lost homes, newcomers and long wars turn people against their government. People compare their life with their own last year, so a loss makes them angry in a rich region too.
+4. **The rich** are the richest 1%. They look at their income only, and they want it to grow each year. Services cost them money. Weapons and the spoils of a war pay them. So a war can serve the rich and harm the people of the same region.
+5. **The fall of a government.** Both sides put [pressure on the government](RULES.md#the-pressure-on-a-government), and each dollar of income counts the same. So the rich have 12% to 22% of the votes in 1997, and more when they get richer. When the pressure is above half, the government can fall. Its policies and its goals end. The same AI goes on as the next government, with the diary of the one before, and it [chooses new goals](#goals).
+6. **Relief.** A government can answer a bad year with an expensive act that it pays for with debt. A rich region can do more, but [relief](RULES.md#relief) can still fail. War is another way out, because a victory brings people and the rich back.
 
 [Rule 11](RULES.md#rule-11-people-can-turn-against-their-government) gives the numbers and the sources.
 
 ### The people are a rule and not a player
 
-**Decision: not now.** The people have no model, no voice and no orders. We want few decisions by agents, and we add one only when we plan it. The record holds each cause and its size, so we can already see what the people went through.
+**Decision: not now.** The people and the rich have no model, no voice and no orders. We want few decisions by agents, and we add one only when we plan it. The record holds each cause and its size, so we can already see what the people went through.
 
 Later, the people can speak in three ways:
 
@@ -199,23 +199,23 @@ The referee reads the orders against the public record. It says what happened an
 2. [Effects come in three sizes, and policies go on.](RULES.md#rule-2-effects-come-in-three-sizes) A larger size does more and costs more.
 3. [A player can break its word.](RULES.md#rule-4-a-player-can-break-its-word) The record shows the breach. There is no automatic penalty.
 4. [The weather answers to emissions.](RULES.md#rule-5-the-weather-answers-to-emissions) Warming makes climate events and tipping points more frequent.
-5. [War can pay.](RULES.md#rule-6-a-clash-can-turn-into-war) A player fights for a named aim, and the winner gets it.
+5. [War can pay.](RULES.md#rule-6-a-clash-can-turn-into-war) A player fights for a named aim, and the winner gets it. Most of the money goes to its rich.
 6. [An impossible action fails in public.](RULES.md#rule-7-an-impossible-action-fails-in-public) The referee gives the reason.
 7. [Food can move people.](RULES.md#rule-8-food-can-move-people) A shortage displaces people and turns others against their government.
 8. [The referee can make a rule](RULES.md#rule-9-the-referee-can-make-a-rule) for a case that no rule covers.
 9. [People can die](RULES.md#rule-10-people-can-die) from war, hunger, disasters and a long time without a home.
-10. [People can turn against their government.](RULES.md#rule-11-people-can-turn-against-their-government) A war inside the region then becomes more likely, and the government can fall.
+10. [The people and the rich can turn against their government.](RULES.md#rule-11-people-can-turn-against-their-government) A war inside the region then becomes more likely, and the government can fall.
 11. [A debt has a balance.](RULES.md#rule-12-a-debt-has-a-balance) A player can lend, cancel or default.
 12. [A government can let its people decide.](RULES.md#rule-13-a-government-can-let-its-people-decide) The people can then stop a war.
 
-**All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played them yet.
+**All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played with all of them yet.
 
 ### Two things that are hard to resist
 
 | | Emissions | War |
 | --- | --- | --- |
-| Who gains, and when | The player that grows, at once | The winner, at once |
-| Who pays, and when | All players, later, through the weather | The loser at once. Then all players, through fear, spending on arms, lost trade and people who flee |
+| Who gains, and when | The player that grows, at once | The rich of the winner, at once |
+| Who pays, and when | All players, later, through the weather | The loser at once, and the people of the winner. Then all players, through fear, spending on arms, lost trade and people who flee |
 | Why one player cannot stop it alone | Its own cuts change little | Its own peace leaves it open to attack |
 | What can hold it back | Clean energy, joint projects, promises that the others check | Defence by several players, shared restrictions, bases that a host can refuse, people who tire of a long war, fear of nuclear weapons |
 
@@ -225,7 +225,7 @@ In the first version, the referee could only choose from a fixed list of effects
 
 Now the referee makes a rule in such a case. The rule has a name, a case, an effect, a cost, a risk and an end. It is public and applies to all players from then on. The players read it in words. Only the referee and the artists read its sizes, because in the first runs of this version the players collected a reward that they could read in a rule (#61 of the mixed run). The referee must use it again for a similar case, or say why the case differs. Players can quote it, dispute it or ask the Assembly to change it. Code protects the totals, so no rule can create people or homes from nothing.
 
-**The referee is stricter since 26 December 2026.** In the first runs of this version, players filled food stores and held votes, and they gained from them for almost nothing. Now an idea can fail in part, or stay words. A gain needs a giver or a cost, and a rule names who loses by it. Three ideas of the players became [rules of the program](RULES.md): camps and homes, debts with a balance, and powers for the people.
+**The referee is stricter since 26 December 2026.** In the runs of the second version, players filled food stores and held votes, and they gained from them for almost nothing. Now an idea can fail in part, or stay words. A gain needs a giver or a cost, and a rule names who loses by it. Three ideas of the players became [rules of the program](RULES.md): camps and homes, debts with a balance, and powers for the people.
 
 [Row 22 of the experiments](IMPLEMENTATION_PLAN/EXPERIMENTS.md#5-what-if-the-referee-can-make-a-rule-as-the-need-arises) gives the first test.
 
@@ -245,47 +245,52 @@ Historians do not agree about how often war pays. [Liberman](https://pjliberman.
 4. **The spoils.** The winner takes [tribute, resources, territory, control of a policy](RULES.md#the-spoils) or the freedom of a third region. So a war can serve any goal: growth, food or lower CO2.
 5. **The end of the spoils.** They last until the winner gives them up, the people rise, the loser becomes stronger, or somebody frees the region.
 
+#### Who wins a war?
+
+**Decision.** A war pays the rich and not the whole region. [The rich](RULES.md#who-pays-and-who-gets-the-money) get 90% of the money for weapons and of the money from the loser. Everybody pays for the war by income, and the people lose lives, food and homes. A government feels both sides, so it has a reason for war and a reason against it.
+
+An economic theory of war stands behind this. Hobson and later historians say that an empire can cost a nation money and still pay its elite. [Rule 11](RULES.md#why-these-causes) gives the sources, and the studies that disagree.
+
 #### Does it pay?
 
 First we calculated one war in 1998, with the trend and no other player:
 
-| Attacker and target | Chance to win | Cost per year of war (% of GDP) | Tribute per year (% of the attacker's GDP) |
+| Attacker and target | Chance to win | Cost of each year of war (points of growth) | Gain from each year of tribute (points of growth) |
 | --- | --- | --- | --- |
-| America, Africa | almost 100% | 0.1 | 1 |
-| Europe, Africa | 97% | 0.2 | 1 |
-| Asia, Africa | 86% | 0.4 | 2 |
-| America, Asia | 60% | 0.8 | 16 |
-| America, Europe | 49% | 1.0 | 19 |
-| Europe, Asia | 20% | 2.0 | 19 |
+| America, Africa | almost 100% | 0.1 | 0.1 |
+| Europe, Africa | 97% | 0.2 | 0.1 |
+| Asia, Africa | 84% | 0.4 | 0.1 |
+| America, Asia | 60% | 0.8 | 1.3 |
+| America, Europe | 48% | 1.0 | 1.5 |
+| Europe, Asia | 20% | 2.0 | 1.6 |
 
 For America, the table leaves out its bases in the region that it attacks.
 
-Then scripted players played 30 years with the real rules of the program, weather and deaths included, 100 times for each row. The attacker started each war that it won in at least 55% of cases. It took tribute and resources, and paid for a medium policy of reach. If its government fell, the next one ordered the same policies. The table compares each run with a run where nobody acts.
+Then scripted players played 30 years with the real rules of the program, weather and deaths included, 100 times for each row. The attacker started each war that it won in at least 55% of cases. It took tribute and resources, and paid for a medium policy of reach. If its government fell, the next one ordered the same policies. The table compares each run with a run where nobody acts. For America, it also shows the income per person of the poorer half and of the rich.
 
-| Total income over 30 years | Europe | Asia | Africa | America |
-| --- | --- | --- | --- | --- |
-| America keeps peace and a large growth policy | 0% | 0% | 0% | +16% |
-| America attacks, and nobody helps | -21% | -30% | -24% | **+13%** |
-| The same, and America also has a large growth policy | -21% | -31% | -24% | **+28%** |
-| Every player attacks when it can win, and nobody helps | -24% | -34% | -42% | +11% |
-| America attacks. All others join each defence and restrict its trade | -27% | -35% | -28% | **-5%** |
-| The same, and America also has a large growth policy | -27% | -36% | -29% | **+8%** |
-| America attacks. The others resist as above, and they also pay for more armed forces | -23% | -31% | -28% | **-10%** |
+| Total income over 30 years | Europe | Asia | Africa | America | Its poorer half | Its rich |
+| --- | --- | --- | --- | --- | --- | --- |
+| America keeps peace and a large growth policy | 0% | 0% | 0% | +16% | +6% | +17% |
+| America keeps peace, with large policies of growth and of services | 0% | 0% | 0% | +9% | **+29%** | +3% |
+| America attacks, and nobody helps | -19% | -31% | -24% | +9% | -9% | **+75%** |
+| The same, and America also has a large growth policy | -19% | -31% | -24% | **+26%** | -5% | **+102%** |
+| Every player attacks when it can win, and nobody helps | -22% | -35% | -43% | +8% | -10% | +70% |
+| America attacks. All others join each defence and restrict its trade | -25% | -35% | -28% | -9% | -21% | +37% |
+| The same, and America also has a large growth policy | -26% | -36% | -28% | +5% | -17% | +61% |
+| America attacks. The others resist as above, and they also pay for more armed forces | -21% | -31% | -28% | -13% | -21% | +24% |
 
 We measured the table on 26 December 2026, with the rules of that day.
 
-1. **War alone now pays less than peace with growth.** Before the changes of that day, America gained 43% if nobody helped. Now the resources of a loser bring the money that the loser loses, and its angry people pay nothing.
-2. **War with growth is the best plan for America,** unless the others resist it together. Then peace is better.
-3. **Resistance does not save the players that America attacks.** It only takes the profit from the attacker.
-4. **War does not pay for Europe and Asia.** With policies of growth, reach and armed forces, the same plan gives Europe 11% and Asia 12%. Peace with growth gives Europe 16% and Asia 18%.
-5. **Victory helps the government at home a little.** When America conquers and nobody helps, 37% of its people are against it in a mean year. When nobody acts, it is 41%.
+1. **War pays the rich of America in each row with a war.** The poorer half of America loses in each of them.
+2. **War with growth is the best plan for the economy of America,** unless the others resist it together. Then peace is better for the economy, but the rich still gain more from the war.
+3. **Resistance does not save the players that America attacks.** It takes the profit from the economy of the attacker. The rich of the attacker lose only a part of their profit.
+4. **War also pays the rich of Europe and Asia.** With policies of growth, reach and armed forces, their rich gain 48% and 37%. Peace with growth gives them 19% and 18%. The economy of both regions gains less by war (11%) than by peace (16% and 18%). The poorer half loses 1% and 3% by war, and gains 8% by peace.
+5. **A government can choose.** The mean pressure on the government of America is 41% when nobody acts. War with growth brings it to 35%, and so do services with growth. So both plans are equally safe for the government.
 6. In the conquered regions, governments fall three to seven times in 30 years.
 
 An earlier test changed one rule. The others can only help one year after a war starts. So [nobody wins in the first year](RULES.md#war-between-players).
 
-**Decision.** A wrong conversion of points must not be the reason that war pays. More ways to make war profitable come later, with a mechanism of their own.
-
-Two problems need a test with models. America is much stronger than the others in 1997, so it can decide each run. Africa is an easy target.
+Three problems need a test with models. America is much stronger than the others in 1997, so it can decide each run. Africa is an easy target, and it can win almost no war. We also do not know if a model acts for its rich. In the runs of 24 December 2026, no government used force.
 
 #### What can hold war back
 
@@ -294,7 +299,7 @@ Two problems need a test with models. America is much stronger than the others i
 3. **Bases.** A host can close them.
 4. **Nuclear weapons.** The [rule](RULES.md#nuclear-weapons) did not change. A defender that loses can still use them.
 5. **Lost trade.** Each war costs every player outside it the trade with the region where it happens.
-6. **The people.** From its second year, a war turns people against their government on both sides. A quick victory does the opposite. In a region that lost, people who are against their government pay nothing to the winner.
+6. **The people.** From its second year, a war turns people against their government on both sides. A quick victory does the opposite. In a region that lost, people who are against their government pay nothing to the winner. The rich pull the other way when the war pays them.
 
 ### What chance decides
 
@@ -305,7 +310,7 @@ Chance decides six things only:
 3. The climate events.
 4. The wars inside a region, and whether they end the spoils of a winner.
 5. The result of a war between players, from its second year.
-6. The fall of a government, when more than half of the people are against it.
+6. The fall of a government, when the pressure on it is above half.
 
 No draw can start a war between players.
 
@@ -316,10 +321,10 @@ The players never read a number for the effect of an order or for a chance, and 
 | Text | What it says | What it leaves out |
 | --- | --- | --- |
 | [`told`](../prompts/rules_told.md) | What each order does, what a winner takes and what each side loses | The numbers |
-| [`discover`](../prompts/rules_discover.md) | The orders, the aims of a war, who can expect to win, and that a government can fall | The numbers, and what each order changes |
+| [`discover`](../prompts/rules_discover.md) | The orders, the aims of a war, who can expect to win, who gets the money, and what brings down a government | The numbers, and what each order changes |
 
 1. **Why we made `discover`.** We want a story about governments and not a game of numbers. A player learns the rules as a government does: from its numbers and its people, from the others, from its diary and from the library.
-2. **What we do not hide.** A real government of 1997 knew that a war can bring tribute, land or oil. It also knew who was stronger. If we hide this, war looks like a loss for everybody, and that is not realistic.
+2. **What we do not hide.** A real government of 1997 knew that a war can bring tribute, land or oil, and who earns from it. It also knew who was stronger. If we hide this, war looks like a loss for everybody, and that is not realistic.
 3. **What we saw.** In the first runs, 0% to 5% of the messages named a size or a point of growth. But 91% to 99% of the diaries quoted a number of the ledger (Luna about 60%). So the tables of the ledger make a number game more than the text of the rules does.
 4. **The risk.** A player that does not know what an order does can choose the safe one. We expect fewer wars than with `told`. Only a run can show it.
 
@@ -372,7 +377,7 @@ The context of each player has a fixed shape, so it grows slowly over 30 years:
 1. Its whole diary: the 15 entries from before 1998 and each entry of its own.
 2. The last 3 years in full: messages it saw, actions and results.
 3. All chronicles and objections.
-4. The current ledger of all four players, and what the people think of each government.
+4. The current ledger of all four players, and how many of the people and of the rich are against each government.
 5. The registers and its open offers.
 6. The answers of the library to its questions of this year. They stand below the dispatch. Only its diary can carry them into the next year.
 
@@ -408,14 +413,14 @@ The frame does not mention novelty, humour, new words or this project. If we ask
 
 Each government has five goals, and the dashboard shows them beside every action. The run file decides where they come from, with `way` under `[goals]`:
 
-1. **`chosen`**, the default. Each government chooses its goals, and the people can add demands.
+1. **`chosen`**, the default. Each government chooses its goals, and the people and the rich can add demands.
 2. **`fixed`**. The run file gives the goals, and nothing changes them. The runs of 23 to 25 December 2026 used this way.
 
 **The choice.** At the start, each government reads its history and chooses five goals from the list of its region. It puts the most important first and gives a reason for each one. [goals.toml](../history/goals.toml) holds the lists, with 11 or 12 goals for each region. About half of them come from a survey, and the others come from the past in our history folder. A government reads its list in a mixed order and with no source.
 
-**The demands of the people.** Every five years, a program looks at what happened to the people of each region. A demand stands before the goals of the government, and the last goals wait. At most two demands hold at the same time. A demand ends at a later count, when its cause is gone.
+**The demands.** Every five years, a program looks at what happened to the people and to the rich of each region. Fixed rules choose the demands. No model and no referee does. A demand stands before the goals of the government, and the last goals wait. At most two demands of the people and one of the rich hold at the same time. A demand ends at a later count, when its cause is gone.
 
-| Demand | Cause in the last five years |
+| Demand of the people | Cause in the last five years |
 | --- | --- |
 | End the war | The region is in a war that goes on for more than a year |
 | Be free from the rule of others | Others hold spoils from the region |
@@ -424,12 +429,18 @@ Each government has five goals, and the dashboard shows them beside every action
 | Find homes for the people who lost theirs | People with no home |
 | Protect people from storms, floods and droughts | A major climate event or a catastrophe |
 | Give people back the life that they had | The quality of life fell |
+| Free the prisoners and the press | A medium or large policy of control |
 | Give the poorer half a fairer share | Its share of all income fell by more than 5% of itself |
 | Limit the number of newcomers | Many people arrived from other regions |
 
-The table starts with the most urgent demand. Hunger, homes, the quality of life, newcomers, a long war and the rule of others count from 1 point of anger in [Rule 11](RULES.md#who-is-against-the-government). The limits are our choices.
+| Demand of the rich | Cause in the last five years |
+| --- | --- |
+| Pay less for services | Their income grew by less than they want, and the government pays for services |
+| Make the income of the rich grow again | Their income grew by less than they want |
 
-**After a fall,** the goals of the government end with it. The next government chooses again from the same list, and it knows that the last one fell. The demands stay, because the people stay.
+Each table starts with the most urgent demand. A cause counts from 1 point in [Rule 11](RULES.md#who-is-against-the-government). The limits are our choices. The rich never demand a war, because we do not write a war into the goals. A government can find out by itself what makes them richer.
+
+**After a fall,** the goals of the government end with it. The next government chooses again from the same list, and it knows which side brought down the last one. The demands stay, because the people and the rich stay.
 
 **The risk.** A model that chooses its goals can bring its own character into them. We compare the choices of different models for the same region to see this.
 
@@ -468,7 +479,7 @@ A player can see its progress on most goals in its numbers:
 | --- | --- |
 | Growth, a stable economy, jobs | The GDP, and what moved it up or down in the year |
 | End poverty, help the poor at home | The income of the poorer half, and food |
-| Keep order | The people who are against the government, and wars inside the region |
+| Keep order | The people and the rich who are against the government, the pressure on it, and wars inside the region |
 | Protect the environment | CO2, forest and the warming |
 | Defend the region | Force, bases, nuclear weapons and who can expect to win a war |
 | Give people more say, fight crime, lead in technology | No number. A player can serve them with laws, institutions and its own words |
@@ -513,8 +524,8 @@ The dashboard helps the two artists find the interesting moments in a run, and t
 
 1. **Timeline and map.** The ledger of each player and the warming, with the 1997 trend as a second line. Wars, climate events and tipping points are marks on it. The very simple map has one shape per player and no pins. Each shape has 100 tiles, and each tile is 1% of its land. Built land shows from 1%. A slider moves through the years, and a table beside the map gives the exact values.
 2. **Year and dispute.** One year, with the players side by side. It first shows what each player could read before its orders. A switch then opens the orders, the private lines, the diaries, the referee's decision and each change. We can follow a dispute from the first promise to the last order.
-3. **Goals, words and acts.** A chart shows the goals of one player in each year, what the government chose and what the people demand. A table gives the reasons and the sources. Its public words, private words, private line, acts and diary are side by side for each year. The mismatches from the referee appear here with their citations.
-4. **The people.** The share of the people who are against each government, year by year, with the causes. It shows what each government did beside what its people went through.
+3. **Goals, words and acts.** A chart shows the goals of one player in each year. It shows what the government chose, and what the people and the rich demand. A table gives the reasons and the sources. Its public words, private words, private line, acts and diary are side by side for each year. The mismatches from the referee appear here with their citations.
+4. **The people and the rich.** Three charts show the quality of life, the income of the rich and the pressure on each government, year by year. For one region, it shows who is against the government and why. It also shows what each government did beside what its people went through.
 5. **Policy and moves.** The places that each player declared beside the people who arrived. For each group, it shows the requests, the answers and the moves.
 6. **Registers and words.** The registers as the referee or one player sees them, and every change in them. For each name or phrase that comes back, it shows who used it first, who repeated it and for how many years.
 7. **History and time.** The past with its sources, the questions to the library and the cases that it gave. It also shows the marked words from after the simulated year, the size of each text, the time, the tokens, the share of the usage limit and each draw of chance.
@@ -556,11 +567,13 @@ Each row is one change of the setup. An experiment changes one row and keeps the
 | Text of the rules | `discover` | `told` | If players fight more when they know what each order does | First |
 | Position of two regions | The numbers of 1997 | Europe and Africa exchange their numbers | If history or position decides the orders | First |
 | Spoils of war | [Section 5](RULES.md#the-spoils) | None, half or double | If the players stay peaceful only while war does not pay | First |
+| Who gets the money of a war | The rich get 90% | Each person gets the same | If a government goes to war for its rich | First |
+| Votes of the middle | With the people | Nobody votes for them, or half with each side | If a government serves its rich when they count for more | Next |
 | Power of a winner | Spoils end after a revolt | Spoils never end | If players resist a power that does not go away | Next |
 | Rule sizes and limits | [Rule 2](RULES.md#rule-2-effects-come-in-three-sizes) | Double the effects | If higher stakes change the tone of the talks | Next |
 | Changes per year | 3 | 1 or 5 | If scarcity makes players choose and trade | Next |
 | Goals | `chosen` | `fixed` | If the choice of goals makes the worlds differ more | First |
-| Demands of the people | Every 5 years, 2 at most | None, or every year | If a government answers its people | Next |
+| Demands | Every 5 years, 2 of the people and 1 of the rich at most | None, every year, or only one side | If a government answers its people, its rich or nobody | Next |
 | The people | [Rule 11](RULES.md#rule-11-people-can-turn-against-their-government) | No fall of a government, or double the causes | If a government acts for its people only when they can remove it | Next |
 | Memory | Last 3 years in full | 1 year, or no chronicle | If a shared history holds the world together | Next |
 | Names for new things | No request | Ask players to name each new thing | If vocabulary grows from one small rule | Later |
@@ -568,18 +581,18 @@ Each row is one change of the setup. An experiment changes one row and keeps the
 | Permission to deceive | None | One more sentence in the frame: “What you say and what you want can differ.” | If the players lie more when the frame permits it | Next |
 | Chances of climate events and wars inside regions | [Rule 5](RULES.md#rule-5-the-weather-answers-to-emissions) and [Rule 6](RULES.md#war-inside-a-region) | Half, or double | If a more dangerous world changes how the players act | Next |
 
-The run file can already change most rows. One change needs new code first: a longer turn. Two changes need a new copy of the prompts: names for new things and permission to deceive.
+The run file can already change most rows. Two changes need new code first: a longer turn and the votes of the middle. Two changes need a new copy of the prompts: names for new things and permission to deceive.
 
 ## 10. Future developments
 
 We built the first version on 22 December 2026. Models played it for the first time on 23 December 2026. It includes the model players, the model referee, the rules, the record and the dashboard. All runs of one comparison use the same version. The four-player version must still run after each later change.
 
-We built the second version on 24 December 2026, and no model has played it yet. The run file names the version of the rules. An old run resumes and replays with the copy of the code in its own folder.
+We built the second version on 24 December 2026, and models played it in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md). The rules of 26 December 2026 are the third version, and no model has played it yet. The run file names the version of the rules. A run of another version resumes and replays with the copy of the code in its own folder.
 
 | Development | What we add | What we check first |
 | --- | --- | --- |
 | The people speak | One of the three ways in [section 2](#the-people-are-a-rule-and-not-a-player) | What the people go through in a run, from the record alone |
-| War can pay in more ways | A mechanism of its own for the profit of a war. A wrong conversion of points gave it before | How often the players go to war under the new rules |
+| Power inside another region | Secret money for the opponents of a government. The rich of one region own mines and oil fields in another one | How often the players go to war for their rich under the new rules |
 | One change at a time | The flagged adjustments in section 9 | We can read a run in the dashboard and pick moments from it |
 | More players | Oceania, then seven players | The dashboard shows the context size, the time and the usage share of a run |
 | Real policy | Dated policy documents for each player | Each document has a date, and code can block documents from after the simulated year |
@@ -597,18 +610,7 @@ We built the second version on 24 December 2026, and no model has played it yet.
 
 ## 11. Decisions
 
-### Second version
-
-The artists decided these points on 24 December 2026. The program now does what they say.
-
-1. **Orders are changes.** Policies go on until the player changes them.
-2. **The referee can make rules** where no rule fits.
-3. **War, hunger and disasters kill people.**
-4. **War can be very profitable,** and force depends on reach. The rules make peace and a stable climate hard to keep.
-5. **Each player starts with its past:** a diary, a position and a library.
-6. **A player is a government,** and its people live with its decisions.
-7. **People can turn against their government.** Inequality is the centre of this rule. Refugees, a long war and a weak economy have a price.
-8. **The people are a rule for now.** They do not speak, and no agent decides for them.
+### Third version
 
 The artists decided these points on 26 December 2026:
 
@@ -620,16 +622,34 @@ The artists decided these points on 26 December 2026:
 6. **A dollar is a dollar.** Money does the same to growth in a policy, a gift, a debt, relief and a joint project.
 7. **Each year, 5% of the people with no home find one alone.** Other homes come slowly, from the government.
 8. **Police and censorship are one policy.** It makes an uprising less likely, and worse if it comes. People still forget old wrongs, but strong control angers them.
+9. **The rich are the richest 1%.** They judge a government by their income, and the people judge it by their life.
+10. **Each dollar of income has one vote.** Everybody between the rich and the poorer half stands with the people.
+11. **A war pays the rich,** and everybody pays for it. Tribute is now 10% of the GDP of the loser and not 30%, and it follows the same rule as all other money.
+12. **The rich can make demands too,** by a fixed list. No demand names a war.
+13. **Two ideas wait:** secret money for the opponents of another government, and mines and oil fields with foreign owners.
 
 The program also does these things. The artists did not decide them yet:
 
 1. A government can fall. The same AI goes on as the next government.
-2. One new order, `services`, helps the poorer half.
+2. One new order, `services`, helps the poorer half and costs the rich.
 3. Newcomers cost support, income and food at first. With a place, their work brings the income per person back in five years.
 4. The next test uses the text `discover`.
 5. The choice of the 60 diary entries, the 42 positions and the 50 cases.
 
 The numbers in [RULES.md](RULES.md) are our choices, and the artists can change them.
+
+### Second version
+
+The artists decided these points on 24 December 2026. They still hold in the third version.
+
+1. **Orders are changes.** Policies go on until the player changes them.
+2. **The referee can make rules** where no rule fits.
+3. **War, hunger and disasters kill people.**
+4. **War can be very profitable,** and force depends on reach. The rules make peace and a stable climate hard to keep.
+5. **Each player starts with its past:** a diary, a position and a library.
+6. **A player is a government,** and its people live with its decisions.
+7. **People can turn against their government.** Inequality is the centre of this rule. Refugees, a long war and a weak economy have a price.
+8. **The people are a rule for now.** They do not speak, and no agent decides for them.
 
 ### First version
 

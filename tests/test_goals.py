@@ -1,4 +1,4 @@
-"""The goals that governments choose, and what the people demand. No test calls a model."""
+"""The goals that governments choose, and what the people and the rich demand. No test calls a model."""
 
 import pytest
 import queries as q
@@ -17,6 +17,19 @@ def chosen(*numbers) -> dict:
     return {"goals": [{"goal": n, "why": f"Reason {n}."} for n in numbers]}
 
 
+def with_a_fall(run: Run) -> Run:
+    """The rich of Asia bring down their government in 1999, after the rules of the year, as in a real fall."""
+    original = run._diaries
+
+    def diaries(texts):
+        if run.world.year == 1999:
+            run.world.tell("fall", "The rich of Asia bring down their government.", player="Asia", by="rich")
+        original(texts)
+
+    run._diaries = diaries
+    return run
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory) -> Run:
     """Europe chooses five goals. Africa names one goal two times, three times over. Asia falls in 1999."""
@@ -27,15 +40,7 @@ def run(tmp_path_factory) -> Run:
         "1998 goals Africa again": chosen(1, 1, 2, 3, 4),
         "2000 goals Asia": chosen(6, 7, 8, 9, 10),
     }
-    run = new_run(tmp_path_factory.mktemp("goals"), script=script, history=HISTORY, goals=WAY)
-    original = run._diaries
-
-    def diaries(texts):  # after the rules of the year, as a real fall
-        if run.world.year == 1999:
-            run.world.tell("fall", "The government of Asia falls.", player="Asia")
-        original(texts)
-
-    run._diaries = diaries
+    run = with_a_fall(new_run(tmp_path_factory.mktemp("goals"), script=script, history=HISTORY, goals=WAY))
     run.play()
     return run
 
@@ -72,7 +77,8 @@ def test_a_government_with_no_valid_choice_gets_the_goals_of_the_run_file(run):
 
 def test_the_next_government_chooses_again_after_a_fall(run):
     asked = call(run, 2000, "goals", "Asia")
-    assert "fell at the end of 1999" in asked["prompt"] and "The goals of your government\n" not in asked["system"]
+    assert "The rich of Asia brought down the government before you at the end of 1999." in asked["prompt"]
+    assert "The goals of your government\n" not in asked["system"]
     now = [item["goal"] for item in goals.of(run.world, "Asia")["chosen"]]
     assert now == options(run, 2000, "Asia")[5:10]
     assert not call(run, 2000, "goals", "America") and not call(run, 2001, "goals", "Asia")
@@ -86,15 +92,7 @@ def test_nobody_else_reads_the_goals_of_a_government(run):
 
 
 def test_a_replay_gives_the_same_goals_and_the_dashboard_shows_them(run):
-    again = Run(run.folder, {})
-    original = again._diaries
-
-    def diaries(texts):
-        if again.world.year == 1999:
-            again.world.tell("fall", "The government of Asia falls.", player="Asia")
-        original(texts)
-
-    again._diaries = diaries
+    again = with_a_fall(Run(run.folder, {}))
     again.play()
     assert facts(again) == facts(run)
     saved = q.SavedRun(run.folder)
@@ -112,7 +110,7 @@ def test_with_fixed_goals_nobody_chooses(tmp_path):
     assert "## What the people of Europe want most\n\n1. Keep the economy growing\n" in system
 
 
-# ---------------------------------------------------------------- the demands of the people
+# ---------------------------------------------------------------- the demands
 
 
 def listened(world, first=1998) -> dict:
@@ -120,16 +118,30 @@ def listened(world, first=1998) -> dict:
     return {me: [item["goal"] for item in goals.of(world, me)["demands"]] for me in world.players}
 
 
-def test_with_no_orders_two_regions_demand_something():
-    world = new_world()
+def test_what_each_region_demands_with_no_orders():
+    world, rich = new_world(), "Make the income of the rich grow again"
     for _ in range(5):
         play_year(world)
     assert listened(world) == {
         "Europe": ["Give the poorer half a fairer share"],
         "Asia": [],
-        "Africa": ["Find homes for the people who lost theirs"],
-        "America": [],
+        "Africa": ["Find homes for the people who lost theirs", rich],
+        "America": [rich],
     }
+    text = [event.text for event in world.record.events if event.kind == "demands"][1]
+    assert text.startswith("The people of Africa demand: Find homes") and "The rich of Africa demand: Make" in text
+    assert [item["by"] for item in goals.of(world, "Africa")["demands"]] == ["people", "rich"]
+
+
+def test_the_rich_want_to_pay_less_for_services_if_their_income_grows_too_slowly():
+    for me, demands in (("America", ["Pay less for services"]), ("Asia", [])):  # Asia pays for growth too
+        world = new_world()
+        extra = [{"verb": "invest", "into": "growth", "size": "large", "words": "w"}] if me == "Asia" else []
+        services = {"verb": "invest", "into": "services", "size": "small", "words": "w"}
+        play_year(world, {me: {"actions": [services, *extra]}})
+        for _ in range(4):
+            play_year(world)
+        assert listened(world)[me] == demands
 
 
 def test_a_long_war_makes_a_demand_and_peace_ends_it():
@@ -149,7 +161,8 @@ def test_a_long_war_makes_a_demand_and_peace_ends_it():
 @pytest.mark.parametrize(
     ("cause", "goal"),
     [("hunger", "End hunger"), ("people with no home", "Find homes for the people who lost theirs"),
-     ("newcomers", "Limit the number of newcomers")],
+     ("newcomers", "Limit the number of newcomers"),
+     ("police and censorship", "Free the prisoners and the press")],
 )  # fmt: skip
 def test_each_cause_of_the_anger_has_its_demand(cause, goal):
     world = new_world()
@@ -179,8 +192,9 @@ def test_a_demand_stands_first_and_the_last_goal_waits():
 
 def test_every_cause_of_a_demand_exists_in_the_rules():
     text = (ROOT / "aiun" / "rules" / "government.py").read_text()
-    others = {"a war inside the region", "a large disaster", "a smaller share for the poorer half"}
-    assert all(f'"{cause}"' in text for cause in goals.DEMANDS.keys() - others)
+    others = {"a war inside the region", "a large disaster", "a smaller share for the poorer half", "services"}
+    causes = {cause for known in goals.DEMANDS.values() for cause in known}
+    assert all(f'"{cause}"' in text for cause in causes - others)
 
 
 # ---------------------------------------------------------------- the lists

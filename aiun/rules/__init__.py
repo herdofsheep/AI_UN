@@ -72,7 +72,6 @@ def apply(world: World, turn: Turn):
     ledger.close(world, turn)
     war.decide(world, turn)
     war.hold(world, turn)
-    war.pay_tribute(world)
     war.arm(world)
     control.enforce(world)
     government.judge(world, turn)

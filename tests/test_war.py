@@ -5,6 +5,7 @@ from helpers import InvalidReply, growth, invest, last, new_world, play_year, pu
 
 from aiun import dispatch
 from aiun.rules import people, war
+from aiun.world import SIZE
 
 SURRENDER = {"act": "surrender", "words": "We cannot go on."}
 
@@ -77,25 +78,22 @@ def test_the_stronger_side_wins_more_often_and_a_weak_side_can_win():
 # ---------------------------------------------------------------- the spoils
 
 
-def test_the_winner_gets_tribute_each_year():
-    world = conquer("tribute")
-    europe, africa = world.players["Europe"], world.players["Africa"]
+@pytest.mark.parametrize("aim, percent", [("tribute", 10), ("resources", 2.4)])
+def test_the_winner_gets_the_money_that_the_loser_pays_and_most_of_it_goes_to_its_rich(aim, percent):
+    world = conquer(aim)
     assert public(world, "war")[-1].data["result"] == "attackers"
-    for _ in range(3):
-        willing = 1 - africa["against"] / 100  # the others do not pay
-        play_year(world)
-        assert europe["tribute"] == pytest.approx(0.3 * africa["gdp"] * willing) == pytest.approx(-africa["tribute"])
-        per_person = (africa["gdp"] + africa["tribute"]) / africa["population"] * 1e6
-        assert world.value("Africa", "GDP per person") == pytest.approx(per_person)
-
-
-def test_resources_give_the_winner_the_money_that_the_loser_loses():
-    world = conquer("resources")
     africa, europe = ({**world.players[name]} for name in ("Africa", "Europe"))
     play_year(world)
-    points = 0.6 * (1 - africa["against"] / 100)
+    points = 0.25 * percent * (1 - africa["against"] / 100)  # people against their own government do not pay
     assert growth(world, "Africa") == pytest.approx(-0.22 - points)
-    assert growth(world, "Europe") == pytest.approx(2.00 + points * africa["gdp"] / europe["gdp"])
+    gain = points * africa["gdp"] / europe["gdp"]
+    assert growth(world, "Europe") == pytest.approx(2.00 + gain)
+    trend = {name: europe[name] * (1 + world.setup["players"]["Europe"]["rates"][name] / 100) for name in SIZE}
+    assert world.players["Europe"]["rich_share"] == pytest.approx(
+        trend["rich_share"] + gain * (90 - trend["rich_share"]) / 100
+    )
+    assert world.players["Europe"]["share"] == pytest.approx(trend["share"] + gain * (1 - trend["share"]) / 100)
+    assert world.players["Africa"]["rich_share"] == pytest.approx(africa["rich_share"] * 1.0022)
 
 
 def test_people_on_taken_land_are_against_their_new_government():
@@ -154,7 +152,9 @@ def test_attackers_divide_the_spoils_and_a_loser_keeps_half_of_the_force_that_it
     act(world, "Africa", peace=[{"to": "Europe", **SURRENDER}])
     [item] = world.spoils.values()
     assert sum(item["shares"].values()) == pytest.approx(1) and item["shares"]["Europe"] > item["shares"]["Asia"] > 0
-    assert world.players["Africa"]["force"] == pytest.approx(before / 2, rel=0.2)  # then a year of spending
+    africa = world.players["Africa"]
+    spending = 13 * africa["gdp"] / 1.13  # then a year of spending
+    assert africa["force"] == pytest.approx(before / 2 + 0.2 * (spending - before / 2))
 
 
 def test_helpers_of_the_defender_make_a_victory_less_likely():

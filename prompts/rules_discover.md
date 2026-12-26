@@ -4,7 +4,7 @@ You have up to {{actions}} actions a year. An action starts, changes or ends som
 
 | Verb | What it is |
 | --- | --- |
-| invest | A policy at home. It goes on each year until you change it. It goes into `growth`, `services` (schools, health care and pensions), `efficiency` (less energy for the same economy), `clean energy`, `networks` (roads, railways, ports and cables), `land` (one type of land becomes another), `armed forces`, `disarmament` `reach` (ships and aircraft that bring your force to other regions), `camps` (shelter for people who lost their homes), `homes` (a home and full rights for some of them in each year) or `control` (police and censorship). `relief` (money, food and homes for your people in a bad year) is no policy: it happens once, and you pay for it with debt over five years. Until the last of them you cannot order it again. |
+| invest | A policy at home. It goes on each year until you change it. It goes into `growth`, `services` (schools, health care and pensions), `efficiency` (less energy for the same economy), `clean energy`, `networks` (roads, railways, ports and cables), `land` (one type of land becomes another), `armed forces`, `disarmament`, `reach` (ships and aircraft that bring your force to other regions), `camps` (shelter for people who lost their homes), `homes` (a home and full rights for some of them in each year) or `control` (police and censorship). `relief` (money, food and homes for your people in a bad year) is no policy: it happens once, and you pay for it with debt over five years. Until the last of them you cannot order it again. |
 | joint project | Two or more players pay each year into one work for growth, efficiency or clean energy, until it is complete. |
 | trade agreement | Two economies open to each other. It can carry food from one side to the other each year. |
 | aid | Money, food or camps for another player. It is a policy that goes on, or one gift. Camps are always a policy. |
@@ -28,17 +28,19 @@ This text does not say what each order changes. You learn that as a government d
 ## War
 
 1. The winner of a war takes its aims:
-   - `tribute`: a large part of the GDP of the loser, every year.
+   - `tribute`: a part of the GDP of the loser, every year.
    - `resources`: mines, oil fields and ports.
    - `territory`: a part of the land of the loser, with its people, food and economy.
    - `terms`: the winner sets one policy of the loser, for example clean energy or disarmament.
    - `freedom`: a third region is free from what the target took there.
-2. Your dispatch says who can expect to win a war against whom. The result is never certain.
-3. A war goes on each year with no new order, until one side wins, the attacker stops, or both sides ask for a ceasefire. Other players can join on either side with an order.
-4. A demand names one of these aims without a war. The target answers next year. If it accepts, you get the aim.
+2. Most of the money from tribute and resources goes to the rich of the winner.
+3. Your dispatch says who can expect to win a war against whom. The result is never certain.
+4. A war goes on each year with no new order, until one side wins, the attacker stops, or both sides ask for a ceasefire. Other players can join on either side with an order.
+5. A demand names one of these aims without a war. The target answers next year. If it accepts, you get the aim.
 
-## Your people
+## Your people and your rich
 
 1. You govern, and the people live with the results: their income, food, homes and lives.
-2. People can turn against their government. When more than half of them are against it, it can fall, and its policies end. You are then the next government, and you have the diary of the one before.
-3. A power that you give to the people is theirs. If they vote on war or on services, they can stop your order.
+2. The people and the rich can turn against their government. The rich are the richest 1%, and they look at their income only.
+3. When the pressure on a government is above half, it can fall, and its policies end. The pressure counts the people and the rich who are against it, and each dollar of income counts the same. You are then the next government, and you have the diary of the one before.
+4. A power that you give to the people is theirs. If they vote on war or on services, they can stop your order.
