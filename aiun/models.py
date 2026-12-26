@@ -291,6 +291,7 @@ class Muse:
 
     LOGS = Path.home() / ".local/share/muse/sessions"
     MINUTES = 30
+    READ = 20_000  # bytes that one read shows with no cut
     DONE = "submit_result"  # the tool that ends the work of a child
 
     def __init__(self, effort: str):
@@ -305,7 +306,7 @@ class Muse:
         started, room = time.time(), self.rooms / uuid.uuid4().hex[:12]  # the name tells nothing about the player
         text, reply = "\n\n".join((system, dispatch, prompt)), room / "reply.json"
         room.mkdir(parents=True)
-        (room / "request.tmp").write_text(text)
+        (room / "request.tmp").write_text(self._plan(text) + text)
         (room / "request.tmp").rename(room / "request.md")
         try:
             while not (reply.is_file() and reply.stat().st_size and time.time() - reply.stat().st_mtime > 1):
@@ -321,6 +322,19 @@ class Muse:
             return self.read(said, logs, room.name, text)
         finally:
             shutil.rmtree(room)
+
+    @classmethod
+    def _plan(cls, text: str) -> str:
+        """The reads that show the whole request. One read of a child ends early, and then it can miss some lines."""
+        reads, size, first = [], 0, 3  # the plan has two lines
+        for number, line in enumerate(text.split("\n"), 3):
+            if size and size + len(line.encode()) > cls.READ:
+                reads.append((first, number - first))
+                size, first = 0, number
+            size += len(line.encode()) + 10  # the tool adds the number of the line
+        reads.append((first, number - first + 1))
+        listed = "; ".join(f"offset {offset}, limit {limit}" for offset, limit in reads)
+        return f"How to read this file: one read shows only a part of it. Make each of these reads first: {listed}.\n\n"
 
     def _logs(self, room: str, started: float) -> list[str]:
         """The logs of the children that got this request."""

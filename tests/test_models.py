@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -240,3 +241,14 @@ def test_muse_needs_its_room(monkeypatch):
     monkeypatch.delenv("AIUN_ROOM", raising=False)
     with pytest.raises(ValueError, match="AIUN_ROOM"):
         Muse("medium")
+
+
+def test_the_plan_of_muse_shows_each_line_one_time():
+    text = "\n".join(f"{n} " + "é" * (n * 37 % 900) for n in range(400))
+    plan = Muse._plan(text)
+    lines, seen = (plan + text).split("\n"), []
+    for offset, limit in re.findall(r"offset (\d+), limit (\d+)", plan):
+        part = lines[int(offset) - 1 : int(offset) - 1 + int(limit)]
+        assert len("\n".join(part).encode()) <= Muse.READ
+        seen += part
+    assert "\n".join(seen) == text
