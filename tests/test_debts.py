@@ -93,7 +93,9 @@ def test_a_loan_needs_a_yes_and_the_borrower_pays_it_back():
 @pytest.mark.parametrize(
     "player,order,reason",
     [
-        ("Asia", debt("cancel", "Africa"), "owes nothing to Asia"),
+        ("Asia", debt("cancel", "Africa"), "owes nothing to Asia, and only a lender can cancel a debt"),
+        ("Africa", debt("cancel", "Europe"), "only a lender can cancel a debt"),
+        ("Africa", debt("cancel", "Africa"), "and not Africa"),
         ("Europe", debt("pause", "Africa"), "needs `years`"),
         ("Europe", debt("default", "Africa"), "owes nothing to Africa"),
         ("Africa", debt("pay", "Europe"), "pays this debt already"),
@@ -103,3 +105,9 @@ def test_a_loan_needs_a_yes_and_the_borrower_pays_it_back():
 def test_an_order_about_a_debt_that_is_not_there_is_not_valid(player, order, reason):
     with pytest.raises(InvalidReply, match=reason):
         act(new_world(), player, order)
+
+
+def test_a_debt_to_itself_gets_one_clear_correction():
+    with pytest.raises(InvalidReply) as error:
+        act(new_world(), "Africa", debt("cancel", "Africa"))
+    assert "owes nothing" not in str(error.value)

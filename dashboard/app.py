@@ -552,7 +552,8 @@ def several_runs(run: q.SavedRun, other: q.SavedRun | None):
     places = folders if len(folders) <= most else chosen  # a run keeps its colour when another one leaves
     signs = {names[folder]: ("━━", LINES[places.index(folder)]) for folder in chosen}
     rows = [
-        {"run": name, "players": c.players(item), "referee": item.setup["models"]["referee"],
+        {"run": name, "rules": f"version {item.setup.get('version', 1)}",
+         "players": c.players(item), "referee": item.setup["models"]["referee"],
          "complete years": f"{len(item.years)} of {item.setup['years']}", "seed": item.setup["seed"]}
         for name, item in runs.items()
     ]  # fmt: skip

@@ -82,6 +82,8 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
     }
     if wrong := named - set(others):
         yield f"name other players that still exist, and not {join(sorted(wrong))}"
+        if isinstance(form, Debt):
+            return  # the next check would speak about a debt of the player to itself
     if isinstance(form, Aid) and form.once and form.size == "none":
         yield "a gift needs a size"
     if isinstance(form, Aid) and form.gift == "camps" and (form.once or form.secret):

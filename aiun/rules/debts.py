@@ -33,7 +33,7 @@ def mistakes(world: World, me: str, form):
             if in_default(world, form.partner):
                 yield f"{form.partner} does not pay its debts, so nobody lends to it"
         elif not name:
-            yield f"{form.partner} owes nothing to {me}"
+            yield f"{form.partner} owes nothing to {me}, and only a lender can {form.act} a debt"
         elif form.act == "pause" and not form.years:
             yield "a pause needs `years`"
     elif not (name := between(world, me, form.partner)):
