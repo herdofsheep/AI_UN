@@ -110,6 +110,8 @@ class Anybody:
             {"verb": "joint project", "partners": [other], "goal": rng.choice(GOALS), "size": size},
             {"verb": "joint project", "project": rng.choice(projects), "size": size} if projects else None,
             {"verb": "trade agreement", "partner": other},
+            {"verb": "trade agreement", "partner": other, "pays": rng.choice((me, other)), "billion": rng.randint(1, 9),
+             "price": {"money": 1} if secret else None},
             {"verb": "trade agreement", "partner": other, "food": {"sender": rng.choice((me, other)), "size": size}},
             {"verb": "trade agreement", "leave": trades[0]} if trades and rng.random() < 0.3 else None,
             {"verb": "aid", "to": other, "gift": rng.choice(("money", "food")), "size": size, "secret": secret,

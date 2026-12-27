@@ -104,10 +104,12 @@ def test_only_their_income_counts_for_the_rich_and_they_want_it_to_grow(change, 
     assert set(causes_of(world, "America", "rich")) <= {"their income", "time"}
 
 
-def test_each_dollar_of_income_counts_the_same_in_the_pressure_on_a_government():
+def test_a_dollar_of_the_rich_counts_three_times_in_the_pressure_on_a_government():
     world = new_world()
-    assert world.value("Africa", "pressure") == pytest.approx(0.221 * 54 + 0.779 * 44)
+    assert world.value("Africa", "pressure") == pytest.approx((3 * 0.221 * 54 + 0.779 * 44) / (3 * 0.221 + 0.779))
     world.set("players/Africa/rich_share", 50, "a test")
+    assert world.value("Africa", "pressure") == pytest.approx((3 * 54 + 44) / 4)
+    del world.rules["rich"]["weight"]  # a run of version 3
     assert world.value("Africa", "pressure") == pytest.approx((54 + 44) / 2)
 
 
@@ -357,7 +359,7 @@ def falling(share=90, rich=54, **changes):
     return world
 
 
-@pytest.mark.parametrize("share, rich, by", [(90, 20, "people"), (40, 100, "rich"), (90, 100, "people")])
+@pytest.mark.parametrize("share, rich, by", [(90, 20, "people"), (40, 100, "rich"), (90, 60, "people")])
 def test_a_side_brings_down_a_government_and_the_next_one_starts_with_no_policies(share, rich, by):
     world = falling(share, rich)
     act(world, "Africa", invest("growth"), invest("services"))

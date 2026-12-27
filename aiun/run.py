@@ -47,6 +47,8 @@ class Run:
             self.record.notice("start")
             start(world)
             history.remember(world, self.past)
+            if goals.are_chosen(world):
+                goals.listen(world)
             for number in range(1, world.setup["years"] + 1):
                 if not world.alive:
                     break
@@ -80,8 +82,9 @@ class Run:
         if number % setting["chronicle_every"] == 0:
             self._look_back(texts, world.year - setting["chronicle_every"] + 1)
         world.step = "end of year"
-        if goals.are_chosen(world) and number % world.setup["goals"]["years"] == 0:
-            goals.listen(world, world.year - world.setup["goals"]["years"] + 1)
+        if goals.are_chosen(world):
+            every = world.setup["goals"]["years"]
+            goals.listen(world, None if number % every else world.year - every + 1)
         world.tell("year complete", f"{world.year} is complete.", readers=())
         self.record.commit()
 
@@ -175,7 +178,8 @@ class Run:
         world, setup = self.world, self.world.setup
         values = {f"{name}_words": most for name, most in setup["words"].items()} | setup["turn"]
         values |= {"start_year": setup["start_year"], "last_year": world.year - 1, "year": world.year}
-        values |= {"players": join(setup["players"]), "player": actor, "most_change": setup["rules"]["made"]["most"]}
+        values |= {"players": join(setup["players"]), "player": actor, "most_change": setup["rules"]["made"]["most"],
+                   "rich_weight": setup["rules"]["rich"]["weight"]}  # fmt: skip
         if actor == "referee":
             return values | {f"{size}_gain": most for size, most in setup["rules"]["made"]["gain"].items()}
         if goals.are_chosen(world):
@@ -184,6 +188,7 @@ class Run:
             "others": join(player for player in setup["players"] if player != actor),
             "goals": dispatch.goals(world, actor),
             "rules": self.prompts.fill(f"rules_{setup['rules_text']}", **values),
+            "interest": self.prompts.fill("interest", **values) if setup["interest"] else "",
             "history_note": self.prompts.fill("history_note", **values) + " " if actor in self.past.diaries else "",
             "so_far": dispatch.events(world, actor, world.year, world.year),
             "library": self.library.get(actor, ""),

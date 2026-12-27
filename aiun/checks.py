@@ -9,7 +9,7 @@ from collections.abc import Iterator
 
 from aiun import replies
 from aiun.replies import Aid, Debt, Force, Invest, JointProject, Other, Restrict, Trade, Treaty
-from aiun.rules import debts, made, policies, powers, war
+from aiun.rules import deals, debts, made, policies, powers, war
 from aiun.rules.actions import needs_ruling, readers_of
 from aiun.rules.agreements import made_this_year
 from aiun.rules.ledger import residents
@@ -119,8 +119,10 @@ def _action(world: World, me: str, form: replies.Order) -> Iterator[str]:
         case Trade(leave=None):
             if not form.partner:
                 yield "name a `partner`, or an agreement to `leave`"
-            elif form.food and form.food.sender not in (me, form.partner):
-                yield f"the sender of the food is {me} or {form.partner}"
+            elif not wrong:
+                if form.food and form.food.sender not in (me, form.partner):
+                    yield f"the sender of the food is {me} or {form.partner}"
+                yield from deals.mistakes(world, me, form)
         case Trade():
             if str(form.leave) not in world.in_force("trade agreement", me):
                 yield f"#{form.leave} is not a trade agreement of {me} in force"

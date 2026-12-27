@@ -146,10 +146,21 @@ class Food(Form):
     size: Size
 
 
+class Price(Form):
+    """What the side that gains from one-sided terms gives for them, one time."""
+
+    cancel_debt: float | None = Field(None, gt=0)  # billion US$ that the paying side owes it
+    money: float | None = Field(None, gt=0)  # billion US$
+    lift: Number | None = None  # a restriction of its own on the paying side
+
+
 class Trade(Order):
     verb: Literal["trade agreement"]
     partner: Player | None = None
     food: Food | None = None
+    pays: Player | None = None  # the side that the terms cost something. Empty: equal terms
+    billion: float | None = Field(None, gt=0)  # US$ that it pays to the other side in each year
+    price: Price | None = None
     leave: Number | None = None
 
 

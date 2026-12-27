@@ -12,6 +12,8 @@ The [design](../DESIGN.md) gives the purpose. The [rules](../RULES.md) describe 
 
 ## The next test
 
+**Since 27 December 2026, the program plays version 4 of the rules.** Its first test is [mixed.toml](../../experiments/fourth/mixed.toml): 6 years with one model for each player. We look for one-sided offers, refusals, trade cuts and force. It needs a clear yes from the artists. The text below describes the test of version 3.
+
 On 26 and 27 December 2026, four longer runs played the third version with the settings of this test. [The third results](RESULTS_3.md) hold what they show, and their questions come before the next run.
 
 Three full runs played the second version with fixed goals. The next test plays the third version, with chosen goals. It is [test.toml](../../experiments/test.toml): 6 years, from 1998 to 2003, with Sonnet as all four players and Opus as the referee. It makes 112 calls before retries. Each run needs a clear yes from the artists.

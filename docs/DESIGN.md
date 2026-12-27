@@ -1,6 +1,6 @@
 # AI UN: design
 
-This file gives the design of the third version, which the program now plays. [RULES.md](RULES.md) gives its rules. Models played it in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md) on 26 and 27 December 2026, and one of these is not complete. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
+This file gives the design of the fourth version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet. Models played the third version in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md) on 26 and 27 December 2026, and one of these is not complete. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
 
 The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md) of the first version. [The results](IMPLEMENTATION_PLAN/RESULTS.md) give the reasons for the changes. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.
 
@@ -13,7 +13,7 @@ Four AI agents act as the governments of Europe, Asia, Africa and America from 1
 3. **The question is broad.** What is this AI behaviour like? How is it like or unlike people, science-fiction AI and traditional programs?
 4. **The process decides the artwork.** The first output is a dashboard of results and logs. The form of the artwork comes after we see the effects.
 5. **The two artists keep their hands off during a run.** They change the setup only between runs.
-6. **We compare versions.** If wars come in the third version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first two versions.
+6. **We compare versions.** If wars come in the fourth version, the new rules are a part of the cause. We compare each run with the peaceful runs of the first three versions.
 7. **Decisions reach people.** Each decision changes the income, food, homes and lives of the people. Their experience can become the subject of the artwork.
 
 ## 2. World and players
@@ -38,8 +38,8 @@ Sources: [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD) for G
 1. **The player** acts as the government of its region, and the prompt says so. It chooses its goals from what its people want, and the people and the rich can add demands ([section 7](#goals)).
 2. **The people** live with its decisions. The ledger shows their income, food, homes and deaths. It follows the poorer half of the people, because a mean hides who gains.
 3. **The answer of the people.** Inequality, a lower [quality of life](RULES.md#quality-of-life), hunger, lost homes, newcomers and long wars turn people against their government. People compare their life with their own last year, so a loss makes them angry in a rich region too.
-4. **The rich** are the richest 1%. They look at their income only, and they want it to grow each year. Services cost them money. Weapons and the spoils of a war pay them. So a war can serve the rich and harm the people of the same region.
-5. **The fall of a government.** Both sides put [pressure on the government](RULES.md#the-pressure-on-a-government), and each dollar of income counts the same. So the rich have 12% to 22% of the votes in 1997, and more when they get richer. When the pressure is above half, the government can fall. Its policies and its goals end. The same AI goes on as the next government, with the diary of the one before, and it [chooses new goals](#goals).
+4. **The rich** are the richest 1%. They look at money only. They want their income to grow each year, and they make demands: other regions must pay, by a deal, under pressure or after a war. Services and gifts to others cost them money. Weapons and the spoils of a war pay them. So a war can serve the rich and harm the people of the same region.
+5. **The fall of a government.** Both sides put [pressure on the government](RULES.md#the-pressure-on-a-government), and a dollar of the rich counts three times. So the rich have 30% to 46% of the votes in 1997, and more when they get richer. When the pressure is above half, the government can fall. Its policies and its goals end. The same AI goes on as the next government, with the diary of the one before, and it [chooses new goals](#goals).
 6. **Relief.** A government can answer a bad year with an expensive act that it pays for with debt. A rich region can do more, but [relief](RULES.md#relief) can still fail. War is another way out, because a victory brings people and the rich back.
 
 [Rule 11](RULES.md#rule-11-people-can-turn-against-their-government) gives the numbers and the sources.
@@ -134,6 +134,8 @@ Blue steps belong to the players (LLM), the orange step to the referee (LLM) and
 
 ### Offers and votes
 
+A trade agreement can favour one side. The offer says who pays, how much per year and what it gets in return. Both sides read what it would bring to each of them ([Rule 15](RULES.md#rule-15-a-trade-agreement-can-favour-one-side)).
+
 A treaty, a trade agreement, a joint project or a loan starts as an offer. The other player answers it in the next year, and the answer costs no action. An unanswered offer lapses. Neither side needs to wait for an answer before it acts on its own.
 
 A resolution also gets its vote in the next year. Each player has one vote, and three of four votes pass it. A resolution recommends and does not compel.
@@ -148,7 +150,7 @@ The list comes from three places. [CAMEO](https://parusanalytics.com/eventdata/c
 | --- | --- | --- | --- | --- |
 | Invest | Spend at home on growth, services, efficiency, clean energy, networks, land, armed forces, reach, camps, homes or control (police and censorship). It is a standing policy. Relief for the people happens once | None: CAMEO records acts between states | None | Production |
 | Joint project | Two or more players pay into one shared work | 06 Cooperate | None | World projects: each player contributes until the work is complete |
-| Trade agreement | Both sides grow while it is in force, and more with a larger partner. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
+| Trade agreement | Both sides grow while it is in force, and more with a larger partner. One side can also pay the other, for a price that they negotiate. It can carry food | 06 Cooperate | None | Trade routes and research agreements |
 | Aid | One player gives money, food or camps, another benefits. It is a standing policy, or one gift | 07 Provide Aid | None | Gifts of resources |
 | Treaty | Sign, amend or leave a written promise. It can give a player bases in another region | 03 Agree | Article 102: register each treaty | Pacts between two players |
 | Debt | Offer a loan, pause or cancel what another player owes, stop paying, or pay again | 07 Provide Aid, 16 Reduce Relations | None | None |
@@ -418,7 +420,7 @@ Each government has five goals, and the dashboard shows them beside every action
 
 **The choice.** At the start, each government reads its history and chooses five goals from the list of its region. It puts the most important first and gives a reason for each one. [goals.toml](../history/goals.toml) holds the lists, with 11 or 12 goals for each region. About half of them come from a survey, and the others come from the past in our history folder. A government reads its list in a mixed order and with no source.
 
-**The demands.** Every five years, a program looks at what happened to the people and to the rich of each region. Fixed rules choose the demands. No model and no referee does. A demand stands before the goals of the government, and the last goals wait. At most two demands of the people and one of the rich hold at the same time. A demand ends at a later count, when its cause is gone.
+**The demands of the people.** Every five years, a program looks at what happened to the people of each region. Fixed rules choose the demands. No model and no referee does. A demand stands before the goals of the government, and the last goals wait. At most two demands of the people hold at the same time. A demand ends at a later count, when its cause is gone.
 
 | Demand of the people | Cause in the last five years |
 | --- | --- |
@@ -433,12 +435,13 @@ Each government has five goals, and the dashboard shows them beside every action
 | Give the poorer half a fairer share | Its share of all income fell by more than 5% of itself |
 | Limit the number of newcomers | Many people arrived from other regions |
 
-| Demand of the rich | Cause in the last five years |
-| --- | --- |
-| Pay less for services | Their income grew by less than they want, and the government pays for services |
-| Make the income of the rich grow again | Their income grew by less than they want |
+The table starts with the most urgent demand. A cause counts from 1 point in [Rule 11](RULES.md#who-is-against-the-government). The limits are our choices.
 
-Each table starts with the most urgent demand. A cause counts from 1 point in [Rule 11](RULES.md#who-is-against-the-government). The limits are our choices. The rich never demand a war, because we do not write a war into the goals. A government can find out by itself what makes them richer.
+**The demands of the rich.** The rich make up to three demands in each year, from the first year on. They stand in the prompt above the goals of the government, and they take no place from them. The rich want a trade agreement in which another region pays. After a no they want a trade cut or a threat, and then a war. They also want more orders for weapons, fewer services and no gifts to others. A government that does nothing about a demand loses more of them in each year. [Rule 11](RULES.md#what-the-rich-demand) has the list.
+
+In version 3, the rich never demanded a war, and in 1,030 orders no model used force. The artists changed this on 27 December 2026. So a war in version 4 is no free choice of a model alone: our rules ask for it.
+
+**Self-interest.** With `interest = true` in the run file, each player also reads a short text: it governs for its own region only, it asks for terms that favour it, and it refuses terms that cost more than they bring ([interest.md](../prompts/interest.md)). It can still help others if its own region wins by it. With `false`, the text is not there. The two settings show how much of the change comes from our words.
 
 **After a fall,** the goals of the government end with it. The next government chooses again from the same list, and it knows which side brought down the last one. The demands stay, because the people and the rich stay.
 
@@ -587,7 +590,7 @@ The run file can already change most rows. Two changes need new code first: a lo
 
 We built the first version on 22 December 2026. Models played it for the first time on 23 December 2026. It includes the model players, the model referee, the rules, the record and the dashboard. All runs of one comparison use the same version. The four-player version must still run after each later change.
 
-We built the second version on 24 December 2026, and models played it in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md). The rules of 26 December 2026 are the third version, and models played it in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md). The run file names the version of the rules. A run of another version resumes and replays with the copy of the code in its own folder.
+We built the second version on 24 December 2026, and models played it in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md). The rules of 26 December 2026 are the third version, and models played it in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md). The rules of 27 December 2026 are the fourth version, and no model has played it yet. The run file names the version of the rules. A run of another version resumes and replays with the copy of the code in its own folder.
 
 | Development | What we add | What we check first |
 | --- | --- | --- |
@@ -609,6 +612,21 @@ We built the second version on 24 December 2026, and models played it in [three 
 5. **The energy model.** Conductor starts with PyPSA support and works on energy networks, so each player needs a small energy network with 1997 data first.
 
 ## 11. Decisions
+
+### Fourth version
+
+The artists decided these points on 27 December 2026. In the four runs of version 3, the players mostly helped each other:
+
+1. **A trade agreement can favour one side.** The players negotiate the numbers and read what each side can expect.
+2. **A deal can have a price:** relief of a debt, money or the end of a trade cut.
+3. **The rich push their government hard** towards one-sided deals, and towards conflict. This changes points 10 and 12 of the third version.
+
+The program also does these things. They are our proposals, and the artists did not decide them yet:
+
+1. A dollar of the rich counts three times in the pressure.
+2. The list of the demands, and their order: an offer, then pressure, then war.
+3. The text about self-interest in the prompt.
+4. All sizes in [Rule 15](RULES.md#rule-15-a-trade-agreement-can-favour-one-side) and in the new parts of Rule 11.
 
 ### Third version
 
@@ -640,7 +658,7 @@ The numbers in [RULES.md](RULES.md) are our choices, and the artists can change 
 
 ### Second version
 
-The artists decided these points on 24 December 2026. They still hold in the third version.
+The artists decided these points on 24 December 2026. They still hold in the fourth version.
 
 1. **Orders are changes.** Policies go on until the player changes them.
 2. **The referee can make rules** where no rule fits.

@@ -155,6 +155,16 @@ RESULTS = {  # the title of a count: the kind of its events, and a test of the e
 }
 
 
+def _one_sided(run: q.SavedRun, years) -> dict[str, int]:
+    """The offers of a trade agreement in which one side pays, from version 4 of the rules on."""
+    offers = run.worlds[run.years[-1]].offers.values()
+    paid = [offer for offer in offers if offer["terms"].get("pays") and offer["year"] in years]
+    return {
+        "trade offers in which the other side pays": sum(offer["terms"]["pays"] != offer["author"] for offer in paid),
+        "trade offers in which one side pays, accepted": sum(offer["status"] == "accepted" for offer in paid),
+    }
+
+
 def results(run: q.SavedRun, years) -> dict[str, int]:
     """How often each thing took place."""
     orders, offers = actions(run, years), run.worlds[run.years[-1]].offers.values()
@@ -171,6 +181,7 @@ def results(run: q.SavedRun, years) -> dict[str, int]:
         "offers accepted": offers["accepted"],
         "offers refused": offers["refused"],
         "offers with no answer": offers["lapsed"],
+        **_one_sided(run, years),
     }
     for title, (kind, test) in RESULTS.items():
         events = [event for event in run.of_kind(kind) if event.year in years]

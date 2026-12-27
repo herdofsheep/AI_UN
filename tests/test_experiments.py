@@ -41,7 +41,7 @@ def test_a_player_that_must_discover_the_rules_does_not_read_what_an_order_chang
         run.play()
         made = call(run, 1998, "orders", "Asia")
         systems[name], numbers[name] = made["system"], made["dispatch"]
-    effects = ("costs some growth", "Both economies gain", "yours loses less", "Bases add", "gets this money",
+    effects = ("costs some growth", "both economies gain", "yours loses less", "Bases add", "gets this money",
                "Old anger", "Newcomers", "Inequality", "Nobody wins in the first year")  # fmt: skip
     assert all(words in systems["told"] and words not in systems["discover"] for words in effects)
     assert "{{" not in systems["discover"]

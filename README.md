@@ -8,7 +8,7 @@ The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
-3. [The rules](docs/RULES.md) give each rule of the third version with its numbers, its reasons and our decisions.
+3. [The rules](docs/RULES.md) give each rule of the fourth version with its numbers, its reasons and our decisions.
 4. [The assumptions](docs/ASSUMPTIONS.md) list what our world takes to be true, and which of it has a source.
 5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md), [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) and [the third results](docs/IMPLEMENTATION_PLAN/RESULTS_3.md) compare the runs with models.
 
@@ -110,13 +110,15 @@ These run files exist:
 1. `test.toml` is the next test: 6 years with one model as all four players.
 2. `exchange.toml` is the same test, but Europe and Africa exchange their numbers. It shows if history or position decides the orders.
 3. The folder `third/` has the comparison of models with version 3 of the rules: Luna, Muse Ember, Sonnet and one model for each player.
-4. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
+4. The folder `fourth/` has the test of version 4: 6 years with one model for each player. No model has played it yet.
+5. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
 
-Three rows change what the players know:
+Four rows change what the players know:
 
 1. `rules_text = "told"` gives the players the text that says what each order does. With `"discover"` they learn it from what happens.
 2. `history` names the folder of the past. The folder [history](history) has the diary of each player from before 1998, the positions of 1997 and 50 cases from the past. You can correct the files between two runs. A line with a wrong name, field or year stops the program before the first call.
 3. `library` names the file with the Wikipedia pages. If this row is empty, the players search the 50 cases.
+4. `interest = true` gives the players a short text: they govern for their own region only. With `false` they do not read it.
 
 Each run keeps a copy of its settings, prompts and history. A later change of a file does not change an earlier run.
 

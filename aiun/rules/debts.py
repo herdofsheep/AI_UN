@@ -44,7 +44,7 @@ def mistakes(world: World, me: str, form):
 
 def change(world: World, me: str, form, because: list):
     """A pause, a cancelled debt, a default, or the end of a default. It holds from this year on."""
-    lender = form.act in ("pause", "cancel")
+    lender, gone = form.act in ("pause", "cancel"), 0
     name = key(form.partner, me) if lender else key(me, form.partner)
     item = world.debts[name]
     match form.act:
@@ -62,7 +62,8 @@ def change(world: World, me: str, form, because: list):
         case "pay":
             new = {"default": None}
             text = f"{me} pays its debt to {form.partner} again."
-    event = world.tell("debt", text + quote(form.words), None, because, me, players=[me, form.partner], act=form.act)
+    event = world.tell("debt", text + quote(form.words), None, because, me, players=[me, form.partner], act=form.act,
+                       billion=gone)  # fmt: skip
     world.set(f"debts/{name}", {**item, **new}, text, [event])
 
 

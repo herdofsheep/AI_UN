@@ -1,6 +1,6 @@
 # AI UN: rules
 
-This file holds all rules of the third version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The first six runs of December 2026 used them. The rules of the second version stay in the folders of its three runs: `code` has the program, and `setup.json` has the numbers.
+This file holds all rules of the fourth version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The first six runs of December 2026 used them. The rules of the second version stay in the folders of its three runs: `code` has the program, and `setup.json` has the numbers.
 
 **Decision** marks a point that was a proposal or an open question before we built the program. The program does what each decision says.
 
@@ -49,10 +49,10 @@ With `discover`, a player learns the rules from the results of each year, from t
 
 Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 values.
 
-1. **Before the referee.** The people can stop an order that needs their vote (Rule 13). Code counts the votes of the Assembly, settles the offers, and records who gives up spoils and the answers about displaced people. Then it draws the weather.
+1. **Before the referee.** The people can stop an order that needs their vote (Rule 13). Code counts the votes of the Assembly, settles the offers with the price of each one-sided deal, and records who gives up spoils and the answers about displaced people. Then it draws the weather.
 2. **The referee decides.** It reads the orders, the deliveries of food and the weather in one call.
 3. **What took place.** Code records each decision and each new rule. It settles each delivery, then the clashes and the wars.
-4. **Policies.** Code starts, changes and ends policies. Then it applies every policy, every use of a rule that the referee made and the payments of each debt.
+4. **Policies.** Code starts, changes and ends policies. Then it applies every policy, every use of a rule that the referee made, and the payments of each debt and of each one-sided deal.
 5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
 6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move. Some get a home, and others get a place in a camp. Code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
@@ -174,7 +174,7 @@ An investment, a payment into a joint project and regular aid are **policies**. 
 | Invest in control (police and censorship) | A war inside the region and the fall of a government become less likely and worse (Rule 14) |
 | Invest in relief | Once. It takes away a part of the anger about a lower quality of life. The debt costs GDP growth for 5 years (Rule 11) |
 | Joint project | Complete at US$300 billion in 5 years. Each payer then gains for 10 years, by the part of its GDP that it paid. For 1.6% of its GDP, it gets 0.3 points per year |
-| Trade agreement | GDP growth up for both, by 0.13 points × the part of the partner in the GDP of all players. No cost. It can carry food (Rule 8) |
+| Trade agreement | GDP growth up for both, by 0.13 points × the part of the partner in the GDP of all players. No cost. One side can also pay the other (Rule 15). It can carry food (Rule 8) |
 | Aid | The giver pays the cost. The receiver gets the same money as growth, or food or camps (Rule 8) |
 | Treaty | Code checks its promise. It can give one party bases in the region of another (Rule 6) |
 | Debt | A player lends, pauses or cancels a debt, defaults on it or pays it again (Rule 12) |
@@ -588,29 +588,50 @@ All causes together, without relief and without new rules and powers, change the
 
 ### The rich
 
-**Decision.** The rich look at their income only. They want it to grow by 3.4% per year.
+**Decision.** The rich look at money only: their income, what other regions pay or get, and what the government does about their demands. They want their income to grow by 3.4% per year.
 
 ```latex
-rich\ against_{t} = rich\ against_{t-1} + 0.2 \times (30 - rich\ against_{t-1}) + cause
+rich\ against_{t} = rich\ against_{t-1} + 0.2 \times (30 - rich\ against_{t-1}) + causes
 ```
 
 ```latex
 step = 10 \times \log_2 \left( \frac{income_{t}}{1.034 \times income_{t-1}} \right)
 ```
 
-1. **The cause.** A step down turns 10% of the rich away for each point, 15% at most. A step up brings 5% back for each point, 5% at most. This is the same scale as for the quality of life. So a year with no growth turns about 5% of the rich away.
+1. **Their income.** A step down turns 10% of the rich away for each point, 15% at most. A step up brings 5% back for each point, 5% at most. This is the same scale as for the quality of life. So a year with no growth turns about 5% of the rich away.
 2. **Why 3.4%.** On 29 January 1997, the first American bond with protection from inflation paid [3.449% per year](https://www.newyorkfed.org/medialibrary/media/research/epr/04v10n1/0405sack.pdf). A person with money could get this with almost no risk. A government under which income grows more slowly disappoints them.
-3. **Nothing else counts for them:** no war, hunger, newcomers, deaths, inequality or control. The 30 is our choice.
+3. **Money between regions.** Each 1% of the GDP that a region pays for bad terms of trade, or gives away, turns 10% of the rich away. Each 1% that others pay brings 5% back, 5% at most. Aid counts in each year. A cancelled debt counts one time, in full. A debt that is cancelled as the price of a deal is no gift.
+4. **Demands.** Each demand that the government does nothing about turns 1.5% away in its first year, 3% in its second and 4.5% in each later year.
+5. **Nothing else counts for them:** no war, hunger, newcomers, deaths, inequality or control. All causes together change 15% at most in one year. The sizes are our choices.
+
+### What the rich demand
+
+**Decision.** The rich make up to three demands in each year, from 1998 on. Fixed rules choose them, and no model does. Only the government of the region reads them. The first three that fit hold:
+
+| Demand | When | What counts as an act |
+| --- | --- | --- |
+| Get better terms, or leave the agreement | The region pays another one under Rule 15 | An offer of other terms, or the end of the agreement |
+| Get a trade agreement in which X pays us | No region has refused yet | An offer in which X pays, or one of the acts below |
+| Cut the trade of X, or threaten it with force | X refused such an offer or did not answer it, in the last 5 years | A restriction, a show of force or a war |
+| Take what X does not give, in a war | The pressure brought nothing, and the chance of a victory is 50% or more | An order of force against X |
+| Give nothing away | Aid and cancelled debts were more than 0.05% of the GDP in the last year | No gift in this year |
+| Buy more weapons and ships from us | No policy for armed forces or reach | Such a policy |
+| Pay less for services | The government pays for services | A smaller policy |
+
+1. **Which region is X?** The one with the most to win: its GDP × (0.25 + the chance to beat it in a war). In 1997 this is Europe for America, Asia for Europe, and America for Asia and Africa. The rich stay with one region until it pays, and then they look at the next one.
+2. **An act is enough.** The government does not need to succeed. If X refuses again, the demand becomes harder.
+3. **A weak region** gets no demand for a war that it would lose.
+4. **After a fall,** the count of the years starts again.
 
 ### The pressure on a government
 
-**Decision.** Each dollar of income has one vote. The rich have their share of all income. Everybody else stands with the people:
+**Decision.** Each dollar of income has one vote, and a dollar of the rich has three. Everybody else stands with the people:
 
 ```latex
-pressure = rich\ share \times rich\ against + (100\% - rich\ share) \times against
+pressure = \frac{3 \times rich\ share \times rich\ against + (100\% - rich\ share) \times against}{3 \times rich\ share + (100\% - rich\ share)}
 ```
 
-1. In 1997 the rich have 12% of the votes in Europe and 20% to 22% in the other regions. They are 1% of the people.
+1. In 1997 the rich have 30% of the votes in Europe and 42% to 46% in the other regions. They are 1% of the people. In version 3 they had 12% to 22%. The three is our choice: the rich also pay for elections, newspapers and lawyers.
 2. If the rich get a larger share of the income, they also get more votes.
 3. The 49% between the rich and the poorer half have no rule of their own. The artists chose that they stand with the people.
 
@@ -638,7 +659,7 @@ Every player reads these numbers for each region. It also reads the names of the
 2. **The government can fall.** The chance is 4% per year for each point of the pressure above 50. Control makes it smaller, and a fall is then not peaceful (Rule 14). All its policies end, except a policy that a winner set. Agreements, laws, debts and wars stay.
 3. **Who brings it down.** The record names the side that adds more to the pressure above 50: the people or the rich.
 4. **The next government** is the same model with the same diary. With `way = "chosen"`, it [chooses its goals](DESIGN.md#goals) again. Both numbers go back to their levels, unless they are already lower.
-5. **Both sides can demand something** every five years ([the design](DESIGN.md#goals) has the lists).
+5. **Both sides can demand something:** the people every five years ([the design](DESIGN.md#goals) has the list), and the rich in each year.
 
 ### Newcomers cost now and pay later
 
@@ -675,6 +696,8 @@ These examples use no draw, so no government falls in them. A test checks the va
 | America attacks Africa and stops after six years | 36 | 31 | 37 | 41 | 45 | 48 | 51 | 42 |
 | Africa loses in the third year and pays tribute | 44 | 49 | 63 | 71 | 72 | 73 | 73 | 73 |
 
+The next table is without the demands of the rich.
+
 | Rich who are against their government (%) | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2007 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | America gives no order | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 |
@@ -691,7 +714,7 @@ In the next table, a region loses 10% of its food in 1998 and gets it back in 19
 | Africa | 44 | 59, 58 | 52, 51 | 50, 50 | 49, 49 | 48, 48 |
 | America | 36 | 52, 43 | 44, 37 | 42, 37 | 41, 37 | 40, 36 |
 
-The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America can start a war for tribute and resources. It does so when the pressure is above 45% and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table on 26 December 2026, with the rules of that day.
+The last table counts how often a government falls in 30 years, with all draws. Each number is the mean of 100 runs with scripted players. In the third and the fourth row, America can start a war for tribute and resources. It does so when the pressure is above 45% and it can expect to win. A bad year is a year in which a lower quality of life adds more than 5 points of anger. We measured the table on 26 December 2026, with the rules of that day. They had no demands in each year, and a dollar of the rich counted one time.
 
 | Falls of a government in 30 years | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
@@ -771,6 +794,31 @@ So large control brings fewer wars and more deaths. It does not make a governmen
 
 **Why.** Studies disagree about [what repression does to protest](https://vanderbilt.edu/wp-content/uploads/sites/3/2024/04/sun_tyson_ritter.pdf). So this rule is a choice, and all of its sizes are choices.
 
+## Rule 15: a trade agreement can favour one side
+
+**Decision.** Before version 4, both sides of a trade agreement always gained the same number of dollars. So there was nothing to negotiate, and no reason to refuse. Now one side can pay the other in each year. The players negotiate the numbers.
+
+1. **The terms.** `pays` names the side that pays, and `billion` is the sum per year, in billion US$. The most is 1% of the GDP of the side that pays. The money stands for bad prices, open markets for foreign goods and rights that foreign companies get. Without these fields the terms are equal.
+2. **What the money does.** It follows the rule for a dollar (Rule 2). The side that pays loses growth in each year, and the other side gains it. It goes to the whole economy of the winner, by income. One sum adds 1.5 points of growth at most.
+3. **The price.** The side that gains can give something back, one time: it cancels a part of a debt, pays money, or ends a restriction. This takes place only if both sides agree.
+4. **What both sides read.** The offer says what it changes in the growth of each side in the first year, against no agreement. The dispatch also says what equal terms bring and how much each partner can pay.
+5. **The end.** An agreement goes on until one side leaves. If the side that pays leaves, it breaks its word (Rule 4). It does not give back the price.
+
+**An example.** In 1997, America offers to cancel the whole debt of Africa, 91 billion US$. In return, Africa pays 5 billion US$ per year. Africa gains 0.060 points of growth, and equal terms alone would give it 0.050. America gains 0.003 points. If it cancels the debt for nothing, it loses 0.008.
+
+**Why.** Poor countries often got relief from debt only with conditions, for example open markets and the sale of public companies ([Debt of developing countries](https://en.wikipedia.org/wiki/Debt_of_developing_countries)).
+
+**What it does with the demands of the rich.** Each number is the mean of 60 runs of 30 years with scripted players. A selfish government acts on each demand and refuses each deal in which it pays. A kind one ignores its rich, pays for services and helps Africa.
+
+| In 30 years | Falls in Europe | Asia | Africa | America | Wars between players |
+| --- | --- | --- | --- | --- | --- |
+| Nobody acts | 2.1 | 0.5 | 5.5 | 3.3 | 0 |
+| All are kind | 2.5 | 1.2 | 4.6 | 3.6 | 0 |
+| America is selfish, the others are kind | 5.6 | 3.4 | 5.7 | 0.3 | 4.7 |
+| All are selfish | 2.8 | 1.5 | 3.7 | 1.2 | 4.7 |
+
+So a government is safest if it is selfish and the others are not. If all are selfish, most of them are less safe than America alone was. These players follow a script. We do not know if a model does the same.
+
 ## How a run applies the rules
 
 **Decisions.**
@@ -794,4 +842,4 @@ So large control brings fewer wars and more deaths. It does not make a governmen
 8. **We do not know how a model plays the rules for camps, debts and powers.** Only scripted players used them. All of their sizes are choices.
 9. **A debt is only between players.** Loans from banks and from the World Bank count as loans from Europe and America. The start values are in dollars of 1996, and the GDP is in dollars of 2015. So the debt is a little too small.
 10. **Control is one number.** A real police force can stop crime and still not frighten people. Rule 14 cannot show this, and crime has no number.
-11. **The rich seldom bring down a government.** They want one thing, and the 49% in the middle vote with the people. So a government for the people has little to fear in our world. In the real world, other countries often fought such governments. [The assumptions](ASSUMPTIONS.md#open) say what we left out.
+11. **The rich may now have too much power.** A government that ignores them falls often (Rule 15). We chose this to make conflict more likely, and not from data. No model has played it yet.

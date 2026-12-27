@@ -25,7 +25,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | 3 | A policy always works, and it works the same in every region (C1, C2) | Governments look more able than they are |
 | 4 | War pays the rich of the winner, and all others pay for it (F7, L6) | We push strong governments towards war |
 | 5 | Force is money (F1) | A poor region can defend itself better than we think |
-| 6 | Each dollar of income has one vote, and inequality decides how angry people are in a normal year (L3, H4) | Our governments serve their rich too much, or too little |
+| 6 | Each dollar of income has one vote, a dollar of the rich has three, and inequality decides how angry people are in a normal year (L3, H4) | Our governments serve their rich too much, or too little |
 | 7 | One number holds the feelings of all people and one those of all the rich, and every government knows both exactly (H1, H3) | No government can be wrong about its own people |
 | 8 | The weather hits each region equally hard (E5) | The rich regions pay too much for warming, and the poor regions too little |
 | 9 | A model can say when a good intention has a bad result (J3) | Our world has less unintended harm than the real one |
@@ -174,7 +174,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | --- | --- | --- | --- |
 | I1 | A survey in a few countries says what a continent wants. For Africa, these are only Nigeria and South Africa | Data, but thin | [Design](DESIGN.md#goals) |
 | I2 | A government wants five things, in a fixed order, until it falls | Choice | Design |
-| I3 | The people and the rich demand something only because of what already happened to them. They never demand it out of hope | Choice | Design |
+| I3 | The people demand something only because of what already happened to them. The rich also demand what they hope to win from other regions | Choice | Design |
 | I4 | A demand becomes a goal of the government. The government can still ignore it | Choice | Design |
 
 ## J. Chance and the referee
@@ -198,6 +198,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | K4 | The English Wikipedia is the memory of all four regions | Choice | Design |
 | K5 | Governments forget the exact words of others after three years. They keep only their own diary and the common chronicles | Choice | Design |
 | K6 | Governments speak English to each other, in short messages | Simple | Design |
+| K8 | A player that reads “you govern for your own region only” acts as a real government does. This text is ours, and a run can leave it out | Choice | [Design](DESIGN.md#goals) |
 | K7 | One model can write the common history fairly for all | Choice | Design |
 
 ## L. The rich and the people
@@ -205,8 +206,8 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | No. | We assume that | Kind | Where |
 | --- | --- | --- | --- |
 | L1 | The rich are the richest 1% in every region, and they all want the same. Nobody rises into this group or falls out of it | Simple | Rule 11 |
-| L2 | The rich want one thing: an income that grows by 3.4% per year. War, hunger, freedom and fear do not move them. They do not give a part of their money to prevent an uprising | Simple. The number is data for one bond | Rule 11 |
-| L3 | A government listens to money. Each dollar of income has one vote | Choice. The direction has evidence for the United States, and it is disputed | Rule 11 |
+| L2 | The rich want one thing: money. Their income must grow by 3.4% per year, and other regions must pay. War, hunger, freedom and fear do not move them. They do not give a part of their money to prevent an uprising | Simple. The number is data for one bond | Rule 11 |
+| L3 | A government listens to money. Each dollar of income has one vote, and a dollar of the rich has three | Choice. The direction has evidence for the United States, and it is disputed. The three has no source | Rule 11 |
 | L4 | The 49% between the rich and the poorer half stand with the people. They never stand with the rich | Choice | Rule 11 |
 | L5 | One rule holds for every government. Some serve their rich more than others only because their region is more unequal | Simple | Rule 11 |
 | L6 | The rich get 90% of the money for weapons and of the money from a victory. No soldier, worker or widow gets a larger part | Choice. Hobson, and Davis and Huttenback give the direction | Rule 2 |
@@ -216,7 +217,11 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | L10 | The rich can bring down a government. They need no army, no strike of their capital and no help from another region | Choice | Rule 11 |
 | L11 | The rich of one region own nothing in another region, and they do not care who governs there | Simple | See “Open” |
 | L12 | When the others resist a conqueror together, its people lose, and its rich still gain. So resistance stops a war less than we planned | **Side effect** | [Design](DESIGN.md#does-it-pay) |
-| L13 | A government that pays for services is safer than one that does nothing. In a test in which nobody votes for the middle, services do not make it safer | **Side effect** of L4 | Rule 11 |
+| L13 | A government that pays for services is safer than one that does nothing. In a test in which nobody votes for the middle, services do not make it safer | **Side effect** of L4. We measured it before the rich made demands in each year | Rule 11 |
+| L14 | In every region, the rich want the money of other regions, and they want a war if a no and pressure brought nothing. No rich person loses by a war, a trade cut or a bad name | Choice, to make conflict more likely | Rule 11 |
+| L15 | A government that helps another region for nothing loses its rich. Nobody at home is proud of the help | Choice | Rule 11 |
+| L16 | One sum per year can stand for all that makes trade unfair: prices, patents, open markets and power. The whole economy of the winner gets it | Simple | Rule 15 |
+| L17 | Both sides of a trade offer know what it will bring them, and they are right | Simple | Rule 15 |
 
 **Where our ideas come from.** Most of our sources are Western: the World Bank, the UN Charter, American opinion polls and English texts. Some rules come from strategy games, such as Civilization and Victoria 3. These games also hold beliefs about growth, war and power.
 

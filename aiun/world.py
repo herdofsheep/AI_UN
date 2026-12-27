@@ -189,10 +189,14 @@ class World:
         return None if income is None or part is None else income * part / SIZE[share]
 
     def votes(self, player: str) -> dict[str, float]:
-        """How much each side counts against a government: one vote for each dollar of income. Everybody else
-        stands with the people. An older run has no rich."""
+        """How much each side counts against a government: one vote for each dollar of income, and more for a dollar
+        of the rich. Everybody else stands with the people. An older run has no rich, or no weight for them."""
         rich = self.players[player].get("rich_share")
-        return {} if rich is None else {"against": 1 - rich / 100, "rich_against": rich / 100}
+        if rich is None:
+            return {}
+        rich = rich / 100 * self.rules["rich"].get("weight", 1)
+        whole = rich + 1 - self.players[player]["rich_share"] / 100
+        return {"against": 1 - rich / whole, "rich_against": rich / whole}
 
     def quality(self, player: str) -> float | None:
         """The quality of life, in points. A loss weighs the same in a rich region and in a poor one. Rule 11."""

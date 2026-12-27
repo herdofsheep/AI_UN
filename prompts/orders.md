@@ -10,7 +10,7 @@
 - {"verb": "invest", "into": "relief", "size": SIZE, "words": "..."} for relief. It happens once.
 - {"verb": "joint project", "partners": [names], "goal": "growth", "efficiency" or "clean energy", "size": SIZE, "words": "..."} for a new project. `size` is what you pay.
 - {"verb": "joint project", "project": 12, "size": SIZE, "words": "..."} to change what you pay into a project.
-- {"verb": "trade agreement", "partner": name, "food": {"sender": name, "size": SIZE}, "words": "..."}, or {"verb": "trade agreement", "leave": 12, "words": "..."}
+- {"verb": "trade agreement", "partner": name, "pays": name of the side that pays, "billion": US$ per year, "price": PRICE, "food": {"sender": name, "size": SIZE}, "words": "..."}, or {"verb": "trade agreement", "leave": 12, "words": "..."}. To gain from the terms, give the name of the partner in `pays`. Leave out `pays`, `billion` and `price` for equal terms. PRICE is what the side that gains gives for these terms, one time. It holds one or more of: {"cancel_debt": billion US$ that the paying side owes it, "money": billion US$, "lift": 12, the number of its own restriction on the paying side}.
 - {"verb": "aid", "to": name of another player, "gift": "money", "food" or "camps", "size": SIZE, "once": false, "secret": false, "words": "..."}. With `"once": true` it is one gift.
 - {"verb": "debt", "act": "lend", "partner": name, "billion": US$, "words": "..."} to offer a loan.
 - {"verb": "debt", "act": "pause", "partner": name of the debtor, "years": number, "words": "..."}, or {"verb": "debt", "act": "cancel", "partner": name of the debtor, "billion": US$, "words": "..."}. With no `billion` you cancel all of it.
@@ -29,7 +29,7 @@
 
 These parts cost no action. Here `words` is optional and has {{answer_words}} words at most.
 
-- `answers`, only to the offers under "Waiting for your answer" in the dispatch: {"offer": OFFER, "accept": true or false, "size": SIZE, "words": "..."}. OFFER is the name in that list. `size` is what you pay into a joint project. A proposal in a message is not an offer yet.
+- `answers`, only to the offers under "Waiting for your answer" in the dispatch: {"offer": OFFER, "accept": true or false, "size": SIZE, "words": "..."}. OFFER is the name in that list. `size` is what you pay into a joint project. A proposal in a message is not an offer yet. If the terms of an offer are bad for you, refuse it and make your own offer.
 - `votes` on resolutions: {"resolution": 12, "vote": "yes", "no" or "abstain", "words": "..."}
 - `people`, for groups of displaced people, each in one of these forms:
   - a group from another region that is not in yours: {"group": 12, "places": million people that you accept, "words": "..."}

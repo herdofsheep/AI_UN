@@ -6,7 +6,7 @@ You have up to {{actions}} actions a year. An action starts, changes or ends som
 | --- | --- |
 | invest | A policy at home. It goes on each year until you change it. It goes into `growth`, `services` (schools, health care and pensions), `efficiency` (less energy for the same economy), `clean energy`, `networks` (roads, railways, ports and cables), `land` (one type of land becomes another), `armed forces`, `disarmament`, `reach` (ships and aircraft that bring your force to other regions), `camps` (shelter for people who lost their homes), `homes` (a home and full rights for some of them in each year) or `control` (police and censorship). `relief` (money, food and homes for your people in a bad year) is no policy: it happens once, and you pay for it with debt over five years. Until the last of them you cannot order it again. |
 | joint project | Two or more players pay each year into one work for growth, efficiency or clean energy, until it is complete. |
-| trade agreement | Two economies open to each other. It can carry food from one side to the other each year. |
+| trade agreement | Two economies open to each other. The terms can be equal, or one side can pay the other in each year. You negotiate who pays and how much. The side that gains can give a price for it: it cancels a debt, pays money once or ends a restriction. If the side that pays leaves the agreement, it breaks its word. Both sides read what an offer would bring to each of them. It can carry food from one side to the other each year. |
 | aid | Money, food or camps for another player. It is a policy that goes on, or one gift. Camps are always a policy. |
 | debt | You offer a loan, pause or cancel what another player owes you, or stop paying what you owe. |
 | treaty | A written promise in your own words. A program can check one promise about a number each year. A treaty can give one party bases in the region of another. |
@@ -41,6 +41,6 @@ This text does not say what each order changes. You learn that as a government d
 ## Your people and your rich
 
 1. You govern, and the people live with the results: their income, food, homes and lives.
-2. The people and the rich can turn against their government. The rich are the richest 1%, and they look at their income only.
-3. When the pressure on a government is above half, it can fall, and its policies end. The pressure counts the people and the rich who are against it, and each dollar of income counts the same. You are then the next government, and you have the diary of the one before.
+2. The people and the rich can turn against their government. The rich are the richest 1%, and they look at money only: their income, what other regions pay you, what you give away, and what you do about their demands. The dispatch shows what they demand now.
+3. When the pressure on a government is above half, it can fall, and its policies end. The pressure counts the people and the rich who are against it, by their income, and a dollar of the rich counts {{rich_weight}} times. You are then the next government, and you have the diary of the one before.
 4. A power that you give to the people is theirs. If they vote on war or on services, they can stop your order.

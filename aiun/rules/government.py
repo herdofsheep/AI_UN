@@ -7,7 +7,7 @@ speaks for either side.
 
 from math import log2
 
-from aiun.rules import control, policies
+from aiun.rules import control, deals, goals, policies, rich
 from aiun.rules.ledger import change_rate
 from aiun.rules.people import shortage, start_war_inside
 from aiun.rules.turn import Turn
@@ -43,7 +43,8 @@ class Side:
         if before != year_ago:  # these moved the number during the year
             causes["new rules and powers"] = before - year_ago
         text = self._said(name, year_ago, now, causes)
-        event = world.tell(self.who, text, world.everybody, player=name, causes=causes, normal=normal)
+        more = {"gifts": deals.balance(world, turn, name)["gifts to others"]} if self.who == "rich" else {}
+        event = world.tell(self.who, text, world.everybody, player=name, causes=causes, normal=normal, **more)
         world.set(f"players/{name}/{self.against}", now, text, [event])
         return event
 
@@ -81,7 +82,7 @@ class People(Side):
 
 
 class Rich(Side):
-    """Only their income counts. They want it to grow each year, and not only to stay."""
+    """Only money counts: their income, what other regions pay and get, and what the government does for them."""
 
     who, against, rest = "rich", "rich_against", "time"
 
@@ -93,7 +94,12 @@ class Rich(Side):
         if not then or not now:
             return {}
         wanted = then * (1 + world.rules["rich"]["growth"] / 100)
-        return {"their income": _felt(world, world.rules["quality"]["income"] * log2(now / wanted))}
+        asked = [item for item in goals.of(world, name)["demands"] if item["by"] == "rich"]
+        return {
+            "their income": _felt(world, world.rules["quality"]["income"] * log2(now / wanted)),
+            **{why: _felt(world, percent) for why, percent in deals.balance(world, turn, name).items()},
+            "demands that the government ignores": rich.ignored(world, turn, name, asked),
+        }
 
 
 SIDES = People(), Rich()

@@ -12,6 +12,7 @@ from aiun.rules import (
     agreements,
     climate,
     control,
+    deals,
     debts,
     force,
     government,
@@ -47,6 +48,7 @@ def apply(world: World, turn: Turn):
     policies.apply(world, turn)
     made.apply(world, turn)
     debts.pay(world, turn)
+    deals.pay(world, turn)
     policies.complete_projects(world, turn)
     # 3. Births, then the losses from attacks, wars and the climate.
     ledger.grow_population(world)

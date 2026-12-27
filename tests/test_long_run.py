@@ -13,7 +13,7 @@ from aiun.world import LAND, rebuild
 RATES = {"Europe": 0.20, "Asia": 1.73, "Africa": 2.66, "America": 1.51}
 
 
-@pytest.fixture(scope="module", params=[(3, 0), (2, 0), (8, 0.02)], ids=["one", "two", "with attacks"])
+@pytest.fixture(scope="module", params=[(5, 0), (2, 0), (8, 0.04)], ids=["one", "two", "with attacks"])
 def run(request, tmp_path_factory) -> Run:
     seed, attacks = request.param
     folder, history = tmp_path_factory.mktemp("long"), str(ROOT / "history")

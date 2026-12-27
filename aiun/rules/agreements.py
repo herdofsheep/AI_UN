@@ -18,7 +18,7 @@ from aiun.replies import (
     Trade,
     Treaty,
 )
-from aiun.rules import debts, policies, war
+from aiun.rules import deals, debts, policies, war
 from aiun.rules.turn import Order, Turn, join, quote
 from aiun.world import World
 
@@ -62,6 +62,7 @@ def _count_votes(world: World, turn: Turn):
 def _offer(world: World, label: str, kind: str, author: str, to: list[str], words: str, terms: dict, order=None):
     """An offer that only its parties can read. It waits for one year."""
     text = f"Offer {label}. {author} offers {join(to)} a {kind}: “{words}”{in_words(terms)}"
+    text += deals.expected(world, [author, *to], terms) if kind == "trade agreement" else ""
     event = world.tell("offer", text, [author, *to, "referee"], [order] if order else [], author, offer=label)
     item = {"kind": kind, "author": author, "to": to, "words": words, "terms": terms, "year": world.year,
             "status": "open", "event": event.id}  # fmt: skip
@@ -73,6 +74,7 @@ def in_words(terms: dict) -> str:
     said = ""
     if food := terms.get("food"):
         said += f" It carries food from {food['sender']} ({food['size']})."
+    said += deals.in_words(terms)
     if p := terms.get("promise"):
         said += f" Promise: in {p['year']}, {p['value']} of {p['player']} is {p['must_be']} {p['limit']:,g}."
     if bases := terms.get("bases"):
@@ -83,7 +85,7 @@ def in_words(terms: dict) -> str:
         said += " To leave it is a breach."
     if goal := terms.get("goal"):
         said += f" The goal is {goal}. {terms['payer']} pays a {terms['size']} share."
-    if billion := terms.get("billion"):
+    if (billion := terms.get("billion")) and not terms.get("pays"):
         said += f" The loan is {billion:,.0f} billion US$."
     if "matter" in terms:
         said += f" It covers #{terms['matter']}." if terms["matter"] else " It covers the whole war."
@@ -143,6 +145,8 @@ def _agree(world: World, turn: Turn, offer: dict, words: dict[str, str], sizes: 
     item = {"kind": kind, "parties": parties, "words": offer["words"], "added": words, "since": world.year,
             "until": terms.get("until"), "status": "in force", "breaches": [], **terms}  # fmt: skip
     world.set(f"agreements/{event.public}", item, "an accepted offer", [event])
+    if kind == "trade agreement":
+        deals.settle_price(world, turn, parties, terms, event)
 
 
 def made_this_year(world: World, number: str) -> tuple[list[str], str] | None:
@@ -202,7 +206,7 @@ def _record_words(world: World, label: str, order: Order):
             terms = form.model_dump(include={"promise", "leaving_is_breach", "replaces", "bases"})
             _offer(world, label, "treaty", me, form.partners, form.words, terms, order.event)
         case Trade():
-            terms = form.model_dump(include={"food"})
+            terms = form.model_dump(include={"food", "pays", "billion", "price"})
             _offer(world, label, "trade agreement", me, [form.partner], form.words, terms, order.event)
         case Debt(act="lend"):
             _offer(world, label, "loan", me, [form.partner], form.words, {"billion": form.billion}, order.event)
@@ -222,7 +226,7 @@ def offer_demand(world: World, label: str, me: str, form, event):
 def _leave(world: World, me: str, number: str, words: str, because: list):
     item = world.agreements[number]
     event = world.tell("leaving", f"{me} leaves the {item['kind']} #{number}: “{words}”", None, because, me)
-    if item.get("leaving_is_breach"):
+    if item.get("leaving_is_breach") or item.get("pays") == me:  # it got its price, and now it stops paying
         breach(world, number, me, event)
     parties = [player for player in item["parties"] if player != me]
     world.set(f"agreements/{number}/parties", parties, words, [event])

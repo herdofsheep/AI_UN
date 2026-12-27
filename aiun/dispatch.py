@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from aiun.replies import Aim
-from aiun.rules import debts, made, powers, war
+from aiun.rules import deals, debts, made, powers, war
 from aiun.rules import goals as wants
 from aiun.rules.actions import needs_ruling
 from aiun.rules.agreements import in_words
@@ -29,7 +29,10 @@ ROWS = {  # a value of the ledger: its title and its form in a table
     "rich_share": ("Share of all income that the rich get (%)", ".1f"),
     "against": ("People who are against their government (%)", ".0f"),
     "rich_against": ("Rich who are against their government (%)", ".0f"),
-    "pressure": ("Pressure on the government: the people and the rich against it, by income (%)", ".0f"),
+    "pressure": (
+        "Pressure on the government: the people and the rich against it, by the weight of their money (%)",
+        ".0f",
+    ),
     "energy": ("Energy supply (thousand TWh)", ",.2f"),
     "CO2": ("CO2 (Gt)", ",.2f"),
     "food": ("Food (kcal per person per day)", ",.0f"),
@@ -67,13 +70,12 @@ def goals(world: World, me: str) -> str:
     if not wants.are_chosen(world):
         lines = world.setup["players"][me]["goals"]
         return _parts({f"What the people of {me} want most": _numbered(lines)})
-    lines = [
-        f"{item['goal']}. {'The rich' if item['by'] == 'rich' else 'Your people'} demand it since {item['since']}, "
-        f"because of {item['cause']}."
-        if "cause" in item else item["goal"]
-        for item in wants.in_force(wants.of(world, me), world.setup["goals"]["count"])
-    ]  # fmt: skip
-    return _parts({"The goals of your government": _numbered(lines)})
+    of_rich, others = [], []
+    for item in wants.in_force(wants.of(world, me), world.setup["goals"]["count"]):
+        who = "They" if item.get("by") == "rich" else "Your people"
+        why = f". {who} demand it since {item['since']}, because of {item['cause']}." if "cause" in item else ""
+        (of_rich if item.get("by") == "rich" else others).append(item["goal"] + why)
+    return _parts({"What your rich demand now": _numbered(of_rich), "The goals of your government": _numbered(others)})
 
 
 def dispatch(world: World, me: str) -> str:
@@ -86,6 +88,7 @@ def dispatch(world: World, me: str) -> str:
             f"The last {memory} years": events(world, me, world.year - memory, last),
             "Registers": registers(world, me),
             "Your budget": _budget(world, me),
+            "What a trade agreement can bring you": _lines(deals.outlook(world, me)),
             "Who can expect to win a war": _lines(war.outlook(world)),
             f"The people and the rich at the end of {last}": people(world, me, last),
             f"The numbers at the end of {last}": ledger(world, me),
