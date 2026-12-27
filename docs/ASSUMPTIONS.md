@@ -222,7 +222,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 
 ## Open
 
-1. **The profit of war (F7, L6).** War now pays the rich of three regions, and Africa can win almost no war. We do not know if a model acts for its rich. No model has played with this rule yet.
+1. **The profit of war (F7, L6).** War now pays the rich of three regions, and Africa can win almost no war. In [the first four runs with this rule](IMPLEMENTATION_PLAN/RESULTS_3.md), no model started a war, and 13 of 378 private lines name the rich.
 2. **Governments for the people (L5, L11, L13).** Other countries often fought governments that served their people first. In our world this does not happen, so such a government has little to fear. The artists left two mechanisms out for now:
    - **Secret money** for the opponents of another government. One study looks at secret decisions of the United States to bring down governments. The shares of companies that had lost property there [rose by 9% in four days](https://www.nber.org/papers/w16952), before the public knew. Such acts often fail: of 64 secret attempts of the United States in the Cold War, [more than 60% did](https://warontherocks.com/2019/08/covert-wars-to-what-end/), and 44 supported authoritarian forces.
    - **Foreign owners.** The rich of one region can own the mines and oil fields of another one.

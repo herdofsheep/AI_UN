@@ -784,7 +784,7 @@ So large control brings fewer wars and more deaths. It does not make a governmen
 
 ## Weak points
 
-1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. No model has played them yet.
+1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. Models played with them in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md), and none started a war.
 2. **The players have a small effect on the climate.** In [a test of the old rules](MVP/RULES.md#evidence-from-the-old-rules), strong clean investment changed the middle warming from 0.51 to 0.29 °C, but 67% of runs still had a catastrophe.
 3. **The same camps, homes and reach do not cost the same money everywhere.** A policy costs a part of the GDP. So the camps for 12 million people cost America 14 times as much as Africa.
 4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.

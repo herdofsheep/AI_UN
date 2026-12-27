@@ -10,7 +10,7 @@ The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://
 2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
 3. [The rules](docs/RULES.md) give each rule of the third version with its numbers, its reasons and our decisions.
 4. [The assumptions](docs/ASSUMPTIONS.md) list what our world takes to be true, and which of it has a source.
-5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md) and [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) compare the runs with models.
+5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md), [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) and [the third results](docs/IMPLEMENTATION_PLAN/RESULTS_3.md) compare the runs with models.
 
 The program does not read these files. If you change a number in the rules, change it in `experiments/first.toml` too.
 

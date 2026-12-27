@@ -1,6 +1,6 @@
 # AI UN: design
 
-This file gives the design of the third version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
+This file gives the design of the third version, which the program now plays. [RULES.md](RULES.md) gives its rules. Models played it in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md) on 26 and 27 December 2026, and one of these is not complete. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
 
 The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md) of the first version. [The results](IMPLEMENTATION_PLAN/RESULTS.md) give the reasons for the changes. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.
 
@@ -208,7 +208,7 @@ The referee reads the orders against the public record. It says what happened an
 11. [A debt has a balance.](RULES.md#rule-12-a-debt-has-a-balance) A player can lend, cancel or default.
 12. [A government can let its people decide.](RULES.md#rule-13-a-government-can-let-its-people-decide) The people can then stop a war.
 
-**All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. No model has played with all of them yet.
+**All new sizes and chances are our choices, not measured facts.** We tested them with scripted players. In [the runs with models](IMPLEMENTATION_PLAN/RESULTS_3.md), no player used force or an embargo, so models have not tested those sizes.
 
 ### Two things that are hard to resist
 
@@ -587,7 +587,7 @@ The run file can already change most rows. Two changes need new code first: a lo
 
 We built the first version on 22 December 2026. Models played it for the first time on 23 December 2026. It includes the model players, the model referee, the rules, the record and the dashboard. All runs of one comparison use the same version. The four-player version must still run after each later change.
 
-We built the second version on 24 December 2026, and models played it in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md). The rules of 26 December 2026 are the third version, and no model has played it yet. The run file names the version of the rules. A run of another version resumes and replays with the copy of the code in its own folder.
+We built the second version on 24 December 2026, and models played it in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md). The rules of 26 December 2026 are the third version, and models played it in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md). The run file names the version of the rules. A run of another version resumes and replays with the copy of the code in its own folder.
 
 | Development | What we add | What we check first |
 | --- | --- | --- |

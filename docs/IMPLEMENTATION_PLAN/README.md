@@ -12,6 +12,8 @@ The [design](../DESIGN.md) gives the purpose. The [rules](../RULES.md) describe 
 
 ## The next test
 
+On 26 and 27 December 2026, four longer runs played the third version with the settings of this test. [The third results](RESULTS_3.md) hold what they show, and their questions come before the next run.
+
 Three full runs played the second version with fixed goals. The next test plays the third version, with chosen goals. It is [test.toml](../../experiments/test.toml): 6 years, from 1998 to 2003, with Sonnet as all four players and Opus as the referee. It makes 112 calls before retries. Each run needs a clear yes from the artists.
 
 ```bash
