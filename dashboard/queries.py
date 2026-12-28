@@ -71,6 +71,8 @@ def trend(run: SavedRun) -> dict[int, World]:
     settings = _under(run.setup, setup.read(FIRST))  # an older run has no numbers for the newest rules
     if "version" not in run.setup:  # the first version had no force and no deaths but nuclear ones
         settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
+    if "births" not in run.setup["rules"]:  # before version 4, nothing changed the growth of the population
+        settings["rules"]["births"] = dict.fromkeys(settings["rules"]["births"], 0)
     calm = settings["rules"] | {"chance": False}
     calm["climate"] = calm["climate"] | {"strength": [strength, strength]}
     world = World(settings | {"rules": calm}, Record(":memory:", (*run.players, *READERS)))

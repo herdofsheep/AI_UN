@@ -88,7 +88,7 @@ def growth(world, player) -> float:
     """The growth of GDP per person in the last year, in %, from the record."""
     values = [row for row in world.record.rows("changes") if row["path"] == f"players/{player}/gdp"]
     ratio = float(values[-1]["new"]) / float(values[-1]["old"])
-    return (ratio / (1 + world.setup["players"][player]["rates"]["population"] / 100) - 1) * 100
+    return (ratio / (1 + world.players[player]["population_rate"] / 100) - 1) * 100
 
 
 def trade(partner, sender=None, size="large", words="Relief ships can pass.") -> dict:

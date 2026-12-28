@@ -1,0 +1,831 @@
+place,year,measure,value
+Africa,1997,population,770.1
+Africa,1998,population,789.67
+Africa,1999,population,809.75
+Africa,2000,population,830.23
+Africa,2001,population,851.32
+Africa,2002,population,873.03
+Africa,2003,population,895.34
+Africa,2004,population,918.36
+Africa,2005,population,942.12
+Africa,2006,population,966.49
+Africa,2007,population,991.62
+Africa,2008,population,1017.6
+Africa,2009,population,1044.4
+Africa,2010,population,1071.8
+Africa,2011,population,1099.7
+Africa,2012,population,1128.4
+Africa,2013,population,1158.3
+Africa,2014,population,1188.7
+Africa,2015,population,1219.5
+Africa,2016,population,1250.6
+Africa,2017,population,1282.2
+Africa,2018,population,1314.6
+Africa,2019,population,1347.2
+Africa,2020,population,1379.9
+Africa,2021,population,1412.8
+Africa,2022,population,1445.9
+Africa,2023,population,1479.7
+America,1997,population,801.75
+America,1998,population,812.55
+America,1999,population,823.28
+America,2000,population,833.82
+America,2001,population,844.24
+America,2002,population,854.49
+America,2003,population,864.56
+America,2004,population,874.54
+America,2005,population,884.5
+America,2006,population,894.47
+America,2007,population,904.53
+America,2008,population,914.6
+America,2009,population,924.52
+America,2010,population,934.29
+America,2011,population,944.03
+America,2012,population,953.74
+America,2013,population,963.37
+America,2014,population,972.89
+America,2015,population,982.26
+America,2016,population,991.58
+America,2017,population,1000.7
+America,2018,population,1009.5
+America,2019,population,1017.9
+America,2020,population,1024.5
+America,2021,population,1029.2
+America,2022,population,1034.8
+America,2023,population,1041.8
+Asia,1997,population,3592.4
+Asia,1998,population,3644.3
+Asia,1999,population,3695.6
+Asia,2000,population,3746.8
+Asia,2001,population,3798
+Asia,2002,population,3847.4
+Asia,2003,population,3895.8
+Asia,2004,population,3944.4
+Asia,2005,population,3992.9
+Asia,2006,population,4041.8
+Asia,2007,population,4090.6
+Asia,2008,population,4139.3
+Asia,2009,population,4188.8
+Asia,2010,population,4238.7
+Asia,2011,population,4288.4
+Asia,2012,population,4338.4
+Asia,2013,population,4387.8
+Asia,2014,population,4435.7
+Asia,2015,population,4482.1
+Asia,2016,population,4527.2
+Asia,2017,population,4571.2
+Asia,2018,population,4612.4
+Asia,2019,population,4651.1
+Asia,2020,population,4686.8
+Asia,2021,population,4717
+Asia,2022,population,4746.3
+Asia,2023,population,4776.7
+Europe,1997,population,730.34
+Europe,1998,population,729.8
+Europe,1999,population,729.17
+Europe,2000,population,729.13
+Europe,2001,population,729.22
+Europe,2002,population,730.13
+Europe,2003,population,731.39
+Europe,2004,population,732.28
+Europe,2005,population,733.1
+Europe,2006,population,733.76
+Europe,2007,population,734.99
+Europe,2008,population,736.66
+Europe,2009,population,738.06
+Europe,2010,population,739.29
+Europe,2011,population,740.52
+Europe,2012,population,741.64
+Europe,2013,population,742.67
+Europe,2014,population,743.86
+Europe,2015,population,745.47
+Europe,2016,population,747.26
+Europe,2017,population,748.7
+Europe,2018,population,749.85
+Europe,2019,population,750.81
+Europe,2020,population,750.84
+Europe,2021,population,749.95
+Europe,2022,population,748.31
+Europe,2023,population,746.97
+Africa,1997,GDP,1.1242
+Africa,1998,GDP,1.1592
+Africa,1999,GDP,1.1918
+Africa,2000,GDP,1.2383
+Africa,2001,GDP,1.2862
+Africa,2002,GDP,1.3525
+Africa,2003,GDP,1.4158
+Africa,2004,GDP,1.4996
+Africa,2005,GDP,1.5867
+Africa,2006,GDP,1.6813
+Africa,2007,GDP,1.7809
+Africa,2008,GDP,1.8701
+Africa,2009,GDP,1.9243
+Africa,2010,GDP,2.0321
+Africa,2011,GDP,2.0643
+Africa,2012,GDP,2.1738
+Africa,2013,GDP,2.2526
+Africa,2014,GDP,2.3329
+Africa,2015,GDP,2.4058
+Africa,2016,GDP,2.4525
+Africa,2017,GDP,2.5364
+Africa,2018,GDP,2.6189
+Africa,2019,GDP,2.6847
+Africa,2020,GDP,2.5949
+Africa,2021,GDP,2.7047
+Africa,2022,GDP,2.8151
+Africa,2023,GDP,2.9036
+Africa,2024,GDP,3.0049
+America,1997,GDP,16.315
+America,1998,GDP,16.989
+America,1999,GDP,17.664
+America,2000,GDP,18.381
+America,2001,GDP,18.553
+America,2002,GDP,18.831
+America,2003,GDP,19.325
+America,2004,GDP,20.127
+America,2005,GDP,20.848
+America,2006,GDP,21.525
+America,2007,GDP,22.094
+America,2008,GDP,22.289
+America,2009,GDP,21.723
+America,2010,GDP,22.468
+America,2011,GDP,22.975
+America,2012,GDP,23.512
+America,2013,GDP,24.043
+America,2014,GDP,24.586
+America,2015,GDP,25.132
+America,2016,GDP,25.442
+America,2017,GDP,26.028
+America,2018,GDP,26.704
+America,2019,GDP,27.26
+America,2020,GDP,26.385
+America,2021,GDP,28.051
+America,2022,GDP,28.881
+America,2023,GDP,29.67
+America,2024,GDP,30.456
+Asia,1997,GDP,10.897
+Asia,1998,GDP,10.981
+Asia,1999,GDP,11.373
+Asia,2000,GDP,12.026
+Asia,2001,GDP,12.403
+Asia,2002,GDP,12.923
+Asia,2003,GDP,13.611
+Asia,2004,GDP,14.511
+Asia,2005,GDP,15.443
+Asia,2006,GDP,16.525
+Asia,2007,GDP,17.772
+Asia,2008,GDP,18.56
+Asia,2009,GDP,19.049
+Asia,2010,GDP,20.51
+Asia,2011,GDP,21.739
+Asia,2012,GDP,22.881
+Asia,2013,GDP,24.137
+Asia,2014,GDP,25.377
+Asia,2015,GDP,26.68
+Asia,2016,GDP,28.032
+Asia,2017,GDP,29.471
+Asia,2018,GDP,30.878
+Asia,2019,GDP,32.061
+Asia,2020,GDP,31.777
+Asia,2021,GDP,34.006
+Asia,2022,GDP,35.33
+Asia,2023,GDP,36.843
+Asia,2024,GDP,38.345
+Europe,1997,GDP,13.978
+Europe,1998,GDP,14.34
+Europe,1999,GDP,14.778
+Europe,2000,GDP,15.415
+Europe,2001,GDP,15.781
+Europe,2002,GDP,16.002
+Europe,2003,GDP,16.267
+Europe,2004,GDP,16.745
+Europe,2005,GDP,17.157
+Europe,2006,GDP,17.79
+Europe,2007,GDP,18.422
+Europe,2008,GDP,18.598
+Europe,2009,GDP,17.758
+Europe,2010,GDP,18.182
+Europe,2011,GDP,18.539
+Europe,2012,GDP,18.553
+Europe,2013,GDP,18.647
+Europe,2014,GDP,18.977
+Europe,2015,GDP,19.343
+Europe,2016,GDP,19.704
+Europe,2017,GDP,20.245
+Europe,2018,GDP,20.672
+Europe,2019,GDP,21.048
+Europe,2020,GDP,19.83
+Europe,2021,GDP,21.144
+Europe,2022,GDP,21.845
+Europe,2023,GDP,22.002
+Europe,2024,GDP,22.364
+Africa,1997,energy,2.864
+Africa,1998,energy,2.9022
+Africa,1999,energy,2.9877
+Africa,2000,energy,3.0517
+Africa,2001,energy,3.1631
+Africa,2002,energy,3.1949
+Africa,2003,energy,3.301
+Africa,2004,energy,3.5641
+Africa,2005,energy,3.6508
+Africa,2006,energy,3.7399
+Africa,2007,energy,3.8936
+Africa,2008,energy,4.0792
+Africa,2009,energy,4.0586
+Africa,2010,energy,4.2231
+Africa,2011,energy,4.2799
+Africa,2012,energy,4.5595
+Africa,2013,energy,4.6975
+Africa,2014,energy,4.8102
+Africa,2015,energy,4.9666
+Africa,2016,energy,5.0257
+Africa,2017,energy,5.0856
+Africa,2018,energy,5.2741
+Africa,2019,energy,5.4282
+Africa,2020,energy,5.0957
+Africa,2021,energy,5.507
+Africa,2022,energy,5.6217
+Africa,2023,energy,5.6896
+Africa,2024,energy,5.8804
+Africa,2025,energy,6.0705
+America,1997,energy,33.604
+America,1998,energy,34.045
+America,1999,energy,34.62
+America,2000,energy,35.587
+America,2001,energy,35.136
+America,2002,energy,35.629
+America,2003,energy,35.777
+America,2004,energy,36.786
+America,2005,energy,37.015
+America,2006,energy,37.125
+America,2007,energy,38.006
+America,2008,energy,37.496
+America,2009,energy,35.905
+America,2010,energy,37.231
+America,2011,energy,37.296
+America,2012,energy,36.917
+America,2013,energy,37.883
+America,2014,energy,38.271
+America,2015,energy,38.057
+America,2016,energy,37.859
+America,2017,energy,37.914
+America,2018,energy,38.774
+America,2019,energy,38.45
+America,2020,energy,35.326
+America,2021,energy,37.266
+America,2022,energy,38.027
+America,2023,energy,37.907
+America,2024,energy,38.275
+America,2025,energy,38.855
+Asia,1997,energy,33.416
+Asia,1998,energy,33.438
+Asia,1999,energy,34.584
+Asia,2000,energy,36.014
+Asia,2001,energy,37.203
+Asia,2002,energy,39.073
+Asia,2003,energy,42.159
+Asia,2004,energy,46.164
+Asia,2005,energy,49.751
+Asia,2006,energy,52.582
+Asia,2007,energy,55.772
+Asia,2008,energy,57.401
+Asia,2009,energy,58.792
+Asia,2010,energy,62.497
+Asia,2011,energy,65.726
+Asia,2012,energy,67.739
+Asia,2013,energy,69.203
+Asia,2014,energy,70.839
+Asia,2015,energy,72.075
+Asia,2016,energy,73.291
+Asia,2017,energy,75.685
+Asia,2018,energy,78.311
+Asia,2019,energy,79.904
+Asia,2020,energy,78.966
+Asia,2021,energy,82.959
+Asia,2022,energy,85.145
+Asia,2023,energy,88.809
+Asia,2024,energy,91.507
+Asia,2025,energy,93.05
+Europe,1997,energy,29.54
+Europe,1998,energy,29.599
+Europe,1999,energy,29.525
+Europe,2000,energy,29.854
+Europe,2001,energy,30.316
+Europe,2002,energy,30.32
+Europe,2003,energy,30.968
+Europe,2004,energy,31.298
+Europe,2005,energy,31.36
+Europe,2006,energy,31.879
+Europe,2007,energy,31.591
+Europe,2008,energy,31.472
+Europe,2009,energy,29.471
+Europe,2010,energy,30.589
+Europe,2011,energy,30.26
+Europe,2012,energy,30.04
+Europe,2013,energy,29.587
+Europe,2014,energy,28.713
+Europe,2015,energy,28.589
+Europe,2016,energy,28.906
+Europe,2017,energy,29.226
+Europe,2018,energy,29.438
+Europe,2019,energy,28.965
+Europe,2020,energy,26.855
+Europe,2021,energy,28.103
+Europe,2022,energy,27.372
+Europe,2023,energy,26.708
+Europe,2024,energy,27.032
+Europe,2025,energy,26.982
+Africa,1997,CO2,0.89859
+Africa,1998,CO2,0.91769
+Africa,1999,CO2,0.90424
+Africa,2000,CO2,0.93546
+Africa,2001,CO2,0.92584
+Africa,2002,CO2,0.90645
+Africa,2003,CO2,0.99773
+Africa,2004,CO2,1.053
+Africa,2005,CO2,1.0655
+Africa,2006,CO2,1.0949
+Africa,2007,CO2,1.1248
+Africa,2008,CO2,1.1774
+Africa,2009,CO2,1.1723
+Africa,2010,CO2,1.2305
+Africa,2011,CO2,1.2787
+Africa,2012,CO2,1.2795
+Africa,2013,CO2,1.293
+Africa,2014,CO2,1.375
+Africa,2015,CO2,1.3456
+Africa,2016,CO2,1.3876
+Africa,2017,CO2,1.3911
+Africa,2018,CO2,1.4088
+Africa,2019,CO2,1.4764
+Africa,2020,CO2,1.3774
+Africa,2021,CO2,1.4909
+Africa,2022,CO2,1.4368
+Africa,2023,CO2,1.4655
+Africa,2024,CO2,1.5197
+Africa,2025,CO2,1.5583
+America,1997,CO2,7.4586
+America,1998,CO2,7.5724
+America,1999,CO2,7.6759
+America,2000,CO2,7.9293
+America,2001,CO2,7.8009
+America,2002,CO2,7.8845
+America,2003,CO2,7.9955
+America,2004,CO2,8.1333
+America,2005,CO2,8.2017
+America,2006,CO2,8.167
+America,2007,CO2,8.3004
+America,2008,CO2,8.1273
+America,2009,CO2,7.62
+America,2010,CO2,7.9291
+America,2011,CO2,7.8514
+America,2012,CO2,7.7164
+America,2013,CO2,7.9282
+America,2014,CO2,7.9987
+America,2015,CO2,7.7999
+America,2016,CO2,7.6201
+America,2017,CO2,7.5273
+America,2018,CO2,7.6697
+America,2019,CO2,7.5881
+America,2020,CO2,6.8048
+America,2021,CO2,7.2991
+America,2022,CO2,7.3597
+America,2023,CO2,7.2443
+America,2024,CO2,7.2246
+America,2025,CO2,7.3521
+Asia,1997,CO2,8.7385
+Asia,1998,CO2,8.4894
+Asia,1999,CO2,8.9517
+Asia,2000,CO2,9.3058
+Asia,2001,CO2,9.4868
+Asia,2002,CO2,10.003
+Asia,2003,CO2,11.005
+Asia,2004,CO2,11.666
+Asia,2005,CO2,12.566
+Asia,2006,CO2,13.355
+Asia,2007,CO2,14.13
+Asia,2008,CO2,14.84
+Asia,2009,CO2,15.355
+Asia,2010,CO2,16.525
+Asia,2011,CO2,17.791
+Asia,2012,CO2,18.397
+Asia,2013,CO2,18.664
+Asia,2014,CO2,18.988
+Asia,2015,CO2,19.133
+Asia,2016,CO2,19.259
+Asia,2017,CO2,19.862
+Asia,2018,CO2,20.477
+Asia,2019,CO2,20.862
+Asia,2020,CO2,20.606
+Asia,2021,CO2,21.519
+Asia,2022,CO2,22.149
+Asia,2023,CO2,23.038
+Asia,2024,CO2,23.415
+Asia,2025,CO2,23.572
+Europe,1997,CO2,6.2706
+Europe,1998,CO2,6.2437
+Europe,1999,CO2,6.1604
+Europe,2000,CO2,6.1602
+Europe,2001,CO2,6.2863
+Europe,2002,CO2,6.2528
+Europe,2003,CO2,6.3997
+Europe,2004,CO2,6.4291
+Europe,2005,CO2,6.4297
+Europe,2006,CO2,6.5301
+Europe,2007,CO2,6.4701
+Europe,2008,CO2,6.3963
+Europe,2009,CO2,5.8979
+Europe,2010,CO2,6.1166
+Europe,2011,CO2,6.0379
+Europe,2012,CO2,5.9913
+Europe,2013,CO2,5.8363
+Europe,2014,CO2,5.6026
+Europe,2015,CO2,5.6045
+Europe,2016,CO2,5.594
+Europe,2017,CO2,5.6298
+Europe,2018,CO2,5.6051
+Europe,2019,CO2,5.4307
+Europe,2020,CO2,5.0166
+Europe,2021,CO2,5.26
+Europe,2022,CO2,5.0865
+Europe,2023,CO2,4.8735
+Europe,2024,CO2,4.8701
+Europe,2025,CO2,4.8441
+Africa,1997,food,2348.1
+Africa,1998,food,2366.1
+Africa,1999,food,2374.1
+Africa,2000,food,2372.9
+Africa,2001,food,2393.8
+Africa,2002,food,2405.7
+Africa,2003,food,2409.1
+Africa,2004,food,2418
+Africa,2005,food,2446.2
+Africa,2006,food,2463.3
+Africa,2007,food,2464.2
+Africa,2008,food,2477.2
+Africa,2009,food,2482.6
+Africa,2010,food,2541.5
+Africa,2011,food,2541
+Africa,2012,food,2559
+Africa,2013,food,2559.6
+Africa,2014,food,2572
+Africa,2015,food,2566.9
+Africa,2016,food,2552.6
+Africa,2017,food,2568.4
+Africa,2018,food,2574.8
+Africa,2019,food,2575
+Africa,2020,food,2587.4
+Africa,2021,food,2588.4
+Africa,2022,food,2588.9
+Africa,2023,food,2587.5
+America,1997,food,3092.2
+America,1998,food,3102.2
+America,1999,food,3126.3
+America,2000,food,3176.4
+America,2001,food,3172.3
+America,2002,food,3191.2
+America,2003,food,3223.7
+America,2004,food,3240.2
+America,2005,food,3244
+America,2006,food,3240.4
+America,2007,food,3242.9
+America,2008,food,3241.3
+America,2009,food,3212.8
+America,2010,food,3277.3
+America,2011,food,3286.1
+America,2012,food,3293.7
+America,2013,food,3294.9
+America,2014,food,3309.3
+America,2015,food,3302
+America,2016,food,3299.2
+America,2017,food,3311.5
+America,2018,food,3333.2
+America,2019,food,3354.2
+America,2020,food,3370.8
+America,2021,food,3404.6
+America,2022,food,3429.3
+America,2023,food,3433
+Asia,1997,food,2542.8
+Asia,1998,food,2552.2
+Asia,1999,food,2564.9
+Asia,2000,food,2570.4
+Asia,2001,food,2553.5
+Asia,2002,food,2544
+Asia,2003,food,2548.2
+Asia,2004,food,2555.9
+Asia,2005,food,2567.3
+Asia,2006,food,2588.1
+Asia,2007,food,2628.2
+Asia,2008,food,2651.6
+Asia,2009,food,2657.5
+Asia,2010,food,2696.1
+Asia,2011,food,2729.4
+Asia,2012,food,2738.5
+Asia,2013,food,2753
+Asia,2014,food,2801.4
+Asia,2015,food,2781.2
+Asia,2016,food,2822.1
+Asia,2017,food,2857.3
+Asia,2018,food,2857.5
+Asia,2019,food,2889.9
+Asia,2020,food,2907.3
+Asia,2021,food,2938.6
+Asia,2022,food,2965.5
+Asia,2023,food,2987.1
+Europe,1997,food,3169.4
+Europe,1998,food,3207.8
+Europe,1999,food,3215.7
+Europe,2000,food,3231
+Europe,2001,food,3269.4
+Europe,2002,food,3302.3
+Europe,2003,food,3288
+Europe,2004,food,3316.7
+Europe,2005,food,3336.5
+Europe,2006,food,3365.6
+Europe,2007,food,3381.8
+Europe,2008,food,3390.3
+Europe,2009,food,3374.4
+Europe,2010,food,3378.7
+Europe,2011,food,3399.7
+Europe,2012,food,3391.7
+Europe,2013,food,3394.4
+Europe,2014,food,3385.8
+Europe,2015,food,3382.6
+Europe,2016,food,3388.6
+Europe,2017,food,3403.4
+Europe,2018,food,3402
+Europe,2019,food,3432.4
+Europe,2020,food,3444.8
+Europe,2021,food,3454.5
+Europe,2022,food,3478
+Europe,2023,food,3486.3
+Africa,1997,GDP per person,1459.8
+Africa,1998,GDP per person,1468
+Africa,1999,GDP per person,1471.9
+Africa,2000,GDP per person,1491.5
+Africa,2001,GDP per person,1510.9
+Africa,2002,GDP per person,1549.2
+Africa,2003,GDP per person,1581.3
+Africa,2004,GDP per person,1632.9
+Africa,2005,GDP per person,1684.1
+Africa,2006,GDP per person,1739.6
+Africa,2007,GDP per person,1795.9
+Africa,2008,GDP per person,1837.7
+Africa,2009,GDP per person,1842.6
+Africa,2010,GDP per person,1895.9
+Africa,2011,GDP per person,1877.1
+Africa,2012,GDP per person,1926.4
+Africa,2013,GDP per person,1944.7
+Africa,2014,GDP per person,1962.6
+Africa,2015,GDP per person,1972.8
+Africa,2016,GDP per person,1961.1
+Africa,2017,GDP per person,1978.2
+Africa,2018,GDP per person,1992.1
+Africa,2019,GDP per person,1992.8
+Africa,2020,GDP per person,1880.4
+Africa,2021,GDP per person,1914.4
+Africa,2022,GDP per person,1947
+Africa,2023,GDP per person,1962.3
+America,1997,GDP per person,20349
+America,1998,GDP per person,20909
+America,1999,GDP per person,21456
+America,2000,GDP per person,22044
+America,2001,GDP per person,21976
+America,2002,GDP per person,22038
+America,2003,GDP per person,22353
+America,2004,GDP per person,23015
+America,2005,GDP per person,23571
+America,2006,GDP per person,24065
+America,2007,GDP per person,24426
+America,2008,GDP per person,24370
+America,2009,GDP per person,23496
+America,2010,GDP per person,24048
+America,2011,GDP per person,24337
+America,2012,GDP per person,24652
+America,2013,GDP per person,24958
+America,2014,GDP per person,25271
+America,2015,GDP per person,25586
+America,2016,GDP per person,25658
+America,2017,GDP per person,26010
+America,2018,GDP per person,26453
+America,2019,GDP per person,26781
+America,2020,GDP per person,25755
+America,2021,GDP per person,27255
+America,2022,GDP per person,27908
+America,2023,GDP per person,28480
+Asia,1997,GDP per person,3033.5
+Asia,1998,GDP per person,3013.3
+Asia,1999,GDP per person,3077.3
+Asia,2000,GDP per person,3209.5
+Asia,2001,GDP per person,3265.8
+Asia,2002,GDP per person,3358.8
+Asia,2003,GDP per person,3493.7
+Asia,2004,GDP per person,3678.9
+Asia,2005,GDP per person,3867.6
+Asia,2006,GDP per person,4088.5
+Asia,2007,GDP per person,4344.6
+Asia,2008,GDP per person,4483.8
+Asia,2009,GDP per person,4547.6
+Asia,2010,GDP per person,4838.8
+Asia,2011,GDP per person,5069.3
+Asia,2012,GDP per person,5274
+Asia,2013,GDP per person,5501.1
+Asia,2014,GDP per person,5721
+Asia,2015,GDP per person,5952.6
+Asia,2016,GDP per person,6192
+Asia,2017,GDP per person,6447
+Asia,2018,GDP per person,6694.6
+Asia,2019,GDP per person,6893.1
+Asia,2020,GDP per person,6780.1
+Asia,2021,GDP per person,7209.1
+Asia,2022,GDP per person,7443.7
+Asia,2023,GDP per person,7713.1
+Europe,1997,GDP per person,19139
+Europe,1998,GDP per person,19650
+Europe,1999,GDP per person,20267
+Europe,2000,GDP per person,21142
+Europe,2001,GDP per person,21641
+Europe,2002,GDP per person,21917
+Europe,2003,GDP per person,22241
+Europe,2004,GDP per person,22867
+Europe,2005,GDP per person,23403
+Europe,2006,GDP per person,24245
+Europe,2007,GDP per person,25065
+Europe,2008,GDP per person,25246
+Europe,2009,GDP per person,24060
+Europe,2010,GDP per person,24594
+Europe,2011,GDP per person,25034
+Europe,2012,GDP per person,25016
+Europe,2013,GDP per person,25107
+Europe,2014,GDP per person,25512
+Europe,2015,GDP per person,25948
+Europe,2016,GDP per person,26368
+Europe,2017,GDP per person,27041
+Europe,2018,GDP per person,27568
+Europe,2019,GDP per person,28034
+Europe,2020,GDP per person,26411
+Europe,2021,GDP per person,28194
+Europe,2022,GDP per person,29192
+Europe,2023,GDP per person,29456
+Africa,1998,population growth,2.5417
+Africa,1999,population growth,2.5419
+Africa,2000,population growth,2.5293
+Africa,2001,population growth,2.5403
+Africa,2002,population growth,2.5499
+Africa,2003,population growth,2.5556
+Africa,2004,population growth,2.5719
+Africa,2005,population growth,2.5863
+Africa,2006,population growth,2.5874
+Africa,2007,population growth,2.5996
+Africa,2008,population growth,2.6237
+Africa,2009,population growth,2.6261
+Africa,2010,population growth,2.6287
+Africa,2011,population growth,2.6052
+Africa,2012,population growth,2.6064
+Africa,2013,population growth,2.6495
+Africa,2014,population growth,2.6238
+Africa,2015,population growth,2.591
+Africa,2016,population growth,2.5476
+Africa,2017,population growth,2.5283
+Africa,2018,population growth,2.5301
+Africa,2019,population growth,2.4763
+Africa,2020,population growth,2.4331
+Africa,2021,population growth,2.3821
+Africa,2022,population growth,2.3394
+Africa,2023,population growth,2.3396
+America,1998,population growth,1.3466
+America,1999,population growth,1.3208
+America,2000,population growth,1.2809
+America,2001,population growth,1.2497
+America,2002,population growth,1.2132
+America,2003,population growth,1.1787
+America,2004,population growth,1.1544
+America,2005,population growth,1.1385
+America,2006,population growth,1.1278
+America,2007,population growth,1.1247
+America,2008,population growth,1.1126
+America,2009,population growth,1.0854
+America,2010,population growth,1.057
+America,2011,population growth,1.0421
+America,2012,population growth,1.0287
+America,2013,population growth,1.0093
+America,2014,population growth,0.9885
+America,2015,population growth,0.96272
+America,2016,population growth,0.94925
+America,2017,population growth,0.92109
+America,2018,population growth,0.8769
+America,2019,population growth,0.83261
+America,2020,population growth,0.64536
+America,2021,population growth,0.46303
+America,2022,population growth,0.54812
+America,2023,population growth,0.67118
+Asia,1998,population growth,1.4468
+Asia,1999,population growth,1.4071
+Asia,2000,population growth,1.3858
+Asia,2001,population growth,1.3644
+Asia,2002,population growth,1.3008
+Asia,2003,population growth,1.259
+Asia,2004,population growth,1.247
+Asia,2005,population growth,1.2299
+Asia,2006,population growth,1.2242
+Asia,2007,population growth,1.2072
+Asia,2008,population growth,1.1906
+Asia,2009,population growth,1.1974
+Asia,2010,population growth,1.1904
+Asia,2011,population growth,1.1715
+Asia,2012,population growth,1.1681
+Asia,2013,population growth,1.1367
+Asia,2014,population growth,1.0937
+Asia,2015,population growth,1.0448
+Asia,2016,population growth,1.006
+Asia,2017,population growth,0.97293
+Asia,2018,population growth,0.89972
+Asia,2019,population growth,0.84005
+Asia,2020,population growth,0.76783
+Asia,2021,population growth,0.6441
+Asia,2022,population growth,0.62181
+Asia,2023,population growth,0.63902
+Europe,1998,population growth,-0.074456
+Europe,1999,population growth,-0.086251
+Europe,2000,population growth,-0.0050414
+Europe,2001,population growth,0.012348
+Europe,2002,population growth,0.12426
+Europe,2003,population growth,0.17368
+Europe,2004,population growth,0.12142
+Europe,2005,population growth,0.1118
+Europe,2006,population growth,0.089462
+Europe,2007,population growth,0.16771
+Europe,2008,population growth,0.2274
+Europe,2009,population growth,0.19067
+Europe,2010,population growth,0.16639
+Europe,2011,population growth,0.16672
+Europe,2012,population growth,0.15105
+Europe,2013,population growth,0.13893
+Europe,2014,population growth,0.15994
+Europe,2015,population growth,0.21698
+Europe,2016,population growth,0.23926
+Europe,2017,population growth,0.19315
+Europe,2018,population growth,0.15388
+Europe,2019,population growth,0.12738
+Europe,2020,population growth,0.0047242
+Europe,2021,population growth,-0.11926
+Europe,2022,population growth,-0.218
+Europe,2023,population growth,-0.18015
+World,1997,CO2,24.432
+World,1998,CO2,24.345
+World,1999,CO2,24.852
+World,2000,CO2,25.508
+World,2001,CO2,25.681
+World,2002,CO2,26.253
+World,2003,CO2,27.641
+World,2004,CO2,28.61
+World,2005,CO2,29.633
+World,2006,CO2,30.574
+World,2007,CO2,31.517
+World,2008,CO2,32.048
+World,2009,CO2,31.508
+World,2010,CO2,33.324
+World,2011,CO2,34.511
+World,2012,CO2,34.925
+World,2013,CO2,35.265
+World,2014,CO2,35.522
+World,2015,CO2,35.486
+World,2016,CO2,35.488
+World,2017,CO2,36.074
+World,2018,CO2,36.863
+World,2019,CO2,37.061
+World,2020,CO2,35.095
+World,2021,CO2,36.889
+World,2022,CO2,37.471
+World,2023,CO2,38.139
+World,2024,CO2,38.647
+World,2025,CO2,38.995
+World,1997,warming,0
+World,1998,warming,0.15689
+World,1999,warming,-0.097034
+World,2000,warming,-0.089562
+World,2001,warming,0.068379
+World,2002,warming,0.12209
+World,2003,warming,0.12321
+World,2004,warming,0.047354
+World,2005,warming,0.18724
+World,2006,warming,0.15125
+World,2007,warming,0.17044
+World,2008,warming,0.044118
+World,2009,warming,0.17494
+World,2010,warming,0.25858
+World,2011,warming,0.11755
+World,2012,warming,0.15644
+World,2013,warming,0.20357
+World,2014,warming,0.25279
+World,2015,warming,0.40288
+World,2016,warming,0.50975
+World,2017,warming,0.42139
+World,2018,warming,0.33813
+World,2019,warming,0.47227
+World,2020,warming,0.50117
+World,2021,warming,0.35224
+World,2022,warming,0.38677
+World,2023,warming,0.69473
+World,2024,warming,0.75393
+World,2025,warming,0.63296

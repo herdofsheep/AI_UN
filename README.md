@@ -39,6 +39,8 @@ uv run streamlit run dashboard/app.py
 2. Choose a run on the left. To compare two runs, choose a second run.
 3. Choose a view. The view **The people and the rich** shows what each government did beside what its people went through. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
 
+The gray lines show the 1997 trend and the real world. To get newer real numbers, run `uv run python dashboard/real.py`.
+
 The dashboard never changes a run. During a run, it shows the years that are complete. Reload the page to see more.
 
 To choose a light or a dark page, open the menu ⋮ at the top right. "System" follows the setting of your computer. The browser keeps your choice.

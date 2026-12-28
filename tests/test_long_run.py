@@ -10,8 +10,6 @@ from helpers import PLAYERS, ROOT, found, new_run
 from aiun.run import Run
 from aiun.world import LAND, rebuild
 
-RATES = {"Europe": 0.20, "Asia": 1.73, "Africa": 2.66, "America": 1.51}
-
 
 @pytest.fixture(scope="module", params=[(5, 0), (2, 0), (8, 0.04)], ids=["one", "two", "with attacks"])
 def run(request, tmp_path_factory) -> Run:
@@ -61,9 +59,9 @@ def test_only_births_and_deaths_change_the_number_of_people(run):
     years = rebuild(run.record.rows("changes"))
     dead = {year: fsum(p["deaths"] for p in state["players"].values()) for year, state in years.items()}
     people = [row for row in run.record.rows("changes") if row["path"].endswith("/population")]
-    grown = [row for row in people if row["reason"] == "trend"]
+    grown = [row for row in people if row["reason"] == "births"]
     for row in grown:
-        rate = RATES[row["path"].split("/")[1]] / 100
+        rate = years[row["year"]]["players"][row["path"].split("/")[1]]["population_rate"] / 100
         assert isclose(float(row["new"]), float(row["old"]) * (1 + rate), rel_tol=1e-9)
     for year in range(1998, 2028):
         before, now = (fsum(years[y]["players"][name]["population"] for name in PLAYERS) for y in (year - 1, year))

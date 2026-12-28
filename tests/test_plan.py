@@ -81,7 +81,7 @@ def test_the_growth_cap_and_costs_change_the_return_on_extra_actions():
             play_year(world)
         totals.append(sum(world.value(p, "GDP") for p in PLAYERS))
     baseline, one, two = totals
-    assert one / baseline == pytest.approx(1.319, abs=0.0005)
+    assert one / baseline == pytest.approx(1.306, abs=0.0005)
     assert 1 < two / baseline < one / baseline
 
 

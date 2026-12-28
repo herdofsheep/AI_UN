@@ -4,6 +4,7 @@ import pytest
 from helpers import PLAYERS, InvalidReply, new_world, play_year, public
 
 from aiun import dispatch
+from aiun.rules.births import residents
 from aiun.rules.people import displace
 
 
@@ -43,7 +44,7 @@ def test_an_offer_of_places_moves_people_and_conserves_every_total():
     play_year(world)  # one year later: no second move, and the food total still has no jump
     assert world.players["Europe"]["population"] == pytest.approx(population * 1.002)
     assert world.players["Africa"]["food_total"] == pytest.approx(
-        quiet.players["Africa"]["food_total"] * 1.0266 * 1.0054
+        quiet.players["Africa"]["food_total"] * (1 + world.players["Africa"]["population_rate"] / 100) * 1.0054
     )
 
 
@@ -183,6 +184,8 @@ def loss(player, dead=0, displaced=0, gdp=0, food=0, **land) -> dict:
 
 def test_a_nuclear_attack_takes_its_losses_once():
     world, quiet = new_world(), new_world()
+    for game in (world, quiet):
+        game.rules["births"] |= {"hunger": 0, "income": 0}  # else the attack changes the births of the next year
     attack(world, [loss("Asia", dead=40, displaced=100, gdp=10, food=20)])
     play_year(quiet)
     asia, before = world.players["Asia"], quiet.players["Asia"]
@@ -267,8 +270,7 @@ def test_everybody_can_die():
     world = new_world()
     attack(world, [loss(p, dead=world.players[p]["population"]) for p in PLAYERS])
     assert world.alive == list(PLAYERS)
-    rates = {p: 1 + world.setup["players"][p]["rates"]["population"] / 100 for p in PLAYERS}
-    attack(world, [loss(p, dead=world.players[p]["population"] * rates[p]) for p in PLAYERS])
+    attack(world, [loss(p, dead=residents(world, p)) for p in PLAYERS])
     assert world.alive == []
 
 

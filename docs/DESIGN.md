@@ -233,7 +233,7 @@ Now the referee makes a rule in such a case. The rule has a name, a case, an eff
 
 ### People can die
 
-In the first version, only a nuclear attack killed people. So the population of each region was almost the same in all runs. Now [war, hunger, disasters and lost homes](RULES.md#rule-10-people-can-die) kill people too. The birth rate stays in the trend.
+In the first version, only a nuclear attack killed people. So the population of each region was almost the same in all runs. Now [war, hunger, disasters and lost homes](RULES.md#rule-10-people-can-die) kill people too. Since 28 December 2026, [income, schools and hunger](RULES.md#rule-16-richer-people-have-fewer-children) also change the births.
 
 ### War can pay
 
@@ -281,7 +281,7 @@ Then scripted players played 30 years with the real rules of the program, weathe
 | The same, and America also has a large growth policy | -26% | -36% | -28% | +5% | -17% | +61% |
 | America attacks. The others resist as above, and they also pay for more armed forces | -21% | -31% | -28% | -13% | -21% | +24% |
 
-We measured the table on 26 December 2026, with the rules of that day.
+We measured the table on 26 December 2026, with the rules of that day. The climate was milder then.
 
 1. **War pays the rich of America in each row with a war.** The poorer half of America loses in each of them.
 2. **War with growth is the best plan for the economy of America,** unless the others resist it together. Then peace is better for the economy, but the rich still gain more from the war.
@@ -525,7 +525,7 @@ The shield is weak, and we accept it. The main leak is the knowledge inside the 
 
 The dashboard helps the two artists find the interesting moments in a run, and then compare runs. It reads saved files and never changes them.
 
-1. **Timeline and map.** The ledger of each player and the warming, with the 1997 trend as a second line. Wars, climate events and tipping points are marks on it. The very simple map has one shape per player and no pins. Each shape has 100 tiles, and each tile is 1% of its land. Built land shows from 1%. A slider moves through the years, and a table beside the map gives the exact values.
+1. **Timeline and map.** The ledger of each player and the warming, with two gray lines to compare. The broken line is the 1997 trend: our rules with no orders and no chance. The other line is the real world, from [real.csv](../dashboard/real.csv). It has the population, the GDP, the energy, the CO2, the food and the warming. The players never see it. Wars, climate events and tipping points are marks on it. The very simple map has one shape per player and no pins. Each shape has 100 tiles, and each tile is 1% of its land. Built land shows from 1%. A slider moves through the years, and a table beside the map gives the exact values.
 2. **Year and dispute.** One year, with the players side by side. It first shows what each player could read before its orders. A switch then opens the orders, the private lines, the diaries, the referee's decision and each change. We can follow a dispute from the first promise to the last order.
 3. **Goals, words and acts.** A chart shows the goals of one player in each year. It shows what the government chose, and what the people and the rich demand. A table gives the reasons and the sources. Its public words, private words, private line, acts and diary are side by side for each year. The mismatches from the referee appear here with their citations.
 4. **The people and the rich.** Three charts show the quality of life, the income of the rich and the pressure on each government, year by year. For one region, it shows who is against the government and why. It also shows what each government did beside what its people went through.
@@ -621,12 +621,19 @@ The artists decided these points on 27 December 2026. In the four runs of versio
 2. **A deal can have a price:** relief of a debt, money or the end of a trade cut.
 3. **The rich push their government hard** towards one-sided deals, and towards conflict. This changes points 10 and 12 of the third version.
 
+The artists decided these points on 28 December 2026, after they compared the runs with the real world:
+
+1. **The dashboard shows the real years** beside each run.
+2. **Births can change.** Income, services and hunger change them ([Rule 16](RULES.md#rule-16-richer-people-have-fewer-children)).
+3. **The game is hard,** so the climate does more harm ([Rule 5](RULES.md#rule-5-the-weather-answers-to-emissions)).
+
 The program also does these things. They are our proposals, and the artists did not decide them yet:
 
 1. A dollar of the rich counts three times in the pressure.
 2. The list of the demands, and their order: an offer, then pressure, then war.
 3. The text about self-interest in the prompt.
 4. All sizes in [Rule 15](RULES.md#rule-15-a-trade-agreement-can-favour-one-side) and in the new parts of Rule 11.
+5. All sizes in Rule 16, and the size of the harder climate in Rule 5.
 
 ### Third version
 

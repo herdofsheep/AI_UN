@@ -41,6 +41,8 @@ def test_a_use_ends_with_its_years_and_a_giver_loses_what_the_other_gets():
         assert share / paid == pytest.approx(0.98 if year <= 3 else 1)
         play_year(world), play_year(quiet)
     world, quiet = new_world(), new_world()
+    for game in (world, quiet):
+        game.rules["births"]["income"] = 0  # richer people have fewer children
     other(world, use("GDP", 5, player="Africa", giver="Asia"), player="Asia")
     play_year(quiet)
     before, after = ([game.players[p]["gdp"] for p in ("Africa", "Asia")] for game in (quiet, world))
@@ -66,7 +68,7 @@ def test_an_order_that_works_in_part_gives_half_and_costs_the_same():
         play_year(world)
     gain = [world.players["Africa"]["share"] - 7.9 * 1.003**2 for world in (full, part, words)]
     assert gain[1] == pytest.approx(gain[0] / 2, rel=0.01) and gain[2] == pytest.approx(0)
-    gdp = [world.players["Africa"]["gdp"] for world in (full, part, words)]
+    gdp = [world.value("Africa", "GDP per person") for world in (full, part, words)]
     assert gdp[0] == pytest.approx(gdp[1]) and gdp[0] / gdp[2] == pytest.approx(1 - 0.004, abs=1e-4)
 
 

@@ -116,6 +116,23 @@ def test_a_run_from_before_the_quality_of_life_still_has_a_trend(saved):
     assert q.ledger(q.trend(run)).equals(q.ledger(q.trend(saved["quiet"])))
 
 
+def test_the_trend_of_a_run_from_before_the_rule_of_births_keeps_the_rates_of_1997(saved):
+    run = copy.copy(saved["quiet"])
+    run.setup = copy.deepcopy(run.setup)
+    del run.setup["rules"]["births"]
+    world = q.trend(run)[run.years[-1]]
+    assert [world.value(name, "population growth") for name in PLAYERS] == [0.20, 1.73, 2.66, 1.51]
+
+
+def test_the_real_world_starts_near_the_world_of_1997(saved):
+    start = saved["quiet"].worlds[1997]
+    for region in (c.ALL, *PLAYERS):
+        ours, real = c.world({1997: start}, region).iloc[0], c.real_world(region).iloc[0]
+        assert real["year"] == 1997 and real["warming"] == 0
+        for name in ("population", "GDP", "GDP per person", "energy", "CO2", "food"):
+            assert real[name] == pytest.approx(ours[name], rel=0.02), (region, name)
+
+
 @pytest.mark.parametrize("who, value", [("people", "against"), ("rich", "rich_against")])
 def test_the_causes_explain_each_change_in_the_share_against_a_government(saved, who, value):
     run, causes = saved["random"], q.causes(saved["random"], who)

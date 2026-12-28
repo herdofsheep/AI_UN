@@ -10,6 +10,7 @@ import altair as alt
 import comparison as c
 import pandas as pd
 import queries as q
+import real
 import streamlit as st
 
 from aiun.dispatch import ROWS
@@ -20,7 +21,11 @@ INK = alt.expr("luminance(background) > 0.5 ? '#191919' : '#ffffff'")
 # The sign and the colour of each thing in a chart. All these colours are clear on a light page and on a dark page.
 GRAY = "#8a8a8a"
 LINES = ("#257de0", "#f47230", "#00b894", "#8f5bd6", "#d28f00")
-RUNS = {"This run": ("━━", "#257de0"), "Second run": ("━━", "#f47230"), "1997 trend": ("╍╍", GRAY)}
+RUNS = {"This run": ("━━", "#257de0"), "Second run": ("━━", "#f47230"), "1997 trend": ("╍╍", GRAY),
+        "Real world": ("━━", GRAY)}  # fmt: skip
+ABOUT_REAL = ("**1997 trend:** our rules with no orders and no chance, from the rates of 1987 to 1997. It is no "
+              "forecast. **Real world:** what really happened, from Our World in Data and the World Bank. The players "
+              "never see it. The real temperature moves by about 0.1 °C between years, from all causes.")  # fmt: skip
 MARKS = {"War between players": ("■", "#257de0"), "War inside a region": ("▲", "#f47230"),
          "Climate event": ("●", "#00b894"), "Fall of a government": ("◆", "#8f5bd6")}  # fmt: skip
 WAYS = {"More of them against their government": ("■", "#f47230"), "Fewer": ("■", "#257de0")}
@@ -136,13 +141,18 @@ def line_chart(rows: pd.DataFrame, title: str, form: str, signs: dict = RUNS, he
 
 
 def _over_time(run: q.SavedRun, other: q.SavedRun | None, *measures: str) -> dict:
-    """One chart for each measure and player, with the lines of the runs and of the trend. It gives the worlds
-    behind the lines."""
+    """One chart for each measure and player, with the lines of the runs, of the trend and of the real world. It
+    gives the worlds behind the first lines."""
     worlds = {"This run": run.worlds} | ({"Second run": other.worlds} if other else {}) | {"1997 trend": q.trend(run)}
-    legend(st, {name: RUNS[name] for name in worlds})
+    history = real.read()
+    known = [measure for measure in measures if measure in history]
+    legend(st, {name: RUNS[name] for name in [*worlds, *(["Real world"] if known else [])]})
     ledgers = {name: q.ledger(item).set_index(["player", "year"]) for name, item in worlds.items()}
     for measure in measures:
-        values = pd.DataFrame({name: rows[measure] for name, rows in ledgers.items()}).reset_index()
+        values = pd.DataFrame({name: rows[measure] for name, rows in ledgers.items()})
+        if measure in known:
+            values["Real world"] = history[measure].reindex(values.index)
+        values = values.reset_index()
         if len(measures) > 1 and values["This run"].isna().all():  # an older run does not have every measure
             continue
         if len(measures) > 1:
@@ -163,10 +173,15 @@ def timeline(run: q.SavedRun, other: q.SavedRun | None):
             st.markdown(f"**{item.name}**")
         st.altair_chart(_strip(q.marks(item), [*run.players, "World"], item.years), width="stretch")
     world = {name: q.climate(item).set_index("year") for name, item in worlds.items()}
+    history = real.read().loc[real.WORLD]
+    legend(st, {name: RUNS[name] for name in [*worlds, "Real world"]})
     titles = {"warming": ("Warming since 1997 (°C)", ".2f"), "CO2": ("World CO2 per year (Gt)", ".2f")}
     for (name, (title, form)), place in zip(titles.items(), st.columns(2), strict=True):
-        rows = pd.DataFrame({line: item[name] for line, item in world.items()}).reset_index()
+        rows = pd.DataFrame({line: item[name] for line, item in world.items()})
+        rows["Real world"] = history[name].reindex(rows.index)
+        rows = rows.reset_index()
         place.altair_chart(line_chart(rows, title, form), width="stretch")
+    st.caption(ABOUT_REAL)
 
     st.subheader("Map")
     year = pick_year([run.setup["start_year"], *run.years])
@@ -590,16 +605,17 @@ def _region(place, run: q.SavedRun, key: str) -> str:
 def _worlds(place, runs: dict[str, q.SavedRun], signs: dict, years: range):
     first = next(iter(runs.values()))
     region = _region(place, first, "region of the values")
-    signs = signs | {"1997 trend": RUNS["1997 trend"]}
+    signs = signs | {name: RUNS[name] for name in ("1997 trend", "Real world")}
     legend(place, signs)
     worlds = {name: item.worlds for name, item in runs.items()} | {"1997 trend": q.trend(first)}
-    values = {name: c.world(item, region) for name, item in worlds.items()}
+    values = {name: c.world(item, region) for name, item in worlds.items()} | {"Real world": c.real_world(region)}
     columns = place.columns(2)
     for count, (name, (title, form)) in enumerate(c.WORLD.items()):
         rows = pd.DataFrame({run: item.set_index("year")[name] for run, item in values.items()}).reset_index()
         rows = rows[rows["year"].between(years[0] - 1, years[-1])]
         columns[count % 2].altair_chart(line_chart(rows, title, form, signs), width="stretch")
-    end = {run: item.set_index("year").loc[years[-1], list(c.WORLD)] for run, item in values.items()}
+    place.caption(ABOUT_REAL)
+    end = {run: item.set_index("year")[list(c.WORLD)].reindex([years[-1]]).iloc[0] for run, item in values.items()}
     start = {"1997": values["1997 trend"].set_index("year")[list(c.WORLD)].iloc[0]}
     place.markdown(f"**The values at the end of {years[-1]}**")
     rows = [

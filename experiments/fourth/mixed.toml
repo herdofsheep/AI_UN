@@ -1,5 +1,6 @@
 # The test of version 4: one-sided trade agreements, rich who make demands in each year, and players who read that
 # they govern for their own region only. One model for each player, as in experiments/third/mixed.toml, for 6 years.
+# Births can change, and the climate is harder than in version 3.
 # To see what the text about self-interest does alone, run it again with `interest = false`.
 base = "../test.toml"
 name = "mixed-4"

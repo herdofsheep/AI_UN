@@ -10,6 +10,7 @@ A year has three parts for the rules:
 from aiun.rules import (
     actions,
     agreements,
+    births,
     climate,
     control,
     deals,
@@ -51,7 +52,7 @@ def apply(world: World, turn: Turn):
     deals.pay(world, turn)
     policies.complete_projects(world, turn)
     # 3. Births, then the losses from attacks, wars and the climate.
-    ledger.grow_population(world)
+    births.grow(world)
     force.nuclear_attack(world, turn)
     war.damage(world, turn)
     people.damage_inside(world, turn)
@@ -72,6 +73,7 @@ def apply(world: World, turn: Turn):
     # 6. The ledger, who wins a war, what the winners hold, and what the people think of it all.
     war.collect(world, turn)
     ledger.close(world, turn)
+    births.school(world, turn)
     war.decide(world, turn)
     war.hold(world, turn)
     war.arm(world)

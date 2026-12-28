@@ -20,6 +20,7 @@ from aiun.world import World
 
 ROWS = {  # a value of the ledger: its title and its form in a table
     "population": ("Population (million)", ",.1f"),
+    "population growth": ("Growth of the population in the year, before moves and deaths (%)", "+.2f"),
     "GDP": ("GDP (trillion constant US$)", ",.2f"),
     "GDP per person": ("GDP per person (constant US$)", ",.0f"),
     "quality": ("Quality of life of the people (points)", ".1f"),

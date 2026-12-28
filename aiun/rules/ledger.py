@@ -92,22 +92,12 @@ def lose_land(world: World, player: str, points: float, reason: str, event, for_
 # ---------------------------------------------------------------- the year
 
 
-def residents(world: World, player: str) -> float:
-    """The people of a region this year, before moves and losses."""
-    return world.players[player]["population"] * (1 + rates(world, player)["population"] / 100)
-
-
-def grow_population(world: World):
-    for name in world.alive:
-        world.set(f"players/{name}/population", residents(world, name), "trend")
-
-
 def supply_food(world: World, turn: Turn) -> dict[str, float]:
     """The food of each region this year, in billion kcal per day, after losses, trade and aid."""
     supply = {}
     for name in world.alive:
         p, rate = world.players[name], rates(world, name)
-        total = p["food_total"] * (1 + rate["population"] / 100) * (1 + rate["food"] / 100)
+        total = p["food_total"] * (1 + p["population_rate"] / 100) * (1 + rate["food"] / 100)
         world.set(f"players/{name}/food_total", total, "trend")
         lost = min(100, sum(percent for percent, _, _ in turn.food_lost[name]))
         supply[name] = total * p["farmland"] / world.setup["players"][name]["farmland"] * (1 - lost / 100)
@@ -146,7 +136,7 @@ def close(world: World, turn: Turn):
         if p["population"]:
             rate, change = rates(world, name), change_in_rate(world, name, "growth")
             growth = rate["growth"] + change + sum(points for points, _, _ in turn.growth[name])
-            gdp = p["gdp"] * (1 + rate["population"] / 100) * (1 + growth / 100) * (1 - turn.gdp_lost[name] / 100)
+            gdp = p["gdp"] * (1 + p["population_rate"] / 100) * (1 + growth / 100) * (1 - turn.gdp_lost[name] / 100)
             parts = [f"trend {rate['growth']:+g}", f"agreements and investments {change:+.2f}"]
             parts += [f"{why} {points:+g}" for points, why, _ in turn.growth[name]]
             parts += [f"deaths and attacks −{turn.gdp_lost[name]:.2g}% of GDP"] * (turn.gdp_lost[name] > 0)

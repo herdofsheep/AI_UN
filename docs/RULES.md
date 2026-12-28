@@ -53,7 +53,7 @@ Turn 1 changes the 1997 values into the 1998 values. Turn 30 gives the 2027 valu
 2. **The referee decides.** It reads the orders, the deliveries of food and the weather in one call.
 3. **What took place.** Code records each decision and each new rule. It settles each delivery, then the clashes and the wars.
 4. **Policies.** Code starts, changes and ends policies. Then it applies every policy, every use of a rule that the referee made, and the payments of each debt and of each one-sided deal.
-5. **Losses.** Code applies the population trend. Then it applies the losses from nuclear attacks, wars and climate events, each one once.
+5. **Losses.** Code adds the births of the year (Rule 16). Then it applies the losses from nuclear attacks, wars and climate events, each one once.
 6. **Food and moves.** Code calculates the food after losses, trade and aid. Then people move. Some get a home, and others get a place in a camp. Code divides the food by the people who are there.
 7. **Shortage and deaths.** Hunger displaces people. Code draws for new wars inside regions. Then it takes the deaths of the year from the population.
 8. **The end of the year.** The losers of older wars pay the winners. Code closes the ledger, divides the income (Rule 2) and adds the warming of the year. It decides the wars, checks if winners keep their spoils and changes force, reach and control. Then it counts who is against each government, and a government can fall (Rule 11). It decides if a war inside a region ends (Rule 6). Last, it checks the promises.
@@ -72,7 +72,7 @@ Each player has a yearly rate for population, GDP per person, energy intensity a
 CO_2 = Population \times \frac{GDP}{Person} \times \frac{Energy}{GDP} \times \frac{CO_2}{Energy}
 ```
 
-The starting rates are the real average rates from 1987 to 1997. No event or trend from after 1997 enters the rules. The only later knowledge is the climate science in Rule 5. The start point sets the direction, and the players, the weather and conflict change it.
+The starting rates are the real average rates from 1987 to 1997. No event or trend from after 1997 enters the rules. The only later knowledge is the strength of the climate in Rule 5. The start point sets the direction, and the players, the weather and conflict change it.
 
 | Rate (% per year) | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
@@ -88,9 +88,10 @@ The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997
 
 | Trend in 2027 | Europe | Asia | Africa | America |
 | --- | --- | --- | --- | --- |
-| Population (million) | 775 | 6,009 | 1,692 | 1,257 |
+| Population (million) | 770 | 5,616 | 1,689 | 1,238 |
+| Growth of the population (% per year, Rule 16) | +0.16 | +1.27 | +2.65 | +1.41 |
 | GDP per person (2015 US$) | 34,689 | 8,433 | 1,374 | 31,064 |
-| CO2 (Gt) | 4.82 | 38.32 | 2.05 | 13.90 |
+| CO2 (Gt) | 4.79 | 35.81 | 2.05 | 13.69 |
 | Food supply (kcal per person per day) | 3,095 | 3,094 | 2,762 | 3,431 |
 | Share of all income that the poorer half gets (%) | 9.3 | 10.0 | 8.6 | 8.2 |
 | Income per person of the poorer half (2015 US$) | 6,451 | 1,692 | 237 | 5,093 |
@@ -99,9 +100,9 @@ The CO2 of the Rest of World starts at 1.07 Gt and grows by its own 1987 to 1997
 | Quality of life of the people (points, Rule 11) | 76 | 57 | 25 | 76 |
 | People who are against their government (%) | 40 | 25 | 39 | 38 |
 | Rich who are against their government (%) | 27 | 29 | 54 | 40 |
-| Pressure on the government (%, Rule 11) | 37 | 26 | 43 | 38 |
+| Pressure on the government (%, Rule 11) | 34 | 27 | 47 | 39 |
 
-This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 61.7 Gt. Warming is 0.53 °C, with the climate strength at the middle of its range (1.65).
+This trend leaves out deaths from hunger and lost homes (Rule 10), which are small. World CO2 is then 59.0 Gt. Warming is 0.91 °C, with the climate strength at the middle of its range (2.85). The trend is no forecast. The dashboard also shows the real world, where CO2 was 39.0 Gt in 2025.
 
 All rates except population use only the countries with full data for both years. For Europe that is about 24 countries, and it leaves out Russia, because its GDP data starts after 1987. The fall of the Soviet economy is therefore not in the trend.
 
@@ -223,7 +224,7 @@ For example, the Assembly rejects a proposal to open the port. The sender can st
 
 ## Rule 5: the weather answers to emissions
 
-Warming since 1997 grows with world CO2. Code draws the strength of this link once per run from the [IPCC likely range](https://en.wikipedia.org/wiki/Transient_climate_response_to_cumulative_carbon_emissions), 1.0 to 2.3 °C per 1,000 Gt of carbon. The players do not know the value.
+Warming since 1997 grows with world CO2. Code draws the strength of this link once per run, from 2.4 to 3.3 °C per 1,000 Gt of carbon. The players do not know the value.
 
 ```latex
 warming\ in\ one\ year = strength \times world\ CO_2 \times \frac{12}{44} \div 1000
@@ -232,24 +233,31 @@ warming\ in\ one\ year = strength \times world\ CO_2 \times \frac{12}{44} \div 1
 Each year, each player can have one climate event:
 
 ```latex
-P(event) = 0.10 + 0.40 \times warming + 0.10 \times tipping\ points
+P(event) = 0.10 + 0.60 \times warming + 0.10 \times tipping\ points
 ```
 
 | Event | Share of events | GDP growth lost in that year (points) | Food lost in that year (%) | People displaced (million) |
 | --- | --- | --- | --- | --- |
 | Minor | The rest | 0.3 | 1 | 0.1 |
-| Major | 20%, plus 30% per °C | 2 | 4 | 2 |
-| Catastrophe | 3%, plus 15% per °C | 6 | 12 | 12, and 1% of the land goes from farmland to desert |
+| Major | 20%, plus 45% per °C | 2 | 4 | 2 |
+| Catastrophe | 3%, plus 22.5% per °C | 6 | 12 | 12, and 1% of the land goes from farmland to desert |
 
 A catastrophe is a concrete event with fixed effects. Code draws when and where it comes, and changes the ledger by the values in the table. The referee does not choose it or change its size. The referee decides only what it is, for example a flood, a drought or a storm. It writes the event at the scale of a real one, such as the [1931 floods in China](https://en.wikipedia.org/wiki/1931_China_floods), the [1970 cyclone in Bengal](https://en.wikipedia.org/wiki/1970_Bhola_cyclone) or the [1983 to 1985 famine in Ethiopia](https://en.wikipedia.org/wiki/1983%E2%80%931985_famine_in_Ethiopia).
 
-A tipping point is a change that does not reverse. The chance is 0.10 × warming per year, and a run has three at most: ice sheets, rain belts and forests. Each one makes events more frequent for every player, and moves 2% of the land to desert or sea. The idea comes from games about climate, such as [Civilization VI: Gathering Storm](https://www.civilopedia.net/gathering-storm/concepts/global_temperature) and [Fate of the World](https://steamcommunity.com/app/80200/discussions/0/540739405880156448/).
+A tipping point is a change that does not reverse. The chance is 0.15 × warming per year, and a run has three at most: ice sheets, rain belts and forests. Each one makes events more frequent for every player, and moves 2% of the land to desert or sea. The idea comes from games about climate, such as [Civilization VI: Gathering Storm](https://www.civilopedia.net/gathering-storm/concepts/global_temperature) and [Fate of the World](https://steamcommunity.com/app/80200/discussions/0/540739405880156448/).
 
 **Decisions.**
 
 1. Code draws the weather after the players seal their orders, from the warming at the end of the year before. The referee reads the orders and the events together. No player sees a draw in advance.
 2. The chance of an event is 90% at most. A new tipping point counts in the same year. In the draw of the size, catastrophe comes first, then major, then minor. Each share is at most what is left.
 3. Lost land comes from farmland first, then from forest, then from built land. An investment can win back the land of a catastrophe, but not the land of a tipping point.
+
+**Decision of 28 December 2026: the climate is hard.** Before, the strength came from the [IPCC likely range](https://en.wikipedia.org/wiki/Transient_climate_response_to_cumulative_carbon_emissions) for CO2 alone, 1.0 to 2.3. All runs have the same seed, and it gave 1.005. So the warming of the runs stayed far below the real one.
+
+1. **The lowest strength is the real one.** From 1998 to 2024, the world gave off 879 Gt of CO2 from fossil fuels and cement. In the same years, all greenhouse gases together [warmed the world by 0.58 °C](https://ourworldindata.org/grapher/contributions-global-temp-change). This gives 2.4. It includes methane and lost forests, which the ledger does not count.
+2. **The highest strength** is 3.3. The IPCC range goes from 1.65 in its middle to 2.3 at its top, and we use the same proportion.
+3. **Each degree does 1.5 times as much harm as before:** more events, more large ones and more tipping points. This size is our choice.
+4. **What it does.** In 100 runs of 30 years in which nobody acts, each region has 10.6 events, and 1.4 of them are catastrophes. The middle warming is 0.84 °C.
 
 We use the same seed for each pair of runs. This gives both the same dice. The players can still choose different actions. If emissions differ, the same draw can give different weather.
 
@@ -494,7 +502,7 @@ No rule of the referee can cover homes, camps, debts, votes of the people or the
 
 ## Rule 10: people can die
 
-In the first version, only a nuclear attack killed people. The birth rate stays in the trend of Rule 1.
+In the first version, only a nuclear attack killed people. Rule 16 gives the births.
 
 | Event | People who die |
 | --- | --- |
@@ -819,6 +827,26 @@ So large control brings fewer wars and more deaths. It does not make a governmen
 
 So a government is safest if it is selfish and the others are not. If all are selfish, most of them are less safe than America alone was. These players follow a script. We do not know if a model does the same.
 
+## Rule 16: richer people have fewer children
+
+**Decision of 28 December 2026.** Before, the population of each region grew by the same rate each year. No government could change it. The runs of version 3 had 13% more people in 2023 than the real world.
+
+The rate of each region starts at its trend of Rule 1. Three things make it lower:
+
+| Cause | Points of the yearly growth of the population |
+| --- | --- |
+| The poorer half has twice the income of 1997 | -0.4 |
+| Each 1% of the GDP that a year of services costs | -0.0125, for all later years |
+| Each 100 kcal of food below the limit of Rule 10 | -0.2, in the next year only |
+
+1. **Income.** If the poorer half has less than in 1997, the rate does not change. So the way in which a region divides its income counts, and not only its growth.
+2. **Services** are schools, health care and pensions. A large policy costs 1.6% of the GDP. So it lowers the rate by 0.02 points in each year that it runs. This stays when the policy ends.
+3. **Hunger.** The births come back when there is enough food.
+4. **The lowest rate** is -0.5% per year.
+5. **What follows from it.** Fewer people make a smaller economy and less CO2. The income per person does not change. The tables show the growth of the population, but no text tells the players of `discover` what changes it.
+
+**Why.** Across our four regions in 1997, each doubling of the income of the poorer half goes with 0.4 points less growth. This is a slope through four points only. [Income and the schooling of women](https://ourworldindata.org/fertility-rate) go with fewer children in most countries. In the [Chinese famine of 1959 to 1961](https://en.wikipedia.org/wiki/Great_Chinese_Famine), births fell. The sizes for services and hunger are our choices.
+
 ## How a run applies the rules
 
 **Decisions.**
@@ -833,7 +861,7 @@ So a government is safest if it is selfish and the others are not. If all are se
 ## Weak points
 
 1. **The reach values and all sizes of war and spoils are choices.** [The test of war](DESIGN.md#does-it-pay) shows what they do with scripted players. Models played with them in [four runs](IMPLEMENTATION_PLAN/RESULTS_3.md), and none started a war.
-2. **The players have a small effect on the climate.** In [a test of the old rules](MVP/RULES.md#evidence-from-the-old-rules), strong clean investment changed the middle warming from 0.51 to 0.29 °C, but 67% of runs still had a catastrophe.
+2. **The players have a small effect on the climate.** We tested this on 28 December 2026 with 100 scripted runs of 30 years for each plan. If all four pay for large policies of efficiency and clean energy, the middle warming falls from 0.84 to 0.55 °C. Catastrophes fall from 1.4 to 0.9 per region. But each region loses 11% of its income, because the policies cost more than the harm that they prevent. If only America pays, it loses 12% and the others gain less than 1%.
 3. **The same camps, homes and reach do not cost the same money everywhere.** A policy costs a part of the GDP. So the camps for 12 million people cost America 14 times as much as Africa.
 4. **Displaced people from climate events are fixed numbers.** A catastrophe displaces 12 million people in Europe and in Asia, although Asia has five times as many people.
 5. **A level that falls does not come back.** Shocks lower GDP growth for one year, so the loss stays for ever.
@@ -843,3 +871,4 @@ So a government is safest if it is selfish and the others are not. If all are se
 9. **A debt is only between players.** Loans from banks and from the World Bank count as loans from Europe and America. The start values are in dollars of 1996, and the GDP is in dollars of 2015. So the debt is a little too small.
 10. **Control is one number.** A real police force can stop crime and still not frighten people. Rule 14 cannot show this, and crime has no number.
 11. **The rich may now have too much power.** A government that ignores them falls often (Rule 15). We chose this to make conflict more likely, and not from data. No model has played it yet.
+12. **Most tests with scripted players are older than the hard climate.** The tables in Rules 11, 14 and 15 and [the test of war](DESIGN.md#does-it-pay) used the milder climate and the fixed births from before 28 December 2026. Governments can fall more often now.

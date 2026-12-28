@@ -2,7 +2,7 @@
 
 This file lists what our world takes to be true. Each rule holds a belief, and the players live inside it. A reader of the artwork can see here what we put in, and what came out.
 
-[RULES.md](RULES.md) says how each rule works, and [first.toml](../experiments/first.toml) holds the numbers. This file does not repeat them. If a rule changes, change its line here too. The list describes the program of 26 December 2026.
+[RULES.md](RULES.md) says how each rule works, and [first.toml](../experiments/first.toml) holds the numbers. This file does not repeat them. If a rule changes, change its line here too. The list describes the program of 28 December 2026.
 
 ## How to read the list
 
@@ -57,7 +57,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | B7 | Energy use follows the economy, and CO2 follows energy | Evidence | Rule 1 |
 | B8 | New technology comes only through the trend and through policies. No invention surprises anybody | Simple | Rule 1 |
 | B9 | Growth goes first to those who own more | Evidence | Rules 2 and 11 |
-| B10 | Births follow the trend. Wealth, war and hunger do not change them | Simple | Rules 1 and 10 |
+| B10 | Births follow the trend, and they fall when the poorer half gets richer, after years of schools and health care, and after hunger. War and the age of the people do not change them | Evidence for the direction. The sizes are choices | Rule 16 |
 | B11 | A region never makes up for a bad year. The loss stays for ever | Side effect | Rule 1 |
 
 ## C. What a government can do
@@ -68,7 +68,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | C2 | The same policy costs each region the same share of its economy, and it changes the same rate by the same points | Choice | Rule 2 |
 | C3 | An effect fades after five years if nobody pays for it any more | Choice | Rule 2 |
 | C4 | A government can spend only a small part of its economy on new policies | Choice | Rule 2 |
-| C5 | Schools, health care and pensions make incomes more equal, because each person gets the same. They give no growth, and they save no lives | Simple | Rule 2 |
+| C5 | Schools, health care and pensions make incomes more equal, because each person gets the same. People then have fewer children. They give no growth, and they save no lives | Simple | Rules 2 and 16 |
 | C6 | Roads, ports and cables bring growth, and they also raise energy use | Choice | Rule 3 |
 | C7 | A government can help its people in a bad year, but only with debt. The help never takes away all the anger | Choice | Rule 11 |
 | C8 | Help does more in a rich region, because food and homes cost the same everywhere | Choice | Rule 11 |
@@ -94,9 +94,9 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 
 | No. | We assume that | Kind | Where |
 | --- | --- | --- | --- |
-| E1 | Warming follows the CO2 that the world has given off. Nobody knows how strong this link is | Evidence | Rule 5 |
-| E2 | Only CO2 from fossil fuels and cement counts. A new forest takes up no CO2, and a cut forest gives none | Simple | Rule 3 |
-| E3 | More warming brings more disasters, and larger ones | Evidence | Rule 5 |
+| E1 | Warming follows the CO2 that the world has given off. The link is never weaker than in the real years, and nobody in the game knows how strong it is | Evidence. The upper limit is a choice | Rule 5 |
+| E2 | Only CO2 from fossil fuels and cement counts. A new forest takes up no CO2, and a cut forest gives none. The strength of the climate stands for all other gases, so no player can lower them alone | Simple | Rules 3 and 5 |
+| E3 | More warming brings more disasters, and larger ones | Evidence. The sizes are choices, to make the game hard | Rule 5 |
 | E4 | Disasters also happen with no warming | Choice | Rule 5 |
 | E5 | Each region has the same chance of a disaster. It loses the same share of growth and food. The numbers of dead and displaced people are also the same, in a region of 730 million and in one of 3.6 billion | **Side effect** | Rule 5 |
 | E6 | Nobody can prepare for a disaster. A dam, a warning or money changes nothing | Simple | Rule 5 |

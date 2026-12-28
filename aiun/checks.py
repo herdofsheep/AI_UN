@@ -12,7 +12,7 @@ from aiun.replies import Aid, Debt, Force, Invest, JointProject, Other, Restrict
 from aiun.rules import deals, debts, made, policies, powers, war
 from aiun.rules.actions import needs_ruling, readers_of
 from aiun.rules.agreements import made_this_year
-from aiun.rules.ledger import residents
+from aiun.rules.births import residents
 from aiun.rules.turn import Delivery, Turn, join
 from aiun.world import World
 

@@ -12,6 +12,7 @@ from statistics import mean
 
 import pandas as pd
 import queries as q
+import real
 
 from aiun import setup
 from aiun.setup import model_of
@@ -243,3 +244,17 @@ def world(worlds: dict[int, World], region: str = ALL) -> pd.DataFrame:
             person[name] = (parts[name] * people).sum() / total["population"] if parts[name].notna().any() else None
         rows.append({"year": year, **total, **person, **climate.loc[year]})
     return pd.DataFrame(rows)
+
+
+def real_world(region: str = ALL) -> pd.DataFrame:
+    """The same values in the real years. Income, homes and anger have no real number here."""
+    rows = real.read()
+    whole, regions = rows.loc[real.WORLD], rows.drop(real.WORLD, level="place")
+    if region == ALL:
+        food = (regions["food"] * regions["population"]).groupby("year").sum(min_count=4)
+        rows = regions[["population", "GDP", "energy"]].groupby("year").sum(min_count=4)
+        rows["GDP per person"], rows["food"] = rows["GDP"] / rows["population"] * 1e6, food / rows["population"]
+    else:
+        rows = regions.loc[region]
+    rows = rows.reindex(whole.index).assign(CO2=whole["CO2"], warming=whole["warming"])
+    return rows.reindex(columns=list(WORLD)).astype(float).reset_index()

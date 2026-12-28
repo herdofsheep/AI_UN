@@ -13,6 +13,8 @@ from aiun.dice import Dice
 
 UNITS = {
     "population": "million people",
+    "population_rate": "% per year",
+    "schooled": "points of the population rate",
     "gdp": "trillion US$",
     "energy": "thousand TWh",
     "co2": "Gt",
@@ -39,9 +41,9 @@ UNITS = {
 }
 LAND = ("forest", "farmland", "built", "other")
 SIZE = {"share": 50, "rich_share": 1}  # % of the people who divide each share of all income: the poorer half, the rich
-LEDGER = ("population", "GDP", "GDP per person", "quality", "poorer income", "share", "rich income", "rich_share",
-          "against", "rich_against", "pressure", "energy", "CO2", "food", "displaced", "camps", *LAND, "force", "reach",
-          "deaths")  # fmt: skip
+LEDGER = ("population", "population growth", "GDP", "GDP per person", "quality", "poorer income", "share",
+          "rich income", "rich_share", "against", "rich_against", "pressure", "energy", "CO2", "food",
+          "displaced", "camps", *LAND, "force", "reach", "deaths")  # fmt: skip
 # offers: treaties, trade agreements, ceasefires and joint projects that wait for an answer.
 # agreements: treaties, trade agreements and ceasefires that all parties accepted.
 READERS = ("referee", "review", "public")  # beside the players. "public" reads what everybody can read
@@ -168,6 +170,8 @@ class World:
         match name:
             case "GDP per person":
                 return p["gdp"] / p["population"] * 1e6 if p["population"] else None
+            case "population growth":
+                return p.get("population_rate")  # before version 4 it was always the trend
             case "poorer income":
                 return self._income(player, "share")
             case "rich income":
@@ -220,7 +224,8 @@ def start(world: World):
         ledger = {key: p[key] for key in ("population", "gdp", "energy", "co2", "food", "forest", "farmland", "built")}
         ledger["other"] = 100 - p["forest"] - p["farmland"] - p["built"]
         ledger["food_total"] = p["population"] * p["food"] / 1000
-        rest = {"lost_land": 0, "force": p["force"], "reach": p["reach"], "deaths": 0,
+        rest = {"population_rate": p["rates"]["population"], "schooled": 0, "lost_land": 0,
+                "force": p["force"], "reach": p["reach"], "deaths": 0,
                 "warheads": p["warheads"], "secret_warheads": 0, "secret_known_by": [],
                 "share": p["share"], "against": p["against"], "rich_share": p["rich_share"],
                 "rich_against": p["rich_against"], "internal_war_until": 0, "internal_war": None,

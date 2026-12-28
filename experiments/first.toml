@@ -112,16 +112,16 @@ energy = [-1.0, 0.5]
 carbon = [-3.0, 0.5]
 
 [rules.climate]
-strength = [1.0, 2.3]   # °C per 1,000 Gt of carbon. Drawn once per run
+strength = [2.4, 3.3]   # °C per 1,000 Gt of carbon from fossil fuels and cement. It stands for all greenhouse gases. Drawn once per run
 event_base = 0.10
-event_per_degree = 0.40
+event_per_degree = 0.60
 event_per_tipping_point = 0.10
 event_most = 0.90
 major_base = 0.20
-major_per_degree = 0.30
+major_per_degree = 0.45
 catastrophe_base = 0.03
-catastrophe_per_degree = 0.15
-tipping_per_degree = 0.10
+catastrophe_per_degree = 0.225
+tipping_per_degree = 0.15
 tipping_most = 3
 tipping_land = 2.0      # % of the land of every player
 
@@ -173,6 +173,12 @@ tribute = 10            # % of the GDP of the loser, per year. The winner gets t
 resources = 2.4         # % of the GDP of the loser, per year. The winner gets the same money
 territory = 5           # % of the loser, one time
 revolt = 0.5            # the chance that a new war inside the region ends the spoils
+
+[rules.births]          # what changes the yearly growth of the population, in points
+income = 0.4            # lost for each doubling of the income of the poorer half since 1997. The slope between our four regions in 1997
+services = 0.0125       # lost for each 1% of the GDP that a year of schools, health care and pensions costs. It stays. Our choice
+hunger = 0.2            # lost in the next year for each 100 kcal below `food.enough`, or below the food of 1997. Our choice
+least = -0.5            # % per year: no lower than this
 
 [rules.deaths]          # % per year
 war = 0.3               # of the people where the war happens
