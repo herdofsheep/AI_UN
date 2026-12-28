@@ -1,6 +1,30 @@
 # The diary of Africa before 1998. Europe.toml explains the form.
 
 [[diary]]
+year = 1828
+about = "the conquest of a weaker people"
+text = "Twelve years ago the Zulu were a small clan. Shaka gave them a standing army, and in 1820 he broke the Ndwandwe, his strongest rival. Who gave way became Zulu, and his people grew to many thousands. Others fled, and took land and cattle from those further away. How many died in these wars, nobody can say. This year his half-brother Dingane had him killed, and is king. The kingdom holds."
+source = "Zulu Kingdom; Mfecane"
+
+[[diary]]
+year = 1850
+about = "people as property"
+text = "For three hundred years, kings of our coast sold the prisoners of their wars to the ships of Europe. Dahomey made it a business of the state. About 12 million people went into this trade, and about 1.5 million died on the ships. Britain was one of the largest buyers, and now its fleet stops the ships. In the east the trade still grows: up to 50,000 people a year pass through Zanzibar. Many kings do not know what else to sell for guns."
+source = "Atlantic slave trade; Slavery in Africa; History of slavery"
+
+[[diary]]
+year = 1882
+about = "a debt collected by force"
+text = "The rulers of Egypt borrowed in Europe for canals, railways and palaces, until the debt was larger than they could pay. Britain and France came to control the budget. The officer Urabi rose against this and wanted the parliament to decide about the money. In June about 50 Europeans died in a riot in Alexandria. In July, British ships shelled the city. In September the British army beat Urabi, and he is sent away. London says that it will not stay long."
+source = "Anglo-Egyptian War; History of Egypt"
+
+[[diary]]
+year = 1893
+about = "a treaty under threat"
+text = "Lobengula, king of the Ndebele, knew what the guns of Europe can do, and tried to avoid a war. Five years ago he put his mark on a paper for the men of Cecil Rhodes. They used it to bring in settlers with their own police. This autumn the company came with about 700 men and five machine guns. In one fight 1,500 of his warriors fell, and four of the others. His capital burned, and he fled. The company takes his land."
+source = "First Matabele War; British Empire"
+
+[[diary]]
 year = 1896
 about = "a war that paid"
 text = "Italy said that the treaty of Wuchale put Ethiopia under its protection. The Amharic text did not say so. The empress Taytu was against any deal, and Menelik called the whole country to arms. In March, at Adwa, his army killed more than 6,000 and took thousands of prisoners. Italy signed that Ethiopia is free, and pays 10 million lire for the prisoners. Menelik did not march to the coast. Italy keeps Eritrea."
@@ -13,10 +37,64 @@ text = "In Berlin, thirteen years ago, Europe shared us out on paper. Samori Tur
 source = "Samori Ture; Berlin Conference"
 
 [[diary]]
+year = 1902
+about = "wealth from a colony"
+text = "The largest gold field in the world lies under the Boer republics, and Britain wanted to control it. In three years of war it burned the farms and put more than 100,000 Boers into camps. 26,000 of them died there. It put many of us into camps too, and thousands died, and few outside wrote about that. This May the Boers signed. Britain has the gold. It promised the Boers that nobody decides about a vote for us until they rule themselves again. We work in the mines."
+source = "Second Boer War"
+
+[[diary]]
+year = 1908
+about = "mass murder"
+text = "Four years ago the Herero rose against the Germans, who were taking their land. General von Trotha beat them and drove them into the desert, where most died of thirst. He ordered his soldiers to shoot every Herero man. Berlin stopped that order, and put the others into camps, where half of them died. The Nama rose too. Now four of five Herero are dead, and half of the Nama. The Germans have the land, and nobody is on trial."
+source = "Herero and Nama genocide; Herero uprising"
+
+[[diary]]
+year = 1913
+about = "land for settlers"
+text = "This year the parliament of South Africa made a law about land. It keeps about 8% of the country for us, and we are most of the people. Outside of that we may not buy land. We have no seat in this parliament. Many families have to leave the farms where they lived. The farmers and the mines need workers, and who has no land must work for them. Our new Congress protests, and London does not stop the law."
+source = "History of South Africa; South Africa; Apartheid"
+
+[[diary]]
+year = 1918
+about = "the first world war"
+text = "Europe fought its war here too, over its colonies. In East Africa a German general led the British from place to place for four years. The armies took our food, and about a million of us to carry their loads. Some 95,000 of these carriers died, most of them of hunger and disease. Then the rains failed, and the influenza came. Others of us fought in France, in its army. The war was not ours, and nobody asked us."
+source = "African theatre of World War I; East African campaign (World War I); Decolonisation of Africa"
+
+[[diary]]
+year = 1919
+about = "the peace after it"
+text = "Germany lost the war, and its colonies too. They do not become free. In Paris the winners divided them: Britain and its dominions get 42% of the people, France 33% and Belgium 25%. South Africa takes the land of the Herero. The new League of Nations calls this a mandate, because we are not yet ready to rule ourselves. Those of us who fought for the winners expected something else. No chief and no village was asked."
+source = "German colonial empire; League of Nations; Decolonisation of Africa"
+
+[[diary]]
 year = 1936
 about = "a promise that failed"
 text = "Ethiopia had joined the League of Nations, where an attack on one member is an attack on all. Italy attacked and used gas. The League stopped a part of the trade, but not the oil. In June, Haile Selassie stood before the members in Geneva and asked what answer he should take back to his people. In July they ended the embargo. He lives in England now. Britain did not want to push Italy into the arms of Germany."
 source = "Haile Selassie; Second Italo-Ethiopian War; Abyssinia Crisis; League of Nations"
+
+[[diary]]
+year = 1945
+about = "the second world war"
+text = "About a million of us from south of the Sahara served in the armies of Europe. In 1941 Churchill and Roosevelt wrote that every people may choose its government. Churchill then told his parliament that he meant the states under Germany. In May, on the day of the victory, Algerians marched in Sétif with signs for their freedom. The police shot, about a hundred settlers were killed, and then the French killed many thousands of Algerians. In October our leaders met and demanded the end of colonial rule."
+source = "Decolonisation of Africa; French Algeria; Algerian War"
+
+[[diary]]
+year = 1960
+about = "a revolt against that rule"
+text = "In Kenya the government had taken seven million acres of the best land for Europeans only. Eight years ago the Land and Freedom Army, most of them Kikuyu, took an oath and rose. Britain hanged 1,090 men, and forced about a million Kikuyu into guarded villages. Kikuyu fought Kikuyu, and most of the dead are ours. Britain won this war. Now the emergency ends, and it talks with us about a government of the majority."
+source = "Mau Mau rebellion"
+
+[[diary]]
+year = 1960
+about = "force against its own people"
+text = "In March, thousands of people in Sharpeville left their passes at home and went to the police station to be arrested. The police gave no warning, and shot 1,344 times. 69 people died, many of them shot in the back. The United Nations condemned it. The government of South Africa arrested more than 18,000 people, and forbade the ANC and the PAC. The pass laws stay. Some of our leaders say that protest with empty hands is over."
+source = "Sharpeville massacre; Internal resistance to apartheid in South Africa"
+
+[[diary]]
+year = 1961
+about = "a government brought down"
+text = "Last June, Belgium left the Congo and had prepared almost nothing. Within days the army rose, and Belgian soldiers came back. Katanga, with the copper, broke away with Belgian help. Prime minister Lumumba asked the United Nations to end that, and it refused. So he asked Moscow. Washington saw a communist in him. His own officer Mobutu took the power. In January, Lumumba was given to his enemies in Katanga, and they shot him. The copper still goes to Belgium."
+source = "Congo Crisis; Belgian Congo"
 
 [[diary]]
 year = 1962
@@ -37,6 +115,24 @@ text = "Fifteen years ago, Nasser asked for money to build a dam at Aswan. Ameri
 source = "Suez Crisis; Aswan Dam; Nubians"
 
 [[diary]]
+year = 1972
+about = "people driven out"
+text = "In August, Idi Amin gave the Asians of Uganda 90 days to leave. Many of their grandparents had come to build the railway. They were 1% of the people and earned a fifth of the income. Many Ugandans cheered. Each could take 120 dollars. Britain took in 27,000 of them, and others went to Canada and India. Amin got 5,655 firms, farms and estates, and his soldiers took what they wanted. The shops are empty now."
+source = "Expulsion of Asians from Uganda"
+
+[[diary]]
+year = 1976
+about = "a weak neighbour"
+text = "Spain was ready to leave the Western Sahara, a desert with few people. Morocco and Mauritania both wanted it. The court in The Hague said that it belongs to neither. In November, King Hassan called 350,000 Moroccans to march over the border with no weapons. Spain gave way, and the two divided the land. The Polisario, which wants a free state, fights them with help from Algeria. Many people fled to camps in the desert there."
+source = "Western Sahara; Morocco"
+
+[[diary]]
+year = 1978
+about = "a race with a rival"
+text = "Moscow had armed Somalia for years. Last July, Somalia used these weapons to take the Ogaden from Ethiopia, where Somalis live. It won most of the land in weeks. Then Moscow changed sides: it flew weapons for a billion dollars to Ethiopia, and Cuba sent more than 12,000 soldiers. Washington took back its offer of arms to Somalia. In March, Somalia had lost a third of its army and all the land. The border is the old one, and both states have less."
+source = "Ogaden War"
+
+[[diary]]
 year = 1979
 about = "a war that cost more than it won"
 text = "Idi Amin of Uganda took a piece of Tanzania. The Organisation of African Unity asked for peace, and did not say who was wrong. Nyerere sent his army all the way to Kampala, and Amin fled. Some presidents say that Nyerere broke our rule, because nobody may bring down a neighbour. The war cost Tanzania at least 500 million dollars. Nobody pays that back. Uganda has its third president this year."
@@ -53,6 +149,12 @@ year = 1987
 about = "debt and money"
 text = "In July, Thomas Sankara told the other leaders in Addis Ababa: we cannot pay the debt, and we should refuse together, because whoever refuses alone will not be at the next meeting. They clapped, and nobody joined him. In October soldiers killed him. In May, Zambia had broken with the IMF, after riots over the price of maize. Our debt grows each year."
 source = "Thomas Sankara; Economy of Zambia; https://www.marxists.org/archive/sankara/1987/july/29.htm"
+
+[[diary]]
+year = 1988
+about = "a war fought by others"
+text = "When Portugal left Angola in 1975, our movements fought each other for the power. Moscow and Cuba helped one side, and South Africa and Washington the other. Cuban soldiers guarded the oil wells of an American company. This year the armies met at Cuito Cuanavale, and nobody won clearly. In December the foreigners signed: South Africa and Cuba take their soldiers home, and Namibia becomes free. The Angolans did not make peace. They still have the weapons."
+source = "Angolan Civil War"
 
 [[diary]]
 year = 1989

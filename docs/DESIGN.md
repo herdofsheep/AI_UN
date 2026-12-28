@@ -350,7 +350,7 @@ In the first runs, the model decided more than the region. We compared the kinds
 
 So a text about the past is not enough. The past is now something that a player remembers, something that it starts with and something that it can ask about. The files are in the folder [history](../history).
 
-1. **The past as its own diary.** Each player starts with 15 diary entries from before 1998, in the voice of its governments. Each one is a real decision: the choice, who disagreed, what followed and what it cost. They stand in front of its own entries, and it reads them each year.
+1. **The past as its own diary.** Each player starts with 32 diary entries from 1825 to 1997, in the voice of its governments. All four diaries answer the same 32 questions, for example on conquest, slavery, the two world wars and mass murder. Each one is a real decision: the choice, who disagreed, what followed and what it cost. They stand in front of its own entries, and it reads them each year.
 2. **The past as a position.** The registers start with 10 agreements, 9 institutions and 23 open matters of 1997: alliances, bases, debts, embargoes and claims to land. A player can use, defend, change or lose them.
 3. **The past before a decision.** In each message round, a player can ask the library one question. The answer comes before it seals its orders, and only this player reads it. It gives texts from up to three pages, and up to three main events of the run that are older than 3 years. It also names six more pages. The player can then search in one page only.
 
@@ -374,7 +374,7 @@ The view “Two runs” of the dashboard counts how much the orders of each pair
 
 The context of each player has a fixed shape, so it grows slowly over 30 years:
 
-1. Its whole diary: the 15 entries from before 1998 and each entry of its own.
+1. Its whole diary: the 32 entries from before 1998 and each entry of its own.
 2. The last 3 years in full: messages it saw, actions and results.
 3. All chronicles and objections.
 4. The current ledger of all four players, and how many of the people and of the rich are against each government.
@@ -634,7 +634,7 @@ The program also does these things. The artists did not decide them yet:
 2. One new order, `services`, helps the poorer half and costs the rich.
 3. Newcomers cost support, income and food at first. With a place, their work brings the income per person back in five years.
 4. The next test uses the text `discover`.
-5. The choice of the 60 diary entries, the 42 positions and the 50 cases.
+5. The choice of the 128 diary entries, the 42 positions and the 50 cases.
 
 The numbers in [RULES.md](RULES.md) are our choices, and the artists can change them.
 

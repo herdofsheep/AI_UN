@@ -1,10 +1,52 @@
 # The diary of America, north and south, before 1998. Europe.toml explains the form.
 
 [[diary]]
+year = 1825
+about = "a debt collected by force"
+text = "Twenty-one years ago the slaves of Haiti beat the army of France and became free. No state wanted to accept them, and our north feared for its own slaves. In July, 14 French warships came. Haiti must pay 150 million francs to those who had owned its people and its land. Then France accepts that it is free. President Boyer agreed. Haiti does not have this money, so it borrows it, with interest, from banks in Paris."
+source = "Haitian Revolution; History of Haiti; Haiti"
+
+[[diary]]
+year = 1838
+about = "people driven out"
+text = "The Cherokee have farms, a written law and a newspaper. Then somebody found gold in Georgia, and the settlers wanted the land. Eight years ago the Congress passed a law to move all Indians to the west of the Mississippi, and the vote was close. The Cherokee went to the Supreme Court, and it said that Georgia has no right over them. The president did not act on it. This year the army takes them from their houses. Thousands die on the road. The land goes to the settlers."
+source = "Trail of Tears; American Indian Wars"
+
+[[diary]]
 year = 1848
 about = "a war that paid"
 text = "The United States wanted California, and its army went to Mexico City. In January the House in Washington voted by 85 to 81 that the president had begun this war without need and against the constitution. In February, Mexico signed. It loses more than half of its land, and gets 15 million dollars. We have won and lost the same war. They found gold in California. Now the north argues if the new land can hold slaves."
 source = "Mexican–American War; Treaty of Guadalupe Hidalgo; California gold rush; https://www.cfr.org/blog/twe-remembers-war-unnecessarily-and-unconstitutionally-begun"
+
+[[diary]]
+year = 1865
+about = "people as property"
+text = "Four million people in our south were slaves, and the cotton that they picked was our largest export. When Lincoln won the election, the states of the south left. Four years of war followed. More than 600,000 soldiers died. In April the south gave up, and some days later Lincoln was shot. In December a change of the constitution ended slavery. Those who were free now got no land, and the old owners keep theirs. Cuba and Brazil still have slaves."
+source = "American Civil War; Slavery in the United States"
+
+[[diary]]
+year = 1873
+about = "mass murder"
+text = "When we took California from Mexico, about 150,000 Indians lived there. Then came the gold and the settlers. The first governor said that a war goes on until the Indians are gone. The state paid volunteers to hunt them, and some towns paid for each dead one. Courts gave their children to farmers as workers. Now about 30,000 are left. Disease and hunger killed most, and settlers and soldiers killed many thousands. Nobody was punished. California is rich, and the last war there ended this year."
+source = "California genocide"
+
+[[diary]]
+year = 1890
+about = "land for settlers"
+text = "By treaty the Black Hills belonged to the Lakota. Then somebody found gold in them. The army won the war, the buffalo were gone, and the Lakota live from the food that Washington sends. It sent less. They began to dance for the return of the old world, and the settlers were afraid. In December, at Wounded Knee, soldiers wanted to take their last guns. A shot fell, and the soldiers killed more than 250 people, many of them women and children. The army gives medals for it."
+source = "Wounded Knee Massacre; American Indian Wars"
+
+[[diary]]
+year = 1898
+about = "a revolt against that rule"
+text = "Three years ago Cuba rose against Spain. Spain sent more than 200,000 soldiers, and drove the farmers into camps in the towns. At least 170,000 people died there. Our newspapers wrote about it each day, and our companies had sugar and money in Cuba. In February our ship Maine blew up in the harbour of Havana. Nobody knows why, and in April we went to war. It lasted some months. Spain is gone. Our army is in Cuba now, and no Cuban sat at the table where the peace was made."
+source = "Cuban War of Independence; Spanish–American War"
+
+[[diary]]
+year = 1898
+about = "the conquest of a weaker people"
+text = "Five years ago owners of sugar land, most of them Americans, brought down Queen Liliʻuokalani of Hawaii. Our marines came on land to stand beside them. President Cleveland found that this was wrong, and did not take the islands. The planters made a republic of their own and waited for another president. Most Hawaiians signed against it. This summer, in the war with Spain, we needed a harbour in the Pacific. In August we took Hawaii."
+source = "Overthrow of the Hawaiian Kingdom; Hawaii"
 
 [[diary]]
 year = 1902
@@ -13,10 +55,34 @@ text = "Four years ago the United States beat Spain, and bought the Philippines 
 source = "Treaty of Paris (1898); Philippine–American War; American Anti-Imperialist League"
 
 [[diary]]
+year = 1903
+about = "a treaty under threat"
+text = "We want a canal through Panama, which belonged to Colombia. In August the senate in Bogotá refused our treaty. In November some men in Panama declared it free. Our warship was there, and it kept the soldiers of Colombia away. We accepted the new state within days. A Frenchman, who had shares in the old canal company, signed the treaty for Panama. We get a strip of land for ever. Colombia has lost a province, and Roosevelt is proud of it."
+source = "Secession of Panama from Colombia; Panama"
+
+[[diary]]
+year = 1917
+about = "the first world war"
+text = "For almost three years we stayed out of the war in Europe, and sold it food and weapons. Wilson won the election last year because he had kept us out. In February, German submarines began to sink every ship. Then we read a secret letter: Berlin offered Mexico the land that we took from it in 1848. In April we declared war. Mexico stays out. Our factories have never earned so much. Who speaks against the war can go to prison."
+source = "Zimmermann Telegram; World War I"
+
+[[diary]]
+year = 1920
+about = "the peace after it"
+text = "President Wilson went to Paris himself, and the League of Nations was his idea. At home the Senate feared that the League can send our soldiers into any war. He refused each change in the text. In March the vote was 49 to 35, seven too few. So we made this League, and we are not in it. We want no land from the war, and we want our loans back. This November the people voted for a president who promises them quiet."
+source = "League of Nations; Treaty of Versailles"
+
+[[diary]]
 year = 1933
 about = "hunger"
 text = "Food is so cheap that farmers lose their land, and in the cities people stand in line for bread. Roosevelt pays farmers to grow less, so that prices rise. This autumn the government bought and killed six million pigs. A part of the meat went to the hungry. Many people are angry, and the farmers are glad. We have more food than anybody, and we do not know how to bring it to those who cannot pay."
 source = "Agricultural Adjustment Act; https://www.minneapolisfed.org/article/1999/the-porcine-slaughter-of-the-innocents"
+
+[[diary]]
+year = 1934
+about = "wealth from a colony"
+text = "In 1915 a crowd in Haiti killed its president, and our marines landed. A bank in New York had asked for that, because it wanted the finances of Haiti. We stayed 19 years. We ran the customs, and changed the constitution so that foreigners can own land. We made farmers build roads by force, and shot those who rose. We left roads, hospitals and an army. This August the last marines went home. We keep control of the money until the debt is paid."
+source = "United States occupation of Haiti; History of Haiti; Banana Wars"
 
 [[diary]]
 year = 1942
@@ -31,10 +97,28 @@ text = "After the first war, the Senate refused the League of Nations. This July
 source = "Charter of the United Nations; Act of Chapultepec; United States and the United Nations; https://history.state.gov/milestones/1937-1945/un"
 
 [[diary]]
+year = 1945
+about = "the second world war"
+text = "Many of us wanted to stay out. In 1941 the House voted by 260 to 165 to lend weapons to Britain. In December, Japan attacked Pearl Harbor, and we were in. We sent our allies goods for 50 billion dollars. We put 120,000 people into camps because their families came from Japan, and most of them were our own citizens. The war ended the years with no work. No bomb fell on our factories. Europe and Japan are in ruins, and we have half of the industry of the world."
+source = "Lend-Lease; Internment of Japanese Americans; World War II"
+
+[[diary]]
+year = 1961
+about = "a race with a rival"
+text = "Four years ago Moscow put the first satellite into the sky, and we knew that its rockets can reach us. Kennedy said that Moscow has more missiles than we do, and he won the election. Now our own satellites show that it has far fewer. We build more all the same. This October, Moscow exploded a bomb of about 58 megatons. Eisenhower warned us before he left that the makers of weapons have too much power. The factories are in many states, and no senator wants to close one."
+source = "Nuclear arms race"
+
+[[diary]]
 year = 1967
 about = "nuclear weapons"
 text = "Twenty-two years ago, the United States dropped two bombs on Japan. Some of its scientists had asked to show the bomb in an empty place first. At least 150,000 people died, and the war was over. Four years later, Moscow had the bomb too. In 1962 it put missiles into Cuba, and for 13 days nobody knew if we would live. This February our south signed that it will have no nuclear weapons. Our north keeps thousands."
 source = "Atomic bombings of Hiroshima and Nagasaki; Franck Report; RDS-1; Cuban Missile Crisis; Treaty of Tlatelolco"
+
+[[diary]]
+year = 1973
+about = "a government brought down"
+text = "Three years ago Chile elected Allende, a socialist. He took over the copper mines of our companies, and paid nothing. Nixon wanted his government to fail, and the CIA paid his opponents. Prices went up by hundreds of percent, and the truck owners stopped the country. In September the army bombed the palace, and Allende died there. General Pinochet rules, and he arrests and kills his enemies. We accepted him at once. In Iran, 20 years ago, it went the same way, and that was about oil."
+source = "1973 Chilean coup d'état; 1953 Iranian coup d'état"
 
 [[diary]]
 year = 1975
@@ -55,10 +139,28 @@ text = "In April, Castro opened the port of Mariel. By October 125,000 Cubans ha
 source = "Mariel boatlift; 1980 Arkansas gubernatorial election"
 
 [[diary]]
+year = 1983
+about = "force against its own people"
+text = "Seven years ago the army took the power in Argentina. It said that it was at war with terrorists. Its men took students, workers and journalists from their homes at night, and at least 13,000 never came back. Babies of prisoners went to families of officers. Mothers walked around the square each week and asked where their children are. Washington had known, and for some years it helped. The army lost the war for the Falklands, and prices ran away. In October the people voted, and the generals must go."
+source = "Dirty War"
+
+[[diary]]
 year = 1989
 about = "debt and money"
 text = "Seven years ago, Mexico said that it could not pay. Our northern banks had lent our south the money of the oil states, and then the interest went up. The south owed 315 billion dollars. The IMF told the governments to spend less. Imports and wages fell, and many people lost their work. People call it the lost decade. This year the banks accept less from Mexico, and Washington stands behind the new bonds."
 source = "Latin American debt crisis; Brady Bonds"
+
+[[diary]]
+year = 1989
+about = "a weak neighbour"
+text = "General Noriega ruled Panama. For years he worked for our CIA, and he also earned money from drugs. Then our courts accused him, and he threw away the result of an election. In December his men shot an American officer. Some days later we attacked with more than 20,000 soldiers. The general is hiding. Hundreds of people in Panama are dead, and a poor district of the city burned. The United Nations and the states of our south condemned us. At home most people are for it."
+source = "United States invasion of Panama"
+
+[[diary]]
+year = 1990
+about = "a war fought by others"
+text = "In 1979 the Sandinistas brought down the dictator of Nicaragua, whom we had helped. We paid an army against them, the Contras, and put mines into their harbours. The court in The Hague said that we must pay for the damage, and we did not. The Congress forbade the money for the Contras. The White House then sold weapons to Iran in secret, and used that money. Tens of thousands are dead. This February the people of Nicaragua voted the Sandinistas out. They were tired of the war."
+source = "Nicaraguan Revolution; Iran–Contra affair; Nicaragua"
 
 [[diary]]
 year = 1992

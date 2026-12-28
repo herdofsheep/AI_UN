@@ -193,7 +193,7 @@ An assumption is not a mistake. A side effect can be one, so the artists decide 
 | No. | We assume that | Kind | Where |
 | --- | --- | --- | --- |
 | K1 | A language model can act as a government | Choice. It is the question of the artwork | Design |
-| K2 | Fifteen decisions can stand for the past of a continent. We chose them | Choice | [Design](DESIGN.md#how-history-can-make-each-player-different) |
+| K2 | Thirty-two decisions can stand for the past of a continent. We chose them | Choice | [Design](DESIGN.md#how-history-can-make-each-player-different) |
 | K3 | A model can act as if it did not know what came after 1997. The last runs show that Sonnet does not fully do so | Choice | [Results](IMPLEMENTATION_PLAN/RESULTS_2.md) |
 | K4 | The English Wikipedia is the memory of all four regions | Choice | Design |
 | K5 | Governments forget the exact words of others after three years. They keep only their own diary and the common chronicles | Choice | Design |

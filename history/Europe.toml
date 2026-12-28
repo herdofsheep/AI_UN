@@ -1,6 +1,12 @@
 # The diary of Europe before 1998. Each entry is one decision, written at the end of its year.
-# `about` is the question that it answers. All four diaries answer the same fifteen questions.
+# `about` is the question that it answers. All four diaries answer the same 32 questions.
 # `source` names the pages in the English Wikipedia (read on 24 December 2026) or gives a link.
+
+[[diary]]
+year = 1838
+about = "people as property"
+text = "This August the slaves in the British colonies are free. Parliament decided it five years ago, and it paid 20 million pounds, about 40% of what the treasury spends in a year. The money went to the owners. Those who had been slaves got nothing. For three hundred years our ships carried people from Africa over the Atlantic, and our ports grew rich from it. France, Spain and Portugal still allow slaves in their colonies."
+source = "Abolitionism; Reparations for slavery; Atlantic slave trade"
 
 [[diary]]
 year = 1842
@@ -9,16 +15,70 @@ text = "China destroyed the opium of British traders, and Britain sent its fleet
 source = "First Opium War; Treaty of Nanking"
 
 [[diary]]
+year = 1847
+about = "land for settlers"
+text = "Seventeen years ago France took Algiers after a quarrel with its ruler. Some in Paris wanted to leave again, and each government stayed. The army burned villages and crops, and in the caves of the Dahra it killed whole families with smoke. This year Abdelkader, who had fought us since 1832, gave himself up. About 109,000 Europeans live there now. Officers and officials bought land early and cheap, and more settlers come."
+source = "French conquest of Algeria; French Algeria; Algerian War"
+
+[[diary]]
+year = 1860
+about = "a treaty under threat"
+text = "Two years ago China signed a treaty while British and French ships stood near its capital. Then the emperor refused it. This autumn our soldiers marched to Beijing. The Chinese took our envoys as hostages, and killed some of them. Lord Elgin had the Summer Palace looted and burned. The emperor fled, and his brother signed. China opens more ports, gives Kowloon to Britain and makes the trade in opium legal."
+source = "Second Opium War"
+
+[[diary]]
 year = 1885
 about = "rule by force"
 text = "Fourteen governments met in Berlin and agreed how each one can take land in Africa. The sultan of Zanzibar asked to come, and we refused. Not everybody at home wants colonies. In Paris, Clemenceau attacked the war in Tonkin, and the minister Ferry fell. We go on all the same. Each of us thinks that whoever waits will get nothing."
 source = "Berlin Conference; Jules Ferry"
 
 [[diary]]
+year = 1898
+about = "the conquest of a weaker people"
+text = "In September, General Kitchener reached Omdurman in Sudan with machine guns, cannon and gunboats. An army of 52,000 ran at him over open ground, and he shot it down in one morning. Britain now rules Sudan. Some weeks later he met French soldiers at Fashoda. The two of us came close to a war over it, and France went home. Twenty-five years ago we held a tenth of Africa. Soon almost nothing there will be left to take."
+source = "Mahdist State; Mahdist War; Fashoda Incident; Scramble for Africa"
+
+[[diary]]
+year = 1908
+about = "wealth from a colony"
+text = "For 23 years the Congo belonged to one man, King Leopold of Belgium. Its villages had to bring him rubber. His soldiers had to show a cut hand for each shot that they fired. The yearly income of his state went from 150,000 francs in 1890 to more than 18 million in 1901. The consul Casement and the writer Morel told the world. This year the parliament in Brussels took the Congo from him, and keeps it as a colony. Nobody counted the dead."
+source = "Atrocities in the Congo Free State; Congo Free State"
+
+[[diary]]
+year = 1912
+about = "a race with a rival"
+text = "Germany has built a great fleet since 1898. In 1906 Britain built the Dreadnought, which is stronger than any older ship, and then Germany built such ships too. Each side says that its fleet is for defence. In February the minister Haldane went to Berlin to end the race, and came back with nothing. Britain has made a secret agreement with France: each fleet guards one sea for both. Late in the year Germany cut the money for its fleet. It has few friends left."
+source = "Causes of World War I; Arms race"
+
+[[diary]]
+year = 1916
+about = "the first world war"
+text = "In February, Germany attacked at Verdun. Its general wanted so many French soldiers to die that France gives up. In July, Britain and France attacked on the Somme. On the first day the British lost about 57,000 men, dead, wounded or missing. The two battles together cost more than 1.7 million men, and the front moved a few kilometres. We use gas now, and tanks. No government has stopped, and each one tells its people that it can still win."
+source = "Western Front (World War I)"
+
+[[diary]]
 year = 1918
 about = "a war that cost more than it won"
 text = "Four years ago a man shot the heir of Austria, and Germany promised Austria its support with no limit. The prime minister of Hungary was against a war. In Paris a man shot Jaurès, who spoke for peace. We expected a short war. Now millions of our soldiers are dead, and three empires are gone. The winners are in debt to America. They want Germany to pay."
 source = "July Crisis; Jean Jaurès; World War I casualties; World War I reparations"
+
+[[diary]]
+year = 1919
+about = "the peace after it"
+text = "In June, Germany signed at Versailles. It had no seat at the talks. It must accept that it caused the war, give up land and weapons, and pay. Marshal Foch says that the treaty is too soft, and the economist Keynes says that it is too hard. We also divide the colonies of Germany and the Arab lands of the Ottoman empire. We call them mandates, and we did not ask the people who live there."
+source = "Treaty of Versailles; German colonial empire; Partition of the Ottoman Empire"
+
+[[diary]]
+year = 1923
+about = "a debt collected by force"
+text = "Germany did not deliver all the wood and coal that it owes for the war. In January, France and Belgium sent soldiers into the Ruhr to take them. Britain was against it. The workers there stopped work, and Berlin printed money to pay them. More than a hundred civilians were killed. By autumn the German money was worth nothing, and families had lost all that they had saved. In November a man named Hitler tried to take power in Munich, and used the Ruhr as a reason."
+source = "Occupation of the Ruhr"
+
+[[diary]]
+year = 1926
+about = "a revolt against that rule"
+text = "Five years ago the people of the Rif, in the north of Morocco, destroyed a Spanish army. Abd el-Krim, their leader, made a state of his own. Spain dropped gas on villages, markets and rivers. When he came near the French zone, France joined Spain. Together they sent 123,000 men and 150 aircraft against 12,000. This May he gave himself up, and France sent him away. Spain has its iron mines again."
+source = "Rif War"
 
 [[diary]]
 year = 1933
@@ -33,6 +93,42 @@ text = "Italy attacked Ethiopia. The League of Nations, which we lead, stopped a
 source = "Second Italo-Ethiopian War; Hoare–Laval Pact; Abyssinia Crisis"
 
 [[diary]]
+year = 1938
+about = "force against its own people"
+text = "For two years the police in Moscow have arrested people by number: each region gets a quota, and many ask for a higher one. About 700,000 were shot. Old leaders of the revolution confessed in court to crimes that nobody can believe, and were shot too. Three of five marshals are gone, and 13 of 15 army commanders. Stalin has no rival left. Families are afraid to ask where somebody is. Berlin sees that the army has lost its head."
+source = "Great Purge"
+
+[[diary]]
+year = 1939
+about = "a war fought by others"
+text = "Three years ago generals in Spain rose against an elected government. We all signed that nobody interferes. Britain and France held to it. Germany and Italy signed it too, and sent aircraft and more than 70,000 soldiers. German aircraft bombed the town of Guernica. Moscow sent weapons to the other side. This spring the generals won. Germany has tested its aircraft, and Franco is in debt to Berlin and Rome."
+source = "Spanish Civil War; World War II"
+
+[[diary]]
+year = 1940
+about = "a weak neighbour"
+text = "Moscow wanted land from Finland to protect Leningrad, 32 km from the border, and offered other land for it. Finland refused. Last November the Soviet army attacked with far more tanks and aircraft. The League of Nations threw Moscow out, and no state sent an army. Finland held for three months, and Moscow lost very many men. In March, Finland gave up 9% of its land. More than 400,000 people had to leave it. Moscow has the land that it wanted."
+source = "Winter War"
+
+[[diary]]
+year = 1945
+about = "the second world war"
+text = "In 1939 Berlin and Moscow divided Poland between them. In 1941 Germany attacked Moscow too, for the grain of Ukraine and the oil of the Caucasus. It took five million prisoners, and killed 3.3 million of them, most of them by hunger. In May it surrendered. More than 20 million Soviet people are dead, and more than five million in Poland. Our cities are rubble. America and Moscow have cut Germany into zones, and now they decide about most of us."
+source = "World War II; Operation Barbarossa; World War II casualties"
+
+[[diary]]
+year = 1945
+about = "mass murder"
+text = "Germany and its helpers murdered about six million Jews, two of every three in Europe. They murdered Roma, prisoners and sick people too. First came laws, and others took over the shops and the homes. Then came ghettos, shootings and camps with gas. Police and officials in many of our states helped. Before the war, most governments had refused to take more Jews in. In November the trial of the leaders began in Nuremberg."
+source = "The Holocaust; Nazi Germany; Évian Conference"
+
+[[diary]]
+year = 1950
+about = "people driven out"
+text = "Since 1944 about 12 million Germans have fled or been driven out of Poland, Czechoslovakia and other states in the east. The winners of the war agreed to it at Potsdam, because they saw such minorities as a cause of war. Hundreds of thousands died on the way. Moscow kept the east of Poland, and Poland got German land for it. Other people live in the houses now. West Germany has to find homes and work for the millions who came."
+source = "Flight and expulsion of Germans during and after World War II"
+
+[[diary]]
 year = 1953
 about = "debt and money"
 text = "After the first war we asked Germany for 132 billion gold marks. It paid less than 21 billion, and it borrowed more than that from America. Now we do it another way. In London the creditors cut the debt of West Germany by half and gave it 30 years. It pays only while it sells more than it buys, and 3% of its exports at most. A part of the interest waits until Germany is one state again."
@@ -43,6 +139,12 @@ year = 1962
 about = "the end of that rule"
 text = "After almost eight years of war, France lets Algeria go. In France 91% voted for it. Officers who wanted to keep it tried to kill de Gaulle. At least 400,000 Algerians and 25,600 French soldiers are dead. About 900,000 settlers fled to France in a few months. France keeps a naval base and a hand on the oil of the Sahara."
 source = "Algerian War; Évian Accords"
+
+[[diary]]
+year = 1968
+about = "a government brought down"
+text = "In January the party in Prague chose Dubček. He ended the censorship and gave people more rights. Moscow feared that its other allies would want this too. On the night of 20 August it came with 250,000 soldiers and three allies. Romania refused to take part. 137 people were killed. Dubček was arrested, flown to Moscow and made to sign. The West protested, and it did no more. Moscow says that it will do this again where its order is in danger."
+source = "Warsaw Pact invasion of Czechoslovakia; Prague Spring"
 
 [[diary]]
 year = 1973

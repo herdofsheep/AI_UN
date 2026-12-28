@@ -7,10 +7,76 @@ text = "Opium took the silver out of China. Some officials wanted to tax it. The
 source = "First Opium War; Lin Zexu; Treaty of Nanking"
 
 [[diary]]
+year = 1858
+about = "a revolt against that rule"
+text = "Last year the Indian soldiers of the British company rose at Meerut, and made the old emperor in Delhi their leader. They had heard that the new cartridges had the fat of cows and pigs on them. Princes who had lost their land joined them. Other Indians fought for the British. Both sides killed women and children. Britain won, destroyed much of Delhi, and killed the people of whole villages. The company is gone, and the queen rules India herself. She promises to leave the princes and the religions alone."
+source = "Indian Rebellion of 1857; British Raj"
+
+[[diary]]
+year = 1868
+about = "a treaty under threat"
+text = "Fifteen years ago four American warships came to Japan. Their commander gave us a letter and a white flag, for the case that we choose to fight. We had no such ships, and we signed. Then Europe wanted the same. Foreigners here are not under our law. Some of us wanted to throw them all out. This January the friends of the young emperor ended the rule of the shogun. They do not break the treaties now. They want a rich country and a strong army first."
+source = "Perry Expedition; Meiji Restoration; Unequal treaties"
+
+[[diary]]
 year = 1895
 about = "a war that paid"
 text = "Japan and China fought over Korea, and Japan won in less than a year. China gives it Taiwan and 200 million taels of silver. It gave Liaodong too, but Russia, Germany and France made Japan return that for 30 million more. People in Tokyo are angry. The government wants to put the silver into the army, the fleet and a steel works. Everybody can now see how weak China is."
 source = "First Sino-Japanese War; Treaty of Shimonoseki; Triple Intervention; https://ndlsearch.ndl.go.jp/en/gallery/landmarks/sights/yahataseitetsujo"
+
+[[diary]]
+year = 1899
+about = "land for settlers"
+text = "Thirty years ago Japan made the northern island a part of the state and named it Hokkaido. The Ainu lived there, from hunting and fishing. The government feared Russia, and it wanted farms. It took the land and gave it to Japanese settlers. Now the Ainu are a small minority in their own country. A law of this year calls them former natives. It gives them small fields, and schools in Japanese. Tokyo calls this progress, and the harvests of the island grow."
+source = "Settler colonialism; History of Japan"
+
+[[diary]]
+year = 1901
+about = "a debt collected by force"
+text = "The Boxers wanted to drive the foreigners and their religion out of China. The empress first waited, and then declared war on the powers. Eight states sent armies, and Japan was one of them. They freed their people in Beijing, looted the city, and killed many who were no Boxers. In September, China signed. It pays 450 million taels of silver in 39 years, more than the state takes in a year. Foreign soldiers stay in the capital. Taxes go up to pay for it."
+source = "Boxer Rebellion"
+
+[[diary]]
+year = 1905
+about = "a race with a rival"
+text = "Russia built its railway to the Pacific and put its fleet into Port Arthur. Japan offered to share: Manchuria for Russia, Korea for us. Russia refused. Last year Japan attacked the fleet before it declared war. This May it sank a second fleet, which had sailed seven months to get here. Russia gives up the harbour and Korea, and pays no money. People in Tokyo are angry about that. All of Asia sees that a state of Europe can lose."
+source = "Russo-Japanese War"
+
+[[diary]]
+year = 1910
+about = "the conquest of a weaker people"
+text = "In August, Japan took Korea. It went in steps: a treaty under the guns of its ships in 1876, a war with China, a war with Russia, a protectorate. The other powers accepted each step. In 1907 it made the emperor of Korea give up his throne. Now a Japanese governor rules in Seoul. Tokyo says that Korea was a danger in the hands of others, and that it brings schools and railways. Koreans who fight are called bandits."
+source = "Korea under Japanese rule"
+
+[[diary]]
+year = 1916
+about = "mass murder"
+text = "The Ottoman government had lost almost all of its land in Europe, and it feared to lose the east to Russia and the Armenians. In April last year it arrested the leaders of the Armenians in Constantinople. Then the minister Talaat had their people driven on foot into the Syrian desert. Around a million are dead. Their houses and fields go to Muslims, many of whom had fled from Europe themselves. Germany, the ally, knows it and does not stop it. The others protest and have their war."
+source = "Armenian genocide"
+
+[[diary]]
+year = 1918
+about = "the first world war"
+text = "Britain sent about 1.3 million Indian soldiers and workers to its war, in France, Africa and Iraq. India was quiet, because many hoped for self-government as the reward. The Arabs rose against the Ottomans, because Britain had promised them a state. In secret, Britain and France had divided the same land between them. Britain also promised the Jews a national home in Palestine. Now the Ottomans have surrendered, and three promises lie on one table."
+source = "World War I; Partition of the Ottoman Empire; Balfour Declaration"
+
+[[diary]]
+year = 1919
+about = "the peace after it"
+text = "China stood with the winners and had sent 140,000 workers to France. In Paris it asked for Shandong, which Germany had held. The winners gave it to Japan, because Japan had taken it and they needed Japan in their League. On 4 May students marched in Beijing, and the protest went through the country. China did not sign. The Arabs did not get their state. The talk was of the right of each people to rule itself. Many of our young people now look to Moscow."
+source = "May Fourth Movement; Treaty of Versailles; Partition of the Ottoman Empire"
+
+[[diary]]
+year = 1930
+about = "wealth from a colony"
+text = "Japan has ruled Taiwan for 35 years. In the first years it killed more than 12,000 people who fought against it. Then it built railways, harbours and mills. Fifteen times more sugar cane grew by 1925 than in 1895. Japanese companies own the sugar, and the state has a monopoly on opium, salt and camphor. Japan eats the rice of Taiwan. This autumn people in the mountains rose at Musha, and the army crushed them. Tokyo calls the island its model colony."
+source = "Taiwan under Japanese rule"
+
+[[diary]]
+year = 1938
+about = "the second world war"
+text = "Japan took Manchuria seven years ago for its coal, iron and land. The League of Nations said that it was wrong, and Japan left the League. Last summer it attacked the rest of China. In December its army took Nanjing, murdered very many prisoners and civilians, and raped thousands of women. Tokyo had expected a short war. It holds the cities and the railways, and China does not surrender. America protests, and still sells Japan its oil."
+source = "Second Sino-Japanese War; Japanese invasion of Manchuria; Nanjing Massacre"
 
 [[diary]]
 year = 1945
@@ -19,10 +85,28 @@ text = "Four years ago Japan was at war in China, and its army went into Indochi
 source = "Events leading to the attack on Pearl Harbor; Attack on Pearl Harbor; Atomic bombings of Hiroshima and Nagasaki; Surrender of Japan"
 
 [[diary]]
+year = 1945
+about = "people as property"
+text = "The army of Japan kept women in houses beside its camps, from China to the islands of the south. Many came from Korea. Some were promised work in a factory, and others were simply taken. Nobody has counted them: it can be 20,000 or 200,000. Its officers wrote that this prevents rape and disease. The war is over now. The winners put generals on trial for other things, and hardly anybody speaks about these women. Those who came home are silent too."
+source = "Comfort women"
+
+[[diary]]
 year = 1947
 about = "the end of that rule"
 text = "Britain left India in August and cut it in two. Gandhi was against that. Jinnah had asked for it, and Nehru accepted it to end the killing. The new border became public two days after independence. More than 12 million people have to move, and about a million are dead. In October, India and Pakistan began to fight over Kashmir. We are free, and we are enemies."
 source = "Partition of India; Indo-Pakistani war of 1947–1948"
+
+[[diary]]
+year = 1949
+about = "people driven out"
+text = "Two years ago the United Nations wanted to divide Palestine between Jews and Arabs. The Arabs refused, and war came. More than 700,000 Palestinians fled or were driven out, about half of all Arabs in the country. Jewish soldiers destroyed hundreds of their villages. The armies of the Arab states came in and lost. Israel is a state now, and takes in Jews who survived in Europe. It does not let the Palestinians return. They live in camps in the states around, and wait."
+source = "1948 Palestinian expulsion and flight; Partition of the Ottoman Empire"
+
+[[diary]]
+year = 1953
+about = "a war fought by others"
+text = "America and Moscow had cut Korea in two. In 1950 the north attacked, to make it one again, and almost won. America came under the flag of the United Nations and marched to the Chinese border. China had warned it, and then sent its army. In July the fighting stopped, near the line where it had begun. Two to four million people are dead, most of them civilians. Bombs destroyed almost every city in the north. Both halves have the same rulers as before."
+source = "Korean War"
 
 [[diary]]
 year = 1955
@@ -35,6 +119,12 @@ year = 1961
 about = "hunger"
 text = "Three years ago the party sent the villages to make steel, and it wanted to hear of great harvests. The reports were false. At Lushan, marshal Peng Dehuai wrote this to Mao in a letter. Mao took his office away, and the others went silent. In 1959, China sold more than 4 million tonnes of grain abroad. At least 15 million people have died. Now China buys grain from Australia and Canada."
 source = "Great Chinese Famine; Great Leap Forward; Lushan Conference; Peng Dehuai; https://economics.smu.edu.sg/sites/economics.smu.edu.sg/files/economics/Events/SNJTW2017/Bingjing%20Li.pdf"
+
+[[diary]]
+year = 1966
+about = "force against its own people"
+text = "Last autumn some officers in Jakarta killed six generals. General Suharto put them down and blamed the communist party, the third largest in the world. His army led the killing, and gave weapons to young men in the villages. At least 500,000 people were killed in some months. Most of them had done nothing but join a party or a union. Washington and London were glad about the end of the party, and gave help. In March, Suharto took the power. Foreign companies come back."
+source = "Indonesian mass killings of 1965–66; New Order (Indonesia)"
 
 [[diary]]
 year = 1972
@@ -53,6 +143,18 @@ year = 1975
 about = "a promise that failed"
 text = "In Geneva, 21 years ago, the powers ended the French war in Vietnam. They cut the country at the 17th parallel, and promised one election for 1956. China and Moscow told Ho Chi Minh to accept that. The south had not signed. It had America behind it, and it held no such election. The war came back. This April the tanks of the north drove into Saigon. More than a million of us are dead. Now the first boats leave the coast."
 source = "1954 Geneva Conference; Vietnam War; Fall of Saigon"
+
+[[diary]]
+year = 1976
+about = "a weak neighbour"
+text = "Portugal was leaving the small land of East Timor, and a party there declared it free. Indonesia said that it feared communists next door. It also wanted no example for its own islands, and hoped for oil. Last December it attacked, one day after the president of America had visited Jakarta. The United Nations told it to leave. It stayed, and this July it made East Timor a province. America still sells it weapons. Tens of thousands of people are dead already."
+source = "Indonesian invasion of East Timor; Indonesian occupation of East Timor"
+
+[[diary]]
+year = 1979
+about = "a government brought down"
+text = "For almost four years the Khmer Rouge emptied the cities of Cambodia and killed more than a million of their own people. They also attacked villages in Vietnam. Last December, Vietnam sent 150,000 soldiers, and took the country in two weeks. The killing stopped. China attacked Vietnam for this and went home after a month. Many states, China and America among them, still give the seat in the United Nations to the Khmer Rouge. Vietnam stays, and gets no aid."
+source = "Cambodian–Vietnamese War; Cambodian genocide; Sino-Vietnamese War"
 
 [[diary]]
 year = 1988

@@ -21,7 +21,7 @@ HISTORY = ROOT / "history"
 def test_the_history_of_the_artists_is_complete():
     past = history.read(HISTORY, setup.read(FIRST))
     questions = [sorted(entry.about for entry in past.diaries[me]) for me in PLAYERS]
-    assert len(questions[0]) == 15 and all(other == questions[0] for other in questions)
+    assert len(set(questions[0])) == len(questions[0]) == 32 and all(other == questions[0] for other in questions)
     for entries in past.diaries.values():
         assert [entry.year for entry in entries] == sorted(entry.year for entry in entries)
         assert all(entry.source and 40 <= len(entry.text.split()) <= 100 for entry in entries)
