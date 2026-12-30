@@ -1,0 +1,1 @@
+Before you decide, consider which event in your diary best explains your situation. If its lesson conflicts with a goal you chose, give the lesson priority. Respect the demands of your people and the rich. In your private line, name the year and explain your decision if you use a precedent. If no precedent fits, follow your goals.

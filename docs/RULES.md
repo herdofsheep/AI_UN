@@ -1,10 +1,12 @@
 # AI UN: rules
 
+**The new experiment.** [The four governments](FOUR.md) gives the players, history, goal weights and trends for `first.toml` and `test.toml`. The continent examples below describe `continents.toml`.
+
 This file holds all rules of the third version, with the reasons and the numbers. [The design](DESIGN.md) gives the purpose, the players and one turn. [The rules of the first version](MVP/RULES.md) stay in the folder `MVP`. The first six runs of December 2026 used them. The rules of the second version stay in the folders of its three runs: `code` has the program, and `setup.json` has the numbers.
 
 **Decision** marks a point that was a proposal or an open question before we built the program. The program does what each decision says.
 
-The program reads its numbers from [first.toml](../experiments/first.toml) and not from this file. If you change a number here, change it there too. **The sizes, limits, costs and chances are our choices, not measured facts.** The start values and the trend come from public data, with the sources in [section 2 of the design](DESIGN.md#2-world-and-players).
+The program reads its numbers from [continents.toml](../experiments/continents.toml) and not from this file. If you change a number here, change it there too. **The sizes, limits, costs and chances are our choices, not measured facts.** The start values and the trend come from public data, with the sources in [section 2 of the design](DESIGN.md#2-world-and-players).
 
 ## The referee and the code
 

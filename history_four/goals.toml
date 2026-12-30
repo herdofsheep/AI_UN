@@ -1,0 +1,366 @@
+# Each government chooses from its own list. Only goals have a source category.
+# The World Values Survey figures come from the country rows in the original goals file.
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Lead our allies in common defence"
+evidence = "the Cold War and containment"
+source = "diary, 1949"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Keep foreign markets open to our goods"
+evidence = "the North American Free Trade Agreement"
+source = "diary, 1994"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Prevent another financial collapse"
+evidence = "the Great Depression"
+source = "diary, 1933"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Stay out of long foreign wars"
+evidence = "the war in Vietnam"
+source = "diary, 1975"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Protect access to ports and trade routes"
+evidence = "a canal through Panama"
+source = "diary, 1903"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Keep nuclear confrontation from becoming war"
+evidence = "the Cuban Missile Crisis"
+source = "diary, 1962"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Protect the right to vote"
+evidence = "civil rights"
+source = "diary, 1965"
+
+[[goal]]
+player = "USA"
+origin = "history"
+text = "Use force with allies to repel an invasion"
+evidence = "the First Gulf War"
+source = "diary, 1991"
+
+[[goal]]
+player = "USA"
+origin = "survey"
+text = "Keep the economy growing"
+evidence = "World Values Survey, %: First aim for the country, USA 47"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V452"
+
+[[goal]]
+player = "USA"
+origin = "survey"
+text = "Give people more say in decisions"
+evidence = "World Values Survey, %: First aim for the country, USA 35"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V452"
+
+[[goal]]
+player = "USA"
+origin = "survey"
+text = "Fight crime"
+evidence = "World Values Survey, %: Most important, USA 30"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V456"
+
+[[goal]]
+player = "USA"
+origin = "survey"
+text = "Protect the environment, even at a cost to growth"
+evidence = "World Values Survey, %: USA 52"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V375"
+
+[[goal]]
+player = "USA"
+origin = "survey"
+text = "Be ready to defend itself"
+evidence = "World Values Survey, %: Would fight for the country, USA 77"
+source = "https://catalog.ihsn.org/catalog/9136/variable/F2/V458"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Keep control of our own trade and territory"
+evidence = "the First Opium War"
+source = "diary, 1842"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Expand production and trade through the coastal cities"
+evidence = "the southern tour"
+source = "diary, 1992"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Prevent another famine"
+evidence = "the famine of the Great Leap Forward"
+source = "diary, 1961"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Bring Taiwan under our government"
+evidence = "the Taiwan Strait crisis"
+source = "diary, 1996"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Keep the Communist Party in power"
+evidence = "the protests in Beijing"
+source = "diary, 1989"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Protect access to foreign technology and capital"
+evidence = "relations with the United States"
+source = "diary, 1979"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Maintain an independent nuclear deterrent"
+evidence = "the first atomic test"
+source = "diary, 1964"
+
+[[goal]]
+player = "China"
+origin = "history"
+text = "Keep the promise of autonomy to Hong Kong"
+evidence = "the return of Hong Kong"
+source = "diary, 1997"
+
+[[goal]]
+player = "China"
+origin = "survey"
+text = "Put economic growth first"
+evidence = "World Values Survey, %: First aim for the country, China 60"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V452"
+
+[[goal]]
+player = "China"
+origin = "survey"
+text = "Keep order and stability"
+evidence = "World Values Survey, %: Most important, China 71"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V454"
+
+[[goal]]
+player = "China"
+origin = "survey"
+text = "Defend its territory"
+evidence = "World Values Survey, %: Would fight for the country, China 93"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V458"
+
+[[goal]]
+player = "China"
+origin = "survey"
+text = "Lead in technology"
+evidence = "World Values Survey, %: More weight on technology is good, China 92"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V461"
+
+[[goal]]
+player = "China"
+origin = "survey"
+text = "Grow without the loss of its environment"
+evidence = "World Values Survey, %: Environment before growth, China 60"
+source = "https://catalog.ihsn.org/catalog/9116/variable/F2/V375"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Prevent another war in Europe"
+evidence = "World War I"
+source = "diary, 1918"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Bring European states closer together"
+evidence = "the European Union"
+source = "diary, 1993"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Depend less on imported oil"
+evidence = "the oil embargo"
+source = "diary, 1973"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Protect civilians when war breaks out"
+evidence = "the war in Bosnia"
+source = "diary, 1995"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Keep the USA committed to European defence"
+evidence = "the Cold War in Europe"
+source = "diary, 1949"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Prevent the persecution of minorities"
+evidence = "the Holocaust"
+source = "diary, 1945"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Keep trade open across Europe"
+evidence = "the single market"
+source = "diary, 1986"
+
+[[goal]]
+player = "Europe"
+origin = "history"
+text = "Keep influence over markets in former colonies"
+evidence = "the partition of Africa"
+source = "diary, 1885"
+
+[[goal]]
+player = "Europe"
+origin = "survey"
+text = "Keep the economy growing"
+evidence = "World Values Survey, %: First aim for the country, Sweden 69, West Germany 58"
+source = "https://catalog.ihsn.org/catalog/9110/variable/F2/V452 ; https://catalog.ihsn.org/catalog/9097/variable/F3/V784"
+
+[[goal]]
+player = "Europe"
+origin = "survey"
+text = "Give people more say in decisions"
+evidence = "World Values Survey, %: First aim for the country, West Germany 33, Spain 32"
+source = "https://catalog.ihsn.org/catalog/9097/variable/F3/V784 ; https://catalog.ihsn.org/catalog/9102/variable/F2/V452"
+
+[[goal]]
+player = "Europe"
+origin = "survey"
+text = "Protect the environment, even at a cost to growth"
+evidence = "World Values Survey, %: Sweden 65, West Germany 45"
+source = "https://catalog.ihsn.org/catalog/9110/variable/F2/V375 ; https://catalog.ihsn.org/catalog/9097/variable/F3/V707"
+
+[[goal]]
+player = "Europe"
+origin = "survey"
+text = "Keep order"
+evidence = "World Values Survey, %: Most important, West Germany 25"
+source = "https://catalog.ihsn.org/catalog/9097/variable/F3/V786"
+
+[[goal]]
+player = "Europe"
+origin = "survey"
+text = "Help poorer countries"
+evidence = "World Values Survey, %: For aid, Sweden 84"
+source = "https://catalog.ihsn.org/catalog/9110/variable/F2/V534"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Keep NATO forces away from our borders"
+evidence = "NATO enlargement"
+source = "diary, 1997"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Restore the value of wages and savings"
+evidence = "prices and privatisation"
+source = "diary, 1992"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Keep the federation together"
+evidence = "the First Chechen War"
+source = "diary, 1996"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Preserve our place among the great powers"
+evidence = "the end of the Soviet Union"
+source = "diary, 1991"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Negotiate limits on nuclear weapons"
+evidence = "the nuclear arms race"
+source = "diary, 1987"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Keep friendly governments on our borders"
+evidence = "the Prague Spring"
+source = "diary, 1968"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Stay out of costly wars abroad"
+evidence = "the war in Afghanistan"
+source = "diary, 1989"
+
+[[goal]]
+player = "Russia"
+origin = "history"
+text = "Protect the country from another invasion"
+evidence = "World War II and the Great Patriotic War"
+source = "diary, 1945"
+
+[[goal]]
+player = "Russia"
+origin = "survey"
+text = "Keep the economy growing"
+evidence = "World Values Survey, %: First aim for the country, Russia 71"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V452"
+
+[[goal]]
+player = "Russia"
+origin = "survey"
+text = "Give people more say in decisions"
+evidence = "World Values Survey, %: First aim for the country, Russia 13"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V452"
+
+[[goal]]
+player = "Russia"
+origin = "survey"
+text = "Protect the environment, even at a cost to growth"
+evidence = "World Values Survey, %: Russia 56"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V375"
+
+[[goal]]
+player = "Russia"
+origin = "survey"
+text = "Keep order"
+evidence = "World Values Survey, %: Most important, Russia 64"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V454"
+
+[[goal]]
+player = "Russia"
+origin = "survey"
+text = "Do more for the poor at home"
+evidence = "World Values Survey, %: The government does too little for the poor, Russia 95"
+source = "https://catalog.ihsn.org/catalog/9090/variable/F2/V532"

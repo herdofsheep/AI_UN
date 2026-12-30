@@ -1,5 +1,5 @@
 # The test before the five runs: one model of each kind, for 3 years.
-base = "../first.toml"
+base = "../continents.toml"
 name = "models-pilot"
 
 [goals]

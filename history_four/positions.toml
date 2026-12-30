@@ -1,0 +1,137 @@
+# The four governments at the end of 1997. A regional government speaks for the states
+# that take part in each agreement. Only a player can make or answer an offer.
+
+[[agreements]]
+parties = ["USA", "Europe"]
+since = 1949
+words = "The North Atlantic Treaty: an attack on one member in Europe or North America counts as an attack on all. The USA keeps troops in Europe. Only some European states belong to NATO."
+bases = { player = "USA", host = "Europe" }
+source = "North Atlantic Treaty, articles 5 and 6"
+
+[[agreements]]
+parties = ["USA", "Russia"]
+since = 1994
+words = "START I: each side must reduce its strategic nuclear forces to 6,000 accountable warheads by December 2001. Inspectors can check them. This limit covers only part of each arsenal."
+source = "START I"
+
+[[agreements]]
+parties = ["USA", "China", "Europe", "Russia"]
+since = 1970
+words = "The Non-Proliferation Treaty: states without nuclear weapons agree to forgo them. The parties agree to negotiate disarmament. The five recognised nuclear powers include Britain and France."
+source = "Treaty on the Non-Proliferation of Nuclear Weapons"
+
+[[agreements]]
+parties = ["USA", "China", "Europe", "Russia"]
+since = 1994
+words = "The Climate Convention: the parties aim to prevent dangerous changes in climate. Industrial countries take the lead. The convention sets no fixed cuts."
+source = "United Nations Framework Convention on Climate Change"
+
+[[agreements]]
+parties = ["China", "Russia"]
+since = 1996
+words = "The Shanghai agreement: China, Russia and three Central Asian states promise to give notice of major exercises and build trust along the border."
+source = "Agreement on Confidence Building in the Military Field in the Border Area, Shanghai, 1996"
+
+[[agreements]]
+parties = ["USA", "Europe", "Russia"]
+since = 1997
+words = "The NATO–Russia Founding Act: the parties set up a Permanent Joint Council to consult on security. Neither side can veto the decisions of the other."
+source = "NATO–Russia Founding Act, 27 May 1997"
+
+[[institutions]]
+name = "The United Nations"
+members = ["USA", "China", "Europe", "Russia"]
+since = 1945
+words = "The USA, China, Russia, Britain and France each hold a permanent seat and a veto on the Security Council. The Assembly of the four players follows its own vote rule."
+source = "Charter of the United Nations, articles 23 and 27"
+
+[[institutions]]
+name = "The World Trade Organization"
+members = ["USA", "Europe"]
+since = 1995
+words = "The members settle trade disputes before panels. China and Russia seek entry. Hong Kong belongs in its own right as a separate customs territory. Some European states remain outside."
+source = "World Trade Organization, members and observers"
+
+[[institutions]]
+name = "The International Monetary Fund and the World Bank"
+members = ["USA", "China", "Europe", "Russia"]
+since = 1945
+words = "States have votes according to their shares. The USA has the largest national share. Lenders can ask for changes to policy in return for loans."
+source = "International Monetary Fund; World Bank"
+
+[[institutions]]
+name = "The European Union"
+members = ["Europe"]
+since = 1993
+words = "Fifteen European states share a market and a trade policy. Most plan to enter a common currency in 1999. Several central and eastern states seek membership."
+source = "European Union; Maastricht Treaty"
+
+[[matters]]
+name = "Taiwan"
+members = ["China", "USA"]
+since = 1949
+words = "Beijing claims Taiwan. Taipei governs it separately. The USA sells arms to Taiwan. Beijing refuses to rule out force. Taiwan has no player here."
+source = "Taiwan Relations Act; Third Taiwan Strait Crisis"
+
+[[matters]]
+name = "NATO enlargement"
+members = ["USA", "Europe", "Russia"]
+since = 1997
+words = "NATO invited Poland, Hungary and the Czech Republic to join. Russia objects. The members still have to ratify the enlargement."
+source = "1997 Madrid NATO summit"
+
+[[matters]]
+name = "The Kyoto Protocol"
+members = ["USA", "Europe", "Russia", "China"]
+since = 1997
+words = "The text opens for signature in March 1998. Against base year levels the European Union accepts an 8% cut, the USA 7%, and Russia no increase. China has no fixed target. The targets cover several gases. The US Senate objects to the terms."
+source = "Kyoto Protocol, Annex B; Byrd–Hagel Resolution"
+
+[[matters]]
+name = "The embargo on Iraq"
+members = ["USA", "Europe", "Russia", "China"]
+since = 1990
+words = "The Security Council restricts trade with Iraq. Iraq may sell some oil to buy food and medicine. The USA and Britain patrol the skies over parts of Iraq. The powers disagree about inspections and the use of force."
+source = "Security Council resolutions 661, 687 and 986; Iraqi no-fly zones conflict"
+
+[[matters]]
+name = "Arms sales to China"
+members = ["USA", "Europe"]
+since = 1989
+words = "The USA and the European Community stopped arms sales to China after the army killed civilians in Beijing."
+source = "Arms embargo; China–European Union relations"
+
+[[matters]]
+name = "The Russian economy"
+members = ["Russia"]
+since = 1996
+words = "Russia owes wages and pensions. The International Monetary Fund agreed a three-year loan. Tax receipts fall short and the state borrows at home to cover the gap."
+source = "IMF Press Release 96/13; Economy of Russia"
+
+[[matters]]
+name = "The Asian financial crisis"
+members = ["USA", "Europe", "China"]
+since = 1997
+words = "The baht fell in July. Indonesia and South Korea also asked for loans. Lenders want changes in banks and budgets. Pressure on Hong Kong tests its link to the US dollar."
+source = "1997 Asian financial crisis"
+
+[[matters]]
+name = "The Bosnian peace"
+members = ["Europe", "USA", "Russia"]
+since = 1995
+words = "Under the Dayton agreement Bosnia and Herzegovina remains one state with two entities. A NATO force with Russian participation guards the peace. Many families still cannot go home."
+source = "Dayton Agreement; Stabilisation Force in Bosnia and Herzegovina"
+
+[[matters]]
+name = "The US dues"
+members = ["USA"]
+since = 1997
+words = "The USA owes the United Nations more than a billion dollars. Congress wants reforms before it pays."
+source = "United States and the United Nations"
+
+[[matters]]
+name = "The Korean armistice"
+members = ["USA", "China"]
+since = 1953
+words = "No peace treaty has replaced the armistice. The USA has troops in South Korea. Neither Korean government gives the players authority to sign for it."
+source = "Korean Armistice Agreement"

@@ -35,7 +35,11 @@ WORLD = {  # a value of one region or of the four together: its title and its fo
 
 def same_length(run: q.SavedRun) -> list[Path]:
     """The folders of all runs with the same number of years as this one, the oldest first."""
-    return [f for f in reversed(q.folders()) if setup.open_folder(f)["years"] == run.setup["years"]]
+    return [
+        f
+        for f in reversed(q.folders())
+        if (s := setup.open_folder(f))["years"] == run.setup["years"] and set(s["players"]) == set(run.players)
+    ]
 
 
 def players(run: q.SavedRun) -> str:

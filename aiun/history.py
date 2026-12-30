@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from itertools import chain
 from math import fsum
 from pathlib import Path
+from typing import Literal
 
 from aiun import library
 from aiun.replies import Bases, Form, Player
@@ -65,9 +66,10 @@ class Positions(Form):
 
 
 class Goal(Form):
+    origin: Literal["history", "survey"] | None = None
     player: Player
     text: str
-    evidence: str  # for the artists. The players read only the text
+    evidence: str  # for the artists. The players see the text and, for weighted lists, the origin
     source: str
 
 
@@ -95,6 +97,36 @@ class Past:
     goals: list[Goal] = field(default_factory=list)
 
 
+def quota(settings: dict) -> dict[str, int]:
+    """Count the places from each source. Never silently round the requested split."""
+    if "weights" not in settings:
+        return {}
+    weights, count = settings["weights"], settings["count"]
+    if (
+        set(weights) != {"history", "survey"}
+        or type(count) is not int
+        or count <= 0
+        or any(type(w) is not int or w < 0 for w in weights.values())
+        or sum(weights.values()) != 100
+        or any(w * count % 100 for w in weights.values())
+    ):
+        raise ValueError("history and survey weights must sum to 100 and give whole numbers of goals")
+    return {key: w * count // 100 for key, w in weights.items()}
+
+
+def fallback(options: list[Goal], defaults: list[str], counts: dict[str, int]) -> list[str]:
+    """Prefer the run file's defaults, then use the order of the options to fill any missing places."""
+    if not counts:
+        return defaults
+    sources = {g.text: g.origin for g in options}
+    left, selected = counts.copy(), []
+    for text in dict.fromkeys([*defaults, *sources]):
+        if left[sources[text]]:
+            selected.append(text)
+            left[sources[text]] -= 1
+    return selected
+
+
 def read(folder: Path, setup: dict) -> Past:
     """Read a history folder before the first call. A wrong name, field, player or year is an error."""
     forms = dict.fromkeys(setup["players"], Memories) | {"positions": Positions, "cases": Cases, "goals": Goals}
@@ -109,8 +141,25 @@ def read(folder: Path, setup: dict) -> Past:
         diaries, found.get("positions", Positions()), found.get("cases", Cases()).case, found.get("goals", Goals()).goal
     )
     if setup.get("goals", {}).get("way") == "chosen":
+        counts = quota(setup["goals"])
         for me, player in setup["players"].items():
-            mine = [goal.text for goal in past.goals if goal.player == me]
+            options = [g for g in past.goals if g.player == me]
+            mine = [g.text for g in options]
+            if counts:
+                available = Counter(g.origin for g in options)
+                if None in available or any(available[k] < n for k, n in counts.items()):
+                    raise ValueError(f"check the goal sources for {me}: need {counts}, found {dict(available)}")
+                entries = diaries.get(me, [])
+                if not entries:
+                    raise ValueError(f"missing diary for {me}")
+                topics = {(e.about, f"diary, {e.year}") for e in entries}
+                if len({e.about.casefold() for e in entries}) != len(entries) or len({e.text for e in entries}) != len(
+                    entries
+                ):
+                    raise ValueError(f"duplicate diary entry for {me}")
+                for g in options:
+                    if g.origin == "history" and (g.evidence, g.source) not in topics:
+                        raise ValueError(f"no diary entry for {me}: {g.evidence}, {g.source}")
             if missing := set(player["goals"]) - set(mine):
                 raise ValueError(f"goals.toml has no line for {me} with {', '.join(sorted(missing))}")
             if len(mine) != len(set(mine)):

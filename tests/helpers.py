@@ -9,7 +9,7 @@ from aiun.run import Run
 from aiun.world import READERS, World, start
 
 ROOT = Path(__file__).parent.parent
-FIRST = ROOT / "experiments" / "first.toml"
+FIRST = ROOT / "experiments" / "continents.toml"
 PLAYERS = ("Europe", "Asia", "Africa", "America")
 
 

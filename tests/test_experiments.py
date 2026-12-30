@@ -13,11 +13,16 @@ TEXTS = {name: (ROOT / "prompts" / f"rules_{name}.md").read_text() for name in (
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.stem)
 def test_the_program_can_read_every_run_file(path):
-    assert setup.read(path)["players"].keys() == {"Europe", "Asia", "Africa", "America"}
+    expected = {"Europe", "Asia", "Africa", "America"}
+    if path.name in {"first.toml", "test.toml", "four.toml"}:
+        expected = {"USA", "China", "Europe", "Russia"}
+    assert setup.read(path)["players"].keys() == expected
 
 
 def test_the_exchange_moves_every_number_of_two_regions_and_nothing_else():
-    first, exchange = (setup.read(ROOT / "experiments" / name)["players"] for name in ("first.toml", "exchange.toml"))
+    first, exchange = (
+        setup.read(ROOT / "experiments" / name)["players"] for name in ("continents.toml", "exchange.toml")
+    )
     for me, other in {"Europe": "Africa", "Africa": "Europe", "Asia": "Asia", "America": "America"}.items():
         assert exchange[me] == first[other] | {"goals": first[me]["goals"]}
 

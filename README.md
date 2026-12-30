@@ -1,18 +1,18 @@
 The AI UN project.
 
-Four AI players act as the governments of Europe, Asia, Africa and America from 1997. An AI referee decides what happens with each order. Code computes the numbers and what the people and the rich think of each government, and it saves every word. This is an artwork made with a scientific method.
+Four AI players act as the governments of the USA, China, Europe and Russia from 1997. Rest of World adds CO2 and has no agent. An AI referee decides what happens with each order. Code computes the numbers and what the people and the rich think of each government, and it saves every word. This is an artwork made with a scientific method.
 
 ## Read these files first
 
 The two artists [Megan Bates](https://meganbat.es/) and [Rebecca Aston](https://rebeccaaston.com/) decided what these files say.
 
 1. [The first ideas](docs/human_docs/initial_ideation) and [the first prompt](docs/human_docs/initial_prompt) show where the project started, in the artists' own words.
-2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. It is the current design.
+2. [The design](docs/DESIGN.md) gives the purpose, the players, one year and the verbs. [The four governments](docs/FOUR.md) gives the new borders, sources, gaps and choice of goals.
 3. [The rules](docs/RULES.md) give each rule of the third version with its numbers, its reasons and our decisions.
 4. [The assumptions](docs/ASSUMPTIONS.md) list what our world takes to be true, and which of it has a source.
 5. [The implementation plan](docs/IMPLEMENTATION_PLAN/README.md) gives the checks before the first model run and the order of the experiments. [The first results](docs/IMPLEMENTATION_PLAN/RESULTS.md) and [the second results](docs/IMPLEMENTATION_PLAN/RESULTS_2.md) compare the runs with models.
 
-The program does not read these files. If you change a number in the rules, change it in `experiments/first.toml` too.
+The program does not read these files. If you change a number in the rules, change it in `experiments/continents.toml` for the shared rules or `data/four.toml` for the new start values.
 
 ## Before you start
 
@@ -24,10 +24,12 @@ The program does not read these files. If you change a number in the rules, chan
 A sample run uses replies that we wrote. It makes no model call and takes about one second.
 
 ```bash
-uv run aiun run experiments/sample/a.toml
+uv run aiun run experiments/sample/four.toml
 ```
 
-In `a.toml`, `b.toml` and `c.toml`, Africa promises Europe that relief ships can pass. In A, Europe does not know that the port refuses its escort. In B, Europe knows and leaves the escort behind. In C, Europe knows and sends the escort.
+In `four.toml`, each player chooses four goals from its diary and one from the survey. Russia writes to the USA about START. China invests in efficiency.
+
+The other samples keep the earlier players. In `a.toml`, `b.toml` and `c.toml`, Africa promises Europe that relief ships can pass. In A, Europe does not know that the port refuses its escort. In B, Europe knows and leaves the escort behind. In C, Europe knows and sends the escort.
 
 ## Dashboard
 
@@ -36,7 +38,7 @@ uv run streamlit run dashboard/app.py
 ```
 
 1. In a browser, open the address that the command shows. It is http://localhost:8501 if that port is free.
-2. Choose a run on the left. To compare two runs, choose a second run.
+2. Choose a run on the left. To compare two runs, choose a second run with the same players.
 3. Choose a view. The view **The people and the rich** shows what each government did beside what its people went through. The view **Several runs** compares up to five runs with the same number of years. Its switch **Hide the models** is for a blind test. The search field in **Registers and words** opens each text that names a number such as #43.
 
 The dashboard never changes a run. During a run, it shows the years that are complete. Reload the page to see more.
@@ -84,7 +86,7 @@ uv run aiun replay runs/<folder>
 
 ## New experiments
 
-`experiments/first.toml` holds every setting of a run. For a new experiment, make a new file beside it. Name the base and give only the rows that change:
+`experiments/first.toml` sets the players, history and goal weights. It takes the shared rules and limits from `continents.toml`. For a new experiment, make a new file beside it. Name the base and give only the rows that change:
 
 ```toml
 base = "first.toml"
@@ -100,22 +102,22 @@ A player can have a model that starts with `claude-` or `gpt-`. The referee can 
 ```toml
 [models.player]
 Europe = "claude-sonnet-5-6"
-Asia = "gpt-6-luna"
-Africa = "claude-haiku-5-5"
-America = "gpt-6.2-sol"
+China = "gpt-6-luna"
+Russia = "claude-haiku-5-5"
+USA = "gpt-6.2-sol"
 ```
 
 These run files exist:
 
 1. `test.toml` is the next test: 6 years with one model as all four players.
-2. `exchange.toml` is the same test, but Europe and Africa exchange their numbers. It shows if history or position decides the orders.
+2. `continents.toml` keeps the original four continents. In `exchange.toml`, Europe and Africa exchange their numbers. It shows if history or position decides the orders.
 3. The folder `models/` has the first comparison of models: a pilot, five run files and their history files. A run with today's rules does not use these history files.
 
 Three rows change what the players know:
 
 1. `rules_text = "told"` gives the players the text that says what each order does. With `"discover"` they learn it from what happens.
-2. `history` names the folder of the past. The folder [history](history) has the diary of each player from before 1998, the positions of 1997 and 50 cases from the past. You can correct the files between two runs. A line with a wrong name, field or year stops the program before the first call.
-3. `library` names the file with the Wikipedia pages. If this row is empty, the players search the 50 cases.
+2. `history` names the folder of the past. The folder [history_four](history_four) has each diary, the positions of 1997, the goals and 38 cases from the past. You can correct the files between two runs. A line with a wrong name, field or year stops the program before the first call.
+3. `library` names the file with the Wikipedia pages. If this row is empty, the players search the cases of their history folder.
 
 Each run keeps a copy of its settings, prompts and history. A later change of a file does not change an earlier run.
 
@@ -126,7 +128,9 @@ Each run keeps a copy of its settings, prompts and history. A later change of a 
 | `aiun/` | One run from the first year to the last. Start with `run.py` |
 | `aiun/rules/` | The rules of the world. The first line of a file names its rules in `RULES.md` |
 | `prompts/` | Every fixed text that a player or the referee reads |
-| `history/` | What each player remembers from before 1998, what exists between the players in 1997, the goals that a government can choose, and 50 cases from the past |
+| `history_four/` | The diaries, positions, goals and cases for the four governments |
+| `data/` | The start values and the script that checks them against the sources |
+| `history/` | The earlier history for the four continents |
 | `library/` | The list of the Wikipedia pages. `aiun library` downloads them and builds `library.db` |
 | `experiments/` | The run files |
 | `dashboard/` | `app.py` shows the page. `queries.py` asks one record, and `comparison.py` compares several. They do not use Streamlit |

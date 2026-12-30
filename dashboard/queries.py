@@ -23,7 +23,7 @@ from aiun.rules.turn import Turn
 from aiun.setup import LONDON, ROOT
 from aiun.world import LEDGER, READERS, World, rebuild, start
 
-RUNS, FIRST = ROOT / "runs", ROOT / "experiments" / "first.toml"
+RUNS, FIRST = ROOT / "runs", ROOT / "experiments" / "continents.toml"
 HERE = Path(__file__).parent
 NEW_REGISTERS = ("policies", "made_rules", "uses", "spoils", "matters", "debts", "powers")  # an older run has none
 STEPS = ("history", "goals", "messages", "orders", "decision", "diary", "chronicle", "objections", "review")
@@ -68,7 +68,8 @@ def _worlds(settings: dict, record: Record, changes: list[dict], years) -> dict[
 def trend(run: SavedRun) -> dict[int, World]:
     """The same years with no orders, no climate events and no wars. The climate strength is that of the run."""
     strength = next(iter(run.worlds.values())).strength
-    settings = _under(run.setup, setup.read(FIRST))  # an older run has no numbers for the newest rules
+    # Older runs lack some rules. Never introduce players or debts from a different experiment.
+    settings = run.setup if "USA" in run.players else _under(run.setup, setup.read(FIRST))
     if "version" not in run.setup:  # the first version had no force and no deaths but nuclear ones
         settings["rules"]["deaths"] = dict.fromkeys(settings["rules"]["deaths"], 0)
     calm = settings["rules"] | {"chance": False}
@@ -144,10 +145,14 @@ def marks(run: SavedRun) -> pd.DataFrame:
 
 
 def tiles(run: SavedRun, year: int) -> pd.DataFrame:
-    """The map in map.txt. Each letter is one tile, and each player has 100 tiles for 100% of its land."""
+    """Each letter on the map is one tile. Each player has 100 tiles for 100% of its land."""
     letters = {"e": "Europe", "a": "Asia", "f": "Africa", "m": "America"}
+    path = HERE / "map.txt"
+    if "USA" in run.players:
+        letters = {"u": "USA", "c": "China", "e": "Europe", "r": "Russia"}
+        path = HERE / "four.txt"
     rows = []
-    for y, line in enumerate((HERE / "map.txt").read_text().splitlines()):
+    for y, line in enumerate(path.read_text().splitlines()):
         rows += [{"x": x, "y": y, "player": letters[letter]} for x, letter in enumerate(line) if letter != " "]
     lands = {}
     for name, p in run.worlds[year].players.items():
@@ -325,7 +330,8 @@ def choices(run: SavedRun, player: str) -> pd.DataFrame:
         if event.actor == player
         for place, item in enumerate(event.data["goals"], 1)
     ]
-    return pd.DataFrame(rows, columns=["year", "place", "goal", "why", "evidence", "source"])
+    origin = ["origin"] if any("origin" in r for r in rows) else []
+    return pd.DataFrame(rows, columns=["year", "place", "goal", *origin, "why", "evidence", "source"])
 
 
 def mismatches(run: SavedRun) -> pd.DataFrame:

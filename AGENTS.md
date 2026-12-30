@@ -2,6 +2,14 @@
 
 This file is for an agent that runs the models or changes the code that calls them. [The design](docs/DESIGN.md) explains the project to human readers. [The README](README.md) has the commands. The players and the referee never see this file.
 
+## The four governments
+
+1. Use [history_four](history_four/) for the USA, China, Europe and Russia. Rest of World has no agent.
+2. Keep [history](history/) for the earlier continent runs. Do not replace it with the new files.
+3. Read [the sources and gaps](docs/FOUR.md) before a change to [the start values](data/four.toml).
+4. Keep each event once in each diary. Give no event a weight. Link each historical goal to its diary entry.
+5. Check the four choices from history and one from the survey with `uv run aiun run experiments/sample/four.toml`.
+
 ## Before a run with models
 
 1. Get a clear yes from the artists for each run with models. Sample runs, replays and tests make no model call and need no yes.
@@ -20,7 +28,7 @@ The runs use a personal Claude subscription. The account allows paid use above t
 6. **Keep the measurements.** The table `usage` holds every report, also from failed calls. The record holds the share before and after each call, the reset time, the model, the tokens and the time of each call.
 7. **Keep the fixed text first in each prompt.** Later calls can then read it from the cache. The dispatch must stay the same in all calls of a player in one year. A text that changes during the year goes into the prompt below it.
 
-[first.toml](experiments/first.toml) holds the two limits. [calls.py](aiun/calls.py) applies them.
+[first.toml](experiments/first.toml) takes its limits from [continents.toml](experiments/continents.toml). [calls.py](aiun/calls.py) applies them.
 
 ## The library
 

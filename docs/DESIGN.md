@@ -1,5 +1,7 @@
 # AI UN: design
 
+**The new experiment.** [The four governments](FOUR.md) gives the players, history, goal weights and trends for `first.toml` and `test.toml`. The continent examples below describe `continents.toml`.
+
 This file gives the design of the third version, which the program now plays. [RULES.md](RULES.md) gives its rules. No model has played it yet. Models played the second version in [three runs](IMPLEMENTATION_PLAN/RESULTS_2.md) on 24 and 25 December 2026.
 
 The folder `MVP` keeps [the design](MVP/DESIGN.md) and [the rules](MVP/RULES.md) of the first version. [The results](IMPLEMENTATION_PLAN/RESULTS.md) give the reasons for the changes. [The implementation plan](IMPLEMENTATION_PLAN/README.md) gives the next tests. [AGENTS.md](../AGENTS.md) has the technical instructions for an agent that runs the models.

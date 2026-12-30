@@ -2,7 +2,7 @@
 #
 # These replies come from us and not from a model. A key names the year, the step and the actor.
 # A call with no key here gets an empty reply.
-base = "../first.toml"
+base = "../continents.toml"
 name = "sample"
 years = 6
 history = "history"     # with no positions, so that the numbers in the replies below stay the same

@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import tomllib
 from datetime import datetime
+from itertools import combinations
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -27,19 +28,23 @@ LONDON = ZoneInfo("Europe/London")
 
 def read(path: Path) -> dict:
     """Read a run file. A file that names a `base` gives only the rows that it changes."""
-    path = Path(path).resolve()
-    setup = tomllib.loads(path.read_text())
-    for name in ("prompts", "history", "library"):
-        if setup.get(name):
-            setup[name] = str((path.parent / setup[name]).resolve())
-    if base := setup.pop("base", None):
-        setup = _merge(read(path.parent / base), setup)
+    setup = _load(Path(path).resolve())
+    pairs = {"–".join(pair) for pair in combinations(setup["players"], 2)}
+    if set(setup["world"]["pairs"]) != pairs:
+        raise ValueError("world.pairs must cover every pair of players in player order")
+    if transition := setup["world"].get("transition"):
+        if transition["years"] <= 0 or any(
+            not transition["targets"].keys() <= player["rates"].keys() for player in setup["players"].values()
+        ):
+            raise ValueError("world.transition needs a positive duration and known rates")
     if setup["version"] != VERSION:
         raise ValueError(
             f"this program plays version {VERSION} of the rules, and the run file asks for {setup['version']}"
         )
     if not (Path(setup["prompts"]) / f"rules_{setup['rules_text']}.md").is_file():
         raise FileNotFoundError(f"`rules_text` asks for rules_{setup['rules_text']}.md, and `prompts` does not hold it")
+    if not isinstance(setup["goals"].get("diary_first", False), bool):
+        raise ValueError("goals.diary_first must be true or false")
     if setup["goals"]["way"] not in ("fixed", "chosen"):
         raise ValueError("`goals.way` is fixed or chosen")
     if setup["goals"]["way"] == "chosen" and not (
@@ -50,6 +55,23 @@ def read(path: Path) -> dict:
     if isinstance(chosen, dict) and set(chosen) != set(setup["players"]):
         raise KeyError(f"models.player must name each player: {', '.join(setup['players'])}")
     return setup
+
+
+def _load(path: Path) -> dict:
+    """Resolve paths relative to each file. Validate only the final choice of history and players."""
+    setup = tomllib.loads(path.read_text())
+    for name in ("prompts", "history", "library"):
+        if setup.get(name):
+            setup[name] = str((path.parent / setup[name]).resolve())
+    parent = setup.pop("base", None)
+    base = _load(path.parent / parent) if parent else {}
+    if scenario := setup.pop("scenario", None):
+        # A different set of governments must replace every old player, debt and pair together.
+        data = tomllib.loads((path.parent / scenario).read_text())
+        if set(data) != {"players", "world"}:
+            raise ValueError("a scenario needs just players and world")
+        base.update(data)
+    return _merge(base, setup) if parent else base | setup
 
 
 def model_of(setup: dict, actor: str) -> str:
@@ -63,17 +85,19 @@ def models_of(setup: dict) -> list[str]:
     return sorted({model_of(setup, actor) for actor in (*setup["players"], "referee")})
 
 
-def _merge(base: dict, changes: dict) -> dict:
-    """Change single rows. A row that the base does not have is a spelling mistake, except in `sample`."""
+def _merge(base: dict, changes: dict, section: str = "") -> dict:
+    """Only scripts and optional goal settings can add a key to a base file."""
     merged = dict(base)
     for name, value in changes.items():
-        if name == "sample":
+        if section == "goals" and name in {"weights", "diary_first"} and name not in base:
+            merged[name] = value
+        elif not section and name == "sample":
             merged[name] = base.get(name, {}) | value
         elif name not in base:
             raise KeyError(f"the base file has no setting {name!r}")
         else:
             single = isinstance(value, dict) and isinstance(base[name], dict)
-            merged[name] = _merge(base[name], value) if single else value
+            merged[name] = _merge(base[name], value, name) if single else value
     return merged
 
 

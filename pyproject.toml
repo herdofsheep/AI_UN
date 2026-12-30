@@ -1,7 +1,7 @@
 [project]
 name = "aiun"
 version = "0.1.0"
-description = "Four AI agents act as continents from 1997. An artwork made with a scientific method."
+description = "Four AI agents act as governments from 1997. An artwork made with a scientific method."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = ["numpy", "pydantic", "streamlit"]

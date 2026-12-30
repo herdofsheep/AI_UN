@@ -1,10 +1,13 @@
 # Europe and Africa change places: each starts with the numbers of the other one.
-# Names, diaries, goals, agreements and open matters stay. Compare the orders with the orders of a run from test.toml.
+# Names, diaries, goals, agreements and open matters stay. Compare the orders with the orders of the same run with the original numbers.
 # If they follow the name, history decides. If they follow the numbers, position decides.
-base = "test.toml"
+base = "continents.toml"
+years = 6
+rules_text = "discover"
+library = "../library/library.db"
 name = "exchange"
 
-[players.Europe]      # the numbers of Africa in first.toml
+[players.Europe]      # the numbers of Africa in continents.toml
 population = 770
 gdp = 1.13
 energy = 2.86
@@ -32,7 +35,7 @@ food = 0.54
 share = 0.3
 rich_share = 0.22
 
-[players.Africa]      # the numbers of Europe in first.toml
+[players.Africa]      # the numbers of Europe in continents.toml
 population = 730
 gdp = 13.98
 energy = 29.54

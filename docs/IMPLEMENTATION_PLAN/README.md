@@ -12,6 +12,8 @@ The [design](../DESIGN.md) gives the purpose. The [rules](../RULES.md) describe 
 
 ## The next test
 
+[The four governments](../FOUR.md) use [history_four](../../history_four/). Each new government chooses four goals from its diary and one from the survey.
+
 Three full runs played the second version with fixed goals. The next test plays the third version, with chosen goals. It is [test.toml](../../experiments/test.toml): 6 years, from 1998 to 2003, with Sonnet as all four players and Opus as the referee. It makes 112 calls before retries. Each run needs a clear yes from the artists.
 
 ```bash
@@ -29,7 +31,7 @@ uv run aiun run experiments/test.toml
 
 On 24 December 2026 we went on to three full runs from 1998 to 2026, with the same settings: [Sonnet](../../experiments/second/sonnet.toml), [Luna](../../experiments/second/luna.toml) and [one model for each player](../../experiments/second/mixed.toml). [The second results](RESULTS_2.md) hold what they show.
 
-Then [exchange.toml](../../experiments/exchange.toml) makes the same test, but Europe and Africa exchange their numbers. The view **Two runs** compares both. The sections below describe the plan for the first version, except the checks before the first call.
+[The exchange](../../experiments/exchange.toml) keeps the earlier players. Europe and Africa exchange their numbers. The view **Two runs** compares runs with the same players. The sections below describe the plan for the first version, except the checks before the first call.
 
 ## Before the first call
 
@@ -56,7 +58,7 @@ uv run aiun run experiments/first.toml
 | When | What we check |
 | --- | --- |
 | 1998 | Compare each player's actual prompt, orders and private line with the referee's decision. Check who could read each private text. |
-| 1999 | Check the four new history folders against their sources and the 1997 cut-off. Trace one order into the next dispatch. The second version has no such folders: the artists check [the files of the past](../../history) before the run. |
+| 1999 | Check the four diaries against their sources and the 1997 cut-off. Trace one order into the next dispatch. The artists check [the files of the past](../../history_four/) before the run. |
 | 2000 | Check a reply to an offer or the first order that changed no number. Record any loss of detail. Keep a quiet run too. |
 | After the pilot | Check the reported models, corrections, absent replies and pauses. Replay the folder with `uv run aiun replay runs/<folder>`. |
 

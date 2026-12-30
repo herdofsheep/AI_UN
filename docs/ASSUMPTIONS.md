@@ -1,8 +1,10 @@
 # AI UN: what we assume about the world
 
+**The new experiment.** [The four governments](FOUR.md) gives the players, history, goal weights and trends for `first.toml` and `test.toml`. The continent examples below describe `continents.toml`.
+
 This file lists what our world takes to be true. Each rule holds a belief, and the players live inside it. A reader of the artwork can see here what we put in, and what came out.
 
-[RULES.md](RULES.md) says how each rule works, and [first.toml](../experiments/first.toml) holds the numbers. This file does not repeat them. If a rule changes, change its line here too. The list describes the program of 26 December 2026.
+[RULES.md](RULES.md) says how each rule works, and [continents.toml](../experiments/continents.toml) holds the numbers. This file does not repeat them. If a rule changes, change its line here too. The list describes the program of 26 December 2026.
 
 ## How to read the list
 

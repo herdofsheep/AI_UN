@@ -38,6 +38,8 @@ def main():
     folder = setup.make_folder(setup.read(options.path)) if options.command == "run" else options.path
     if setup.open_folder(folder).get("version") != setup.VERSION:
         play_with_its_own_code(options.command, folder.resolve())
+    for warning in setup.open_folder(folder)["world"].get("warnings", []):
+        logging.warning("Data note: %s", warning)
     print(f"The folder of this run is {folder}")
     try:
         Run(folder, adapters={} if options.command == "replay" else None).play()

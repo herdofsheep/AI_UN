@@ -11,7 +11,14 @@ GOALS = {  # goal: rate, sign
 
 
 def rates(world: World, player: str) -> dict:
-    return world.setup["players"][player]["rates"]
+    initial = world.setup["players"][player]["rates"]
+    # Only the four-country scenario has a transition away from the pre-1998 shocks.
+    transition = world.setup["world"].get("transition")
+    if not transition:
+        return initial
+    elapsed = max(0, world.year - world.setup["start_year"] - 1)
+    share = min(1, elapsed / transition["years"])
+    return initial | {k: initial[k] + (target - initial[k]) * share for k, target in transition["targets"].items()}
 
 
 # ---------------------------------------------------------------- effects on a rate

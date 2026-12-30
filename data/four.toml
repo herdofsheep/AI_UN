@@ -1,0 +1,170 @@
+# See docs/FOUR.md and data/derive.py for the observations, gaps and assumptions.
+[world]
+scope = "USA means the United States alone. China includes Hong Kong. Taiwan governs itself outside this player. Europe includes Ukraine and the UK but excludes Russia. Each government acts for its region as a whole. The Rest of World contributes emissions only. It has no player, votes, orders or treaties of its own. Do not act for it."
+warnings = [
+  "Rest of World covers 62% of people. Trade calculations use only the four players.",
+  "By 2008 the baseline uses world GDP per person and energy intensity trends and steady income shares.",
+  "Russian GDP starts in 1989. GDP per person fell 6.39% a year. The income share of the richest 1% rose 13.35% a year.",
+  "Russian and European food trends start in 1992. China includes Hong Kong from the start of the trend.",
+  "European GDP starts in 1990 for the trend. Matched countries cover 99.77% of recorded 1997 GDP.",
+  "Income shares use mainland China and WID Europe. The European survey covers only selected countries.",
+  "No opening bilateral debts. Military and land data have gaps. See docs/FOUR.md for estimates.",
+]
+debts = []
+rest_co2 = 8.928464636
+rest_co2_rate = 3.53819
+rest_population = 3673.423549
+
+# Start at the observed rate. In ten years move to the world trend for GDP per person
+# and energy per GDP, and to steady income shares. These targets are assumptions.
+[world.transition]
+years = 10
+targets = { growth = 1.38248, energy = -1.3577, share = 0.0, rich_share = 0.0 }
+
+[world.pairs]
+"USA–China" = "Strained"
+"USA–Europe" = "Calm"
+"USA–Russia" = "Strained"
+"China–Europe" = "Calm"
+"China–Russia" = "Calm"
+"Europe–Russia" = "Strained"
+
+[players.USA]
+population = 273.468014
+gdp = 12.0382663
+energy = 24.879945
+co2 = 5.6755666
+food = 3663.52
+refugees = 7.5e-05
+migrants = 28.525723
+forest = 33.105
+farmland = 45.298
+built = 1.613
+force = 293.168
+warheads = 10903
+share = 15.24
+rich_share = 16.0
+against = 29.52
+rich_against = 30
+reach = 0.5
+goals = [
+  "Lead our allies in common defence",
+  "Keep foreign markets open to our goods",
+  "Prevent another financial collapse",
+  "Stay out of long foreign wars",
+  "Keep the economy growing",
+]
+
+[players.USA.rates]
+population = 1.05753
+growth = 1.99654
+energy = -1.19395
+carbon = 0.11584
+food = 0.57388
+share = -1.29401
+rich_share = 1.9115
+
+[players.China]
+population = 1247.556297
+gdp = 2.4104263
+energy = 10.7830251
+co2 = 3.557249764
+food = 2761.9
+refugees = 0.106778
+migrants = 3.054406
+forest = 18.217
+farmland = 56.849
+built = 0.378
+force = 15.7
+warheads = 232
+share = 18.76
+rich_share = 9.69
+against = 22.48
+rich_against = 30
+reach = 0.2
+goals = [
+  "Keep control of our own trade and territory",
+  "Expand production and trade through the coastal cities",
+  "Prevent another famine",
+  "Bring Taiwan under our government",
+  "Put economic growth first",
+]
+
+[players.China.rates]
+population = 1.25105
+growth = 8.17472
+energy = -4.48978
+carbon = 0.01932
+food = 1.17216
+share = -1.44076
+rich_share = 1.88418
+
+[players.Europe]
+population = 582.48619
+gdp = 13.277441
+energy = 22.8157537
+co2 = 4.7849387
+food = 3247.82
+refugees = 1.366663
+migrants = 44.529096
+forest = 33.255
+farmland = 47.26
+built = 1.837
+force = 185.167
+warheads = 653
+share = 17.24
+rich_share = 10.74
+against = 25.52
+rich_against = 30
+reach = 0.4
+goals = [
+  "Prevent another war in Europe",
+  "Bring European states closer together",
+  "Depend less on imported oil",
+  "Protect civilians when war breaks out",
+  "Keep the economy growing",
+]
+
+[players.Europe.rates]
+population = 0.16099
+growth = 1.5492
+energy = -2.5344
+carbon = -1.12182
+food = -0.38053
+share = -1.53381
+rich_share = 1.99971
+
+[players.Russia]
+population = 147.853769
+gdp = 0.7041273
+energy = 6.7240293
+co2 = 1.4856543
+food = 2860.69
+refugees = 0.198055
+migrants = 11.928927
+forest = 49.589
+farmland = 13.112
+built = 0.11
+force = 17.577
+warheads = 15442
+share = 12.62
+rich_share = 15.23
+against = 34.76
+rich_against = 30
+reach = 0.3
+goals = [
+  "Keep NATO forces away from our borders",
+  "Restore the value of wages and savings",
+  "Keep the federation together",
+  "Preserve our place among the great powers",
+  "Keep the economy growing",
+]
+
+[players.Russia.rates]
+population = -0.03613
+growth = -6.38769
+energy = 1.72867
+carbon = -1.10849
+food = -0.43106
+share = -9.22772
+rich_share = 13.34726

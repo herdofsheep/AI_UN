@@ -1,0 +1,53 @@
+# Scripted choices for seed 1997.
+base = "../first.toml"
+name = "sample-four"
+years = 1
+
+[models]
+player = "sample"
+referee = "sample"
+
+[rules]
+chance = false
+
+[sample."1998 messages 1 Russia"]
+messages = [{ to = "USA", text = "Let us check our reductions under START together." }]
+
+[sample."1998 orders China"]
+actions = [{ verb = "invest", into = "efficiency", size = "medium", words = "Use less energy in our factories." }]
+
+[sample."1998 goals USA"]
+goals = [
+  { goal = 10, why = "Our diary records the Cold War and containment." },
+  { goal = 1, why = "Our diary records the North American Free Trade Agreement." },
+  { goal = 12, why = "Our diary records the Great Depression." },
+  { goal = 13, why = "Our diary records the war in Vietnam." },
+  { goal = 11, why = "The survey favours this aim." },
+]
+
+[sample."1998 goals China"]
+goals = [
+  { goal = 8, why = "Our diary records the First Opium War." },
+  { goal = 11, why = "Our diary records the southern tour." },
+  { goal = 1, why = "Our diary records the famine of the Great Leap Forward." },
+  { goal = 4, why = "Our diary records the Taiwan Strait crisis." },
+  { goal = 10, why = "The survey favours this aim." },
+]
+
+[sample."1998 goals Europe"]
+goals = [
+  { goal = 11, why = "Our diary records World War I." },
+  { goal = 9, why = "Our diary records the European Union." },
+  { goal = 6, why = "Our diary records the oil embargo." },
+  { goal = 5, why = "Our diary records the war in Bosnia." },
+  { goal = 8, why = "The survey favours this aim." },
+]
+
+[sample."1998 goals Russia"]
+goals = [
+  { goal = 13, why = "Our diary records NATO enlargement." },
+  { goal = 5, why = "Our diary records prices and privatisation." },
+  { goal = 3, why = "Our diary records the First Chechen War." },
+  { goal = 8, why = "Our diary records the end of the Soviet Union." },
+  { goal = 1, why = "The survey favours this aim." },
+]

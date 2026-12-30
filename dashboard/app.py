@@ -713,6 +713,7 @@ def main():
         return
     first = next((place for place, folder in enumerate(folders) if load(folder).years), 0)  # a run with a complete year
     run = load(side.selectbox("Run", folders, first, format_func=lambda folder: folder.name))
+    folders = [f for f in folders if set(q.setup.open_folder(f)["players"]) == set(run.players)]
     second = side.selectbox(
         "Second run", [None, *folders], format_func=lambda folder: folder.name if folder else "None"
     )
@@ -720,6 +721,15 @@ def main():
     referee, made = run.setup["models"]["referee"], run.setup["made"]
     side.caption(f"Players: {c.players(run)}. Referee: {referee}. Made: {made}.")
     side.caption(f"{len(run.years)} of {run.setup['years']} years are complete.")
+    goals_setup = run.setup.get("goals", {})
+    if goals_setup.get("way") == "chosen" and (weights := goals_setup.get("weights")):
+        side.caption(f"Goals from history {weights['history']}% · Survey {weights['survey']}%")
+        if goals_setup.get("diary_first"):
+            side.caption("The order prompt gives diary precedents priority over chosen goals.")
+    if run.setup["world"].get("scope"):
+        side.caption("Rest of World contributes CO₂ only. It has no government or vote.")
+    for warning in run.setup["world"].get("warnings", []):
+        side.caption(warning)
     st.header(view)
     other = load(second) if second else None
     if other and not other.years:

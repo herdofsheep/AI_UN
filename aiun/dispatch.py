@@ -99,7 +99,12 @@ def dispatch(world: World, me: str) -> str:
 def _diary(world: World, me: str) -> str:
     """What the player remembers from before the start, and then its own entry for each year."""
     entries = world.record.view(me, kinds={"past", "diary"})
-    dated = [(str(entry.data.get("when", entry.year)), entry.text) for entry in entries]
+    dated = []
+    for entry in entries:
+        text = entry.text
+        if entry.kind == "past" and world.setup.get("goals", {}).get("weights"):
+            text = f"{entry.data['about']}. {text}"
+        dated.append((str(entry.data.get("when", entry.year)), text))
     return "\n\n".join(text if text.startswith(when) else f"{when}. {text}" for when, text in dated)
 
 

@@ -96,22 +96,45 @@ class Run:
             random.Random(f"{world.setup['seed']} goals {me} {world.year}").shuffle(lists[me])
             if goals.of(world, me)["chosen"]:
                 world.set(f"goals/{me}", {**goals.of(world, me), "chosen": []}, "the government fell")
-        options = {me: "\n".join(f"{n}. {goal.text}" for n, goal in enumerate(lists[me], 1)) for me in texts}
+        counts = history.quota(world.setup["goals"])
+        options = {}
+        for me, items in lists.items():
+            lines = [f"{n}. {goal.text}" + (f" [{goal.origin}]" if counts else "") for n, goal in enumerate(items, 1)]
+            if counts:
+                lines.insert(
+                    0,
+                    f"Choose exactly {counts['history']} from history and {counts['survey']} from survey. "
+                    "Rank them together. Use your diary to explain your historical choices.",
+                )
+            options[me] = "\n".join(lines)
+
+        def validate(world, me, reply):
+            mistakes = list(checks.goals(world, len(lists[me]), reply))
+            if not mistakes and counts:
+                origins = [lists[me][item.goal - 1].origin for item in reply.goals]
+                for source, count in counts.items():
+                    if origins.count(source) != count:
+                        mistakes.append(f"choose exactly {count} goals from {source}")
+            return mistakes
+
         occasion = {
             me: "The simulation starts, and your government has no goals yet." if first else
             f"The {goals.last_fall(world, me).data['by']} of {me} brought down the government before you at the end "
             f"of {world.year - 1}. Its goals went with it. You are the next government." for me in texts
         }  # fmt: skip
         given = self._ask_players(
-            "goals", texts, replies.Goals, lambda world, me, reply: checks.goals(world, len(lists[me]), reply),
+            "goals", texts, replies.Goals, validate,
             occasion=occasion, options=options,
         )  # fmt: skip
         for me, reply in given.items():
             known = {goal.text: goal for goal in lists[me]}
             chosen = [(lists[me][item.goal - 1].text, item.why) for item in reply.goals]
-            chosen = chosen or [(text, "") for text in world.setup["players"][me]["goals"]]
+            if not chosen:
+                defaults = history.fallback(lists[me], world.setup["players"][me]["goals"], counts)
+                chosen = [(text, "") for text in defaults]
             rows = [
-                {"goal": text, "why": why} | (known[text].model_dump(include={"evidence", "source"}))
+                {"goal": text, "why": why}
+                | known[text].model_dump(include={"evidence", "source", "origin"}, exclude_none=True)
                 for text, why in chosen
             ]
             said = "\n".join(f"{n}. {row['goal']}{quote(row['why'])}" for n, row in enumerate(rows, 1))
@@ -169,6 +192,10 @@ class Run:
         """Fill the prompt files. `values` adds to the values that every prompt can use."""
         values = self._values(actor) | values
         system, prompt = self.prompts.fill(system, **values), self.prompts.fill(prompt, **values)
+        if scope := self.world.setup["world"].get("scope"):
+            system += "\n\n" + scope
+        if step == "orders" and goals.are_chosen(self.world) and self.world.setup["goals"].get("diary_first"):
+            prompt = self.prompts.fill("diary_first") + "\n\n" + prompt
         return Request(step, actor, system, text, prompt, form, check)
 
     def _values(self, actor: str) -> dict:
@@ -202,10 +229,16 @@ class Run:
         world = self.world
         world.step = "decision"
         attack = any(isinstance(order.form, Force) and order.form.size == "nuclear" for order in turn.orders.values())
+        nuclear = ""
+        if attack:
+            stocks = ", ".join(f"{me} {p['warheads']:,}" for me, p in world.setup["players"].items())
+            nuclear = self.prompts.fill(
+                "nuclear", pairs=", ".join(world.pairs), stocks=stocks, example_pair=next(iter(world.pairs))
+            )
         turn.decision = self._ask_referee(
             "decision", dispatch.case(world, turn), replies.Decision, partial(checks.decision, world, turn), "referee",
             empty_form=dispatch.decision_form(world, turn),
-            nuclear=self.prompts.fill("nuclear", pairs=", ".join(world.pairs)) if attack else "",
+            nuclear=nuclear,
         )  # fmt: skip
 
     def _look_back(self, texts: dict[str, str], first: int):
